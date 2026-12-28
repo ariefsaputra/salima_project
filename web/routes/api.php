@@ -4,7 +4,6 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\Quran\ChapterController;
 use App\Http\Controllers\Api\V1\Quran\PageController;
 use App\Http\Controllers\Api\V1\Quran\ResourceController;
-use App\Http\Controllers\Api\V1\Quran\MushafController;
 use App\Http\Controllers\Api\V1\Quran\MushafCatalogController;
 use App\Http\Controllers\Api\V1\Quran\VerseController;
 use App\Http\Controllers\Api\V1\Quran\NavigationController;
@@ -22,12 +21,12 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     })->name('health');
 
     // Quran
-    Route::prefix('quran')->name('quran.')->group(function () {
+    Route::prefix('quran')->name('quran.')->middleware('throttle:quran')->group(function () {
         Route::get('/chapters', [ChapterController::class, 'index'])
             ->name('chapters.index');
 
         Route::get('/pages/{page}', [PageController::class, 'show'])
-            ->whereNumber('page')
+            ->where('page', '[0-9]{1,9}')
             ->name('pages.show');
 
         Route::prefix('resources')->name('resources.')->group(function () {
@@ -48,20 +47,20 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::get('/{id}/pages/{page}', [
                 MushafCatalogController::class,
                 'page'
-            ])->whereNumber('id')
-                ->whereNumber('page')
+            ])->where('id', '[0-9]{1,9}')
+                ->where('page', '[0-9]{1,9}')
                 ->name('page');
 
             Route::get('/{id}/pages', [
                 MushafCatalogController::class,
                 'pages'
-            ])->whereNumber('id')
+            ])->where('id', '[0-9]{1,9}')
                 ->name('pages');
 
             Route::get('/{id}', [
                 MushafCatalogController::class,
                 'show'
-            ])->whereNumber('id')
+            ])->where('id', '[0-9]{1,9}')
                 ->name('show');
         });
 
@@ -70,7 +69,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::get('/by-chapter/{chapter}', [
                 VerseController::class,
                 'byChapter'
-            ])->whereNumber('chapter')->name('by-chapter');
+            ])->where('chapter', '[0-9]{1,9}')->name('by-chapter');
 
             Route::get('/by-key/{verseKey}', [
                 VerseController::class,
@@ -81,13 +80,15 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::get('/by-page/{page}', [
                 VerseController::class,
                 'byPage'
-            ])->whereNumber('page')->name('by-page');
+            ])->where('page', '[0-9]{1,9}')->name('by-page');
         });
 
         Route::prefix('navigation')->name('navigation.')->group(function () {
             Route::get('/', [NavigationController::class, 'index'])->name('index');
             Route::get('/{type}', [NavigationController::class, 'list'])->name('list');
-            Route::get('/{type}/{number}/verses', [NavigationController::class, 'verses'])->name('verses');
+            Route::get('/{type}/{number}/verses', [NavigationController::class, 'verses'])
+                ->where('number', '[0-9]{1,9}')
+                ->name('verses');
         });
     });
 });

@@ -38,6 +38,9 @@ return [
     'quran_foundation' => [
         'environment' => env('QF_ENV', 'prelive'),
 
+        // Batas request per menit per IP untuk seluruh endpoint /quran.
+        'rate_limit' => env('QF_RATE_LIMIT', 120),
+
         'client_id' => env('QF_CLIENT_ID'),
 
         'client_secret' => env('QF_CLIENT_SECRET'),

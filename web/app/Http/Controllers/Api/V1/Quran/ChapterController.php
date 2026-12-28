@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Quran;
 use App\Http\Controllers\Controller;
 use App\Services\Quran\Foundation\QuranFoundationService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 class ChapterController extends Controller
@@ -13,9 +14,13 @@ class ChapterController extends Controller
         QuranFoundationService $quran
     ): JsonResponse {
         try {
-            $data = $quran->get('chapters', [
-                'language' => 'ar',
-            ]);
+            $data = Cache::remember(
+                $quran->cacheKey('quran:chapters:ar'),
+                now()->addDays(7),
+                fn () => $quran->get('chapters', [
+                    'language' => 'ar',
+                ])
+            );
 
             return response()->json([
                 'success' => true,

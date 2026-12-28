@@ -22,7 +22,15 @@ class SyncQuranMushaf extends Command
             $result = $service->sync($id);
 
             $this->newLine();
-            $this->info('Sinkronisasi berhasil.');
+
+            if ($result['is_complete']) {
+                $this->info('Sinkronisasi lengkap.');
+            } else {
+                $this->warn(
+                    "Sinkronisasi PARSIAL: {$result['pages_received']} dari " .
+                    "{$result['pages_expected']} halaman diterima."
+                );
+            }
 
             $this->table(
                 ['Informasi', 'Nilai'],
