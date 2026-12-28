@@ -22,46 +22,48 @@ class QuranFoundationTokenService
             );
         }
 
-        return Cache::remember(
+        $cached = Cache::get($this->cacheKey());
+
+        if (is_string($cached) && $cached !== '') {
+            return $cached;
+        }
+
+        $response = Http::asForm()
+            ->withBasicAuth($clientId, $clientSecret)
+            ->acceptJson()
+            ->timeout(30)
+            ->post($authBaseUrl . '/oauth2/token', [
+                'grant_type' => 'client_credentials',
+                'scope' => 'content',
+            ]);
+
+        if ($response->failed()) {
+            throw new RuntimeException(
+                'Gagal memperoleh token Quran Foundation. HTTP ' .
+                $response->status()
+            );
+        }
+
+        $accessToken = $response->json('access_token');
+
+        if (!is_string($accessToken) || $accessToken === '') {
+            throw new RuntimeException(
+                'Access token tidak ditemukan pada respons Quran Foundation.'
+            );
+        }
+
+        // Ikuti masa berlaku dari provider, dikurangi margin agar
+        // cache kedaluwarsa lebih dulu daripada token.
+        $expiresIn = max(1, (int) $response->json('expires_in', 3600));
+        $margin = min(120, intdiv($expiresIn, 10));
+
+        Cache::put(
             $this->cacheKey(),
-            now()->addMinutes(55),
-            function () use ($clientId, $clientSecret, $authBaseUrl) {
-                $response = Http::asForm()
-                    ->withBasicAuth($clientId, $clientSecret)
-                    ->acceptJson()
-                    ->timeout(30)
-                    ->post($authBaseUrl . '/oauth2/token', [
-                        'grant_type' => 'client_credentials',
-                        'scope' => 'content',
-                    ]);
-
-                if ($response->failed()) {
-                    throw new RuntimeException(
-                        'Gagal memperoleh token Quran Foundation. HTTP ' .
-                        $response->status()
-                    );
-                }
-
-                $accessToken = $response->json('access_token');
-
-                if (!is_string($accessToken) || $accessToken === '') {
-                    throw new RuntimeException(
-                        'Access token tidak ditemukan pada respons Quran Foundation.'
-                    );
-                }
-
-                $expiresIn = (int) $response->json('expires_in', 3600);
-
-                // Cache akan otomatis kedaluwarsa sebelum token habis.
-                Cache::put(
-                    $this->cacheKey(),
-                    $accessToken,
-                    now()->addSeconds(max(60, $expiresIn - 120))
-                );
-
-                return $accessToken;
-            }
+            $accessToken,
+            now()->addSeconds($expiresIn - $margin)
         );
+
+        return $accessToken;
     }
 
     /**

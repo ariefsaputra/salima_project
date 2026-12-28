@@ -7,11 +7,14 @@ use App\Services\Quran\Foundation\QuranFoundationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class NavigationController extends Controller
 {
+    /**
+     * paginate_locally: provider mengabaikan page dan per_page untuk
+     * kategori ini dan selalu mengirim seluruh ayat.
+     */
     private array $navigationTypes = [
         'juzs' => [
             'label' => 'Juz',
@@ -29,7 +32,8 @@ class NavigationController extends Controller
             'label' => 'Rub el Hizb',
             'singular' => 'rub',
             'max' => 240,
-            'endpoint' => 'verses/by_rub',
+            'endpoint' => 'verses/by_rub_el_hizb',
+            'paginate_locally' => true,
         ],
         'manzils' => [
             'label' => 'Manzil',
@@ -42,6 +46,7 @@ class NavigationController extends Controller
             'singular' => 'ruku',
             'max' => 558,
             'endpoint' => 'verses/by_ruku',
+            'paginate_locally' => true,
         ],
     ];
 
@@ -125,6 +130,11 @@ class NavigationController extends Controller
             ], 422);
         }
 
+        // Query string mengirim boolean sebagai teks "true"/"false".
+        if (in_array($request->query('words'), ['true', 'false'], true)) {
+            $request->merge(['words' => $request->query('words') === 'true']);
+        }
+
         $validated = $request->validate([
             'page' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:50'],
@@ -133,9 +143,9 @@ class NavigationController extends Controller
         ]);
 
         $params = [
-            'page' => $validated['page'] ?? 1,
-            'per_page' => $validated['per_page'] ?? 50,
-            'words' => $validated['words'] ?? false,
+            'page' => (int) ($validated['page'] ?? 1),
+            'per_page' => (int) ($validated['per_page'] ?? 50),
+            'words' => (bool) ($validated['words'] ?? false),
             'language' => $validated['language'] ?? 'en',
             'fields' => implode(',', [
                 'chapter_id',
@@ -163,6 +173,14 @@ class NavigationController extends Controller
             ]);
         }
 
+        $page = $params['page'];
+        $perPage = $params['per_page'];
+        $paginateLocally = $config['paginate_locally'] ?? false;
+
+        if ($paginateLocally) {
+            unset($params['page'], $params['per_page']);
+        }
+
         $cacheKey = $this->quran->cacheKey('quran:navigation:' . md5(json_encode([
             'type' => $type,
             'number' => $number,
@@ -173,11 +191,14 @@ class NavigationController extends Controller
             $result = Cache::remember(
                 $cacheKey,
                 now()->addMinutes(15),
-                fn() => $this->quran->get(
-                    $config['endpoint'] . '/' . $number,
-                    $params
-                )
+                fn() => $paginateLocally
+                    ? $this->quran->getAllVerses($config['endpoint'] . '/' . $number, $params)
+                    : $this->quran->get($config['endpoint'] . '/' . $number, $params)
             );
+
+            if ($paginateLocally) {
+                $result = $this->paginate($result, $page, $perPage);
+            }
 
             return response()->json([
                 'success' => true,
@@ -186,8 +207,8 @@ class NavigationController extends Controller
                 'meta' => [
                     'navigation_type' => $type,
                     'navigation_number' => $number,
-                    'page' => $params['page'],
-                    'per_page' => $params['per_page'],
+                    'page' => $page,
+                    'per_page' => $perPage,
                     'words_included' => $params['words'],
                 ],
             ]);
@@ -199,6 +220,24 @@ class NavigationController extends Controller
                 'message' => 'Gagal mengambil data navigasi Al-Quran.',
             ], 502);
         }
+    }
+
+    private function paginate(array $result, int $page, int $perPage): array
+    {
+        $verses = $result['verses'] ?? [];
+        $total = count($verses);
+        $totalPages = max(1, (int) ceil($total / $perPage));
+
+        $result['verses'] = array_slice($verses, ($page - 1) * $perPage, $perPage);
+        $result['pagination'] = [
+            'per_page' => $perPage,
+            'current_page' => $page,
+            'next_page' => $page < $totalPages ? $page + 1 : null,
+            'total_pages' => $totalPages,
+            'total_records' => $total,
+        ];
+
+        return $result;
     }
 
     private function getTypeConfig(string $type): ?array

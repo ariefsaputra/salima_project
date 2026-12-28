@@ -91,12 +91,6 @@ class MushafSyncService
             );
         }
 
-        // if (count($pageRecords) !== (int) $mushafRecord['pages_count']) {
-        //     throw new RuntimeException(
-        //         'Jumlah record halaman tidak sesuai pages_count. Data tidak disimpan.'
-        //     );
-        // }
-
         $recordCounts = [];
 
         foreach ($records as $record) {
@@ -129,6 +123,8 @@ class MushafSyncService
             );
         }
 
+        $isComplete = count($pageRecords) >= (int) $mushafRecord['pages_count'];
+
         info('Quran Foundation Mushaf Snapshot Diagnostics', [
             'environment' => config('services.quran_foundation.environment'),
             'mushaf_name' => $mushafRecord['name'],
@@ -151,7 +147,8 @@ class MushafSyncService
             $pageRecords,
             $mushafId,
             $snapshot,
-            $syncData
+            $syncData,
+            $isComplete
         ) {
             $mushaf = QuranMushaf::updateOrCreate(
                 [
@@ -213,14 +210,16 @@ class MushafSyncService
             }
 
             // Simpan state sinkronisasi hanya setelah data berhasil disimpan.
+            // Pada data parsial, posisi sync tidak dimajukan supaya sinkronisasi
+            // berikutnya tidak melewatkan halaman yang belum diterima.
             QuranSyncState::updateOrCreate(
                 [
                     'provider' => 'quran_foundation',
                     'resource_key' => "mushafs:{$mushafId}",
                 ],
                 [
-                    'sync_token' => $syncData['next_sync_token'] ?? null,
-                    'sync_sequence' => $syncData['sync_until_sequence'] ?? 0,
+                    'sync_token' => $isComplete ? ($syncData['next_sync_token'] ?? null) : null,
+                    'sync_sequence' => $isComplete ? ($syncData['sync_until_sequence'] ?? 0) : 0,
                     'schema_version' => $snapshot['schema_version'] ?? null,
                     'last_synced_at' => now(),
                 ]
@@ -232,6 +231,7 @@ class MushafSyncService
             'name' => $mushafRecord['name'],
             'pages_expected' => (int) $mushafRecord['pages_count'],
             'pages_received' => count($pageRecords),
+            'is_complete' => $isComplete,
             'sync_sequence' => $syncData['sync_until_sequence'] ?? null,
             'schema_version' => $snapshot['schema_version'] ?? null,
         ];

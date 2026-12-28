@@ -185,6 +185,133 @@ class QuranApiTest extends TestCase
             ]);
     }
 
+    public static function locallyPaginatedTypes(): array
+    {
+        return [
+            'rub' => ['rub-el-hizbs', 'verses/by_rub_el_hizb/1'],
+            'ruku' => ['rukus', 'verses/by_ruku/1'],
+        ];
+    }
+
+    #[DataProvider('locallyPaginatedTypes')]
+    public function test_rub_and_ruku_honour_pagination_the_provider_ignores(string $type, string $endpoint): void
+    {
+        // Perilaku nyata PRELIVE: page dan per_page diabaikan.
+        Http::preventStrayRequests();
+        Http::fake([
+            'auth.test/*' => Http::response(['access_token' => 'token']),
+            'api.test/*' => Http::response([
+                'verses' => array_map(fn (int $n) => ['id' => $n], range(1, 12)),
+                'pagination' => ['per_page' => 12, 'current_page' => 1, 'next_page' => null, 'total_pages' => 1, 'total_records' => 12],
+            ]),
+        ]);
+        $url = "/api/v1/quran/navigation/{$type}/1/verses?per_page=5";
+
+        $this->getJson("{$url}&page=1")->assertOk()
+            ->assertJsonPath('data.verses.*.id', [1, 2, 3, 4, 5])
+            ->assertJsonPath('data.pagination.next_page', 2);
+        $this->getJson("{$url}&page=3")->assertOk()
+            ->assertJsonPath('data.verses.*.id', [11, 12])
+            ->assertJsonPath('data.pagination.next_page', null)
+            ->assertJsonPath('data.pagination.total_records', 12)
+            ->assertJsonPath('meta.page', 3);
+        $this->getJson("{$url}&page=4")->assertOk()->assertJsonCount(0, 'data.verses');
+
+        Http::assertSentCount(2); // token + satu request; semua halaman dari cache
+        Http::assertSent(fn (Request $r) => str_contains($r->url(), $endpoint . '?'));
+    }
+
+    public static function cachedOnceEndpoints(): array
+    {
+        return [
+            'pages' => ['/api/v1/quran/pages/3'],
+            'chapters' => ['/api/v1/quran/chapters'],
+        ];
+    }
+
+    #[DataProvider('cachedOnceEndpoints')]
+    public function test_pages_and_chapters_are_cached(string $url): void
+    {
+        $this->fakeProvider(11);
+
+        $first = $this->getJson($url)->assertOk()->json();
+        $this->assertSame($first, $this->getJson($url)->assertOk()->json());
+
+        Http::assertSentCount(2);
+    }
+
+    public function test_navigation_accepts_textual_booleans(): void
+    {
+        $this->fakeProvider(3);
+        $url = '/api/v1/quran/navigation/juzs/1/verses?words=';
+
+        $this->getJson($url . 'true')->assertOk()->assertJsonPath('meta.words_included', true);
+        $this->getJson($url . 'false')->assertOk()->assertJsonPath('meta.words_included', false);
+        $this->getJson($url . 'abc')->assertUnprocessable()->assertJsonValidationErrors('words');
+    }
+
+    public static function malformedUrls(): array
+    {
+        return [
+            'nomor bukan angka' => ['navigation/juzs/abc/verses'],
+            'nomor navigasi terlalu besar' => ['navigation/juzs/99999999999999999999/verses'],
+            'nomor halaman terlalu besar' => ['pages/99999999999999999999'],
+            'rute tidak ada' => ['tidak-ada'],
+        ];
+    }
+
+    #[DataProvider('malformedUrls')]
+    public function test_malformed_urls_return_404(string $path): void
+    {
+        $this->getJson("/api/v1/quran/{$path}")
+            ->assertNotFound()
+            ->assertExactJson(['success' => false, 'message' => 'Data tidak ditemukan.']);
+    }
+
+    public function test_validation_errors_use_the_api_envelope(): void
+    {
+        $this->getJson('/api/v1/quran/resources/tafsirs?language=xx')
+            ->assertUnprocessable()
+            ->assertJsonPath('success', false)
+            ->assertJsonStructure(['success', 'message', 'errors' => ['language']]);
+    }
+
+    public function test_requests_are_rate_limited_per_ip(): void
+    {
+        config(['services.quran_foundation.rate_limit' => 2]);
+        $url = '/api/v1/quran/navigation/juzs';
+
+        $this->getJson($url)->assertOk();
+        $this->getJson($url)->assertOk();
+        $this->getJson($url)
+            ->assertTooManyRequests()
+            ->assertHeader('Retry-After')
+            ->assertJsonPath('success', false);
+
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.9'])->getJson($url)->assertOk();
+        $this->getJson('/api/v1/health')->assertOk();
+    }
+
+    public function test_token_is_refreshed_before_the_provider_expiry(): void
+    {
+        Http::fake([
+            'auth.test/*' => Http::response(['access_token' => 'token', 'expires_in' => 600]),
+            'api.test/*' => Http::response(['verses' => []]),
+        ]);
+        $tokenRequests = fn () => Http::recorded(
+            fn (Request $r) => str_starts_with($r->url(), 'https://auth.test')
+        )->count();
+
+        $this->getJson('/api/v1/quran/navigation/juzs/1/verses')->assertOk();
+        $this->travel(8)->minutes();
+        $this->getJson('/api/v1/quran/navigation/juzs/2/verses')->assertOk();
+        $this->assertSame(1, $tokenRequests());
+
+        $this->travel(2)->minutes();
+        $this->getJson('/api/v1/quran/navigation/juzs/3/verses')->assertOk();
+        $this->assertSame(2, $tokenRequests());
+    }
+
     public function test_invalid_translation_ids_still_return_422(): void
     {
         Http::preventStrayRequests();
