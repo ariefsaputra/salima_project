@@ -117,7 +117,7 @@ class TafsirResponseFormatter
     {
         try {
             $data = Cache::remember(
-                'salima.quran.resources.tafsirs',
+                $this->quran->cacheKey('salima.quran.resources.tafsirs'),
                 now()->addHours(24),
                 fn () => $this->quran->get('resources/tafsirs')
             );

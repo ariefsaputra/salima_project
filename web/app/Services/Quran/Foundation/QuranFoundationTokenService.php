@@ -23,7 +23,7 @@ class QuranFoundationTokenService
         }
 
         return Cache::remember(
-            self::CACHE_KEY,
+            $this->cacheKey(),
             now()->addMinutes(55),
             function () use ($clientId, $clientSecret, $authBaseUrl) {
                 $response = Http::asForm()
@@ -54,7 +54,7 @@ class QuranFoundationTokenService
 
                 // Cache akan otomatis kedaluwarsa sebelum token habis.
                 Cache::put(
-                    self::CACHE_KEY,
+                    $this->cacheKey(),
                     $accessToken,
                     now()->addSeconds(max(60, $expiresIn - 120))
                 );
@@ -64,8 +64,16 @@ class QuranFoundationTokenService
         );
     }
 
+    /**
+     * Token PRELIVE dan PRODUCTION tidak boleh tertukar.
+     */
+    private function cacheKey(): string
+    {
+        return self::CACHE_KEY . ':' . config('services.quran_foundation.environment');
+    }
+
     public function clearToken(): void
     {
-        Cache::forget(self::CACHE_KEY);
+        Cache::forget($this->cacheKey());
     }
 }

@@ -26,7 +26,7 @@ class MushafController extends Controller
 
         try {
             $data = Cache::remember(
-                "salima.quran.mushafs.{$id}",
+                $this->quran->cacheKey("salima.quran.mushafs.{$id}"),
                 now()->addHours(24),
                 function () use ($id) {
 

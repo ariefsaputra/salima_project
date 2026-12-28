@@ -31,6 +31,15 @@ class TafsirContentNormalizer
         'base',
     ];
 
+    /**
+     * Elemen inline: batasnya bukan batas kata, jadi teksnya
+     * harus disambung persis seperti sumbernya.
+     */
+    private const INLINE_TAGS = [
+        'a', 'abbr', 'b', 'bdi', 'bdo', 'cite', 'code', 'em', 'font', 'i',
+        'ins', 'mark', 'q', 's', 'small', 'span', 'strong', 'sub', 'sup', 'u',
+    ];
+
     public function normalize(?string $html): array
     {
         if (blank($html)) {
@@ -129,17 +138,24 @@ class TafsirContentNormalizer
     private function parseContainer(DOMNode $container): array
     {
         $blocks = [];
+        $inline = '';
+
+        // Teks dan elemen inline yang berurutan adalah satu paragraf.
+        $flush = function () use (&$blocks, &$inline): void {
+            $text = $this->cleanText($inline);
+            $inline = '';
+
+            if ($text !== '') {
+                $blocks[] = [
+                    'type' => 'paragraph',
+                    'text' => $text,
+                ];
+            }
+        };
 
         foreach ($container->childNodes as $node) {
             if ($node instanceof DOMText) {
-                $text = $this->cleanText($node->textContent);
-
-                if ($text !== '') {
-                    $blocks[] = [
-                        'type' => 'paragraph',
-                        'text' => $text,
-                    ];
-                }
+                $inline .= $node->textContent;
 
                 continue;
             }
@@ -147,6 +163,14 @@ class TafsirContentNormalizer
             if (!$node instanceof DOMElement) {
                 continue;
             }
+
+            if ($this->isInline($node)) {
+                $inline .= $this->inlineElementText($node);
+
+                continue;
+            }
+
+            $flush();
 
             $tag = strtolower($node->tagName);
 
@@ -211,7 +235,31 @@ class TafsirContentNormalizer
             );
         }
 
+        $flush();
+
         return $blocks;
+    }
+
+    /**
+     * Elemen inline yang tidak membungkus elemen block.
+     */
+    private function isInline(DOMElement $element): bool
+    {
+        if (!in_array(strtolower($element->tagName), self::INLINE_TAGS, true)) {
+            return false;
+        }
+
+        foreach ($element->childNodes as $child) {
+            if (
+                $child instanceof DOMElement &&
+                strtolower($child->tagName) !== 'br' &&
+                !$this->isInline($child)
+            ) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -270,17 +318,29 @@ class TafsirContentNormalizer
 
     /**
      * Mengambil teks inline tanpa markup HTML.
-     * Menjaga batas antar-elemen agar kata tidak menempel.
      */
     private function getInlineText(
         DOMNode $node,
         bool $excludeNestedLists = false
     ): string {
-        $parts = [];
+        return $this->cleanText(
+            $this->rawText($node, $excludeNestedLists)
+        );
+    }
+
+    /**
+     * Menyambung teks apa adanya. Spasi hanya ditambahkan pada batas
+     * elemen block, supaya kata (termasuk kata Arab) tidak terpecah.
+     */
+    private function rawText(
+        DOMNode $node,
+        bool $excludeNestedLists = false
+    ): string {
+        $text = '';
 
         foreach ($node->childNodes as $child) {
             if ($child instanceof DOMText) {
-                $parts[] = $child->textContent;
+                $text .= $child->textContent;
                 continue;
             }
 
@@ -294,23 +354,38 @@ class TafsirContentNormalizer
                 $excludeNestedLists &&
                 in_array($tag, ['ul', 'ol'], true)
             ) {
+                $text .= ' ';
                 continue;
             }
 
             if ($tag === 'br') {
-                $parts[] = "\n";
+                $text .= "\n";
                 continue;
             }
 
-            $parts[] = $this->getInlineText(
-                $child,
-                $excludeNestedLists
-            );
+            $text .= in_array($tag, self::INLINE_TAGS, true)
+                ? $this->inlineElementText($child, $excludeNestedLists)
+                : ' ' . $this->rawText($child, $excludeNestedLists) . ' ';
         }
 
-        return $this->cleanText(
-            implode(' ', $parts)
-        );
+        return $text;
+    }
+
+    private function inlineElementText(
+        DOMElement $element,
+        bool $excludeNestedLists = false
+    ): string {
+        $text = $this->rawText($element, $excludeNestedLists);
+
+        // Nomor catatan kaki tidak boleh menempel pada kata sebelumnya.
+        if (
+            strtolower($element->tagName) === 'sup' &&
+            preg_match('/^\W*\d+\W*$/u', $text)
+        ) {
+            return ' ' . $text;
+        }
+
+        return $text;
     }
 
     /**
