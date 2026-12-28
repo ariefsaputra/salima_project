@@ -1,0 +1,260 @@
+<?php
+
+namespace App\Services\Quran;
+
+use DOMDocument;
+use DOMElement;
+use DOMNode;
+
+class TafsirContentNormalizer
+{
+    public function normalize(?string $html): array
+    {
+        if (blank($html)) {
+            return [
+                'blocks' => [],
+                'plain_text' => '',
+            ];
+        }
+
+        $previousSetting = libxml_use_internal_errors(true);
+
+        try {
+            $document = new DOMDocument('1.0', 'UTF-8');
+
+            $document->loadHTML(
+                '<?xml encoding="UTF-8">' .
+                '<div id="salima-root">' . $html . '</div>',
+                LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
+            );
+
+            $xpath = new \DOMXPath($document);
+
+            // Hapus elemen yang tidak boleh masuk ke konten.
+            foreach ($xpath->query('//script | //style | //iframe | //object') as $node) {
+                $node->parentNode?->removeChild($node);
+            }
+
+            $root = $document->getElementById('salima-root');
+
+            if (!$root) {
+                return [
+                    'blocks' => [],
+                    'plain_text' => '',
+                ];
+            }
+
+            $blocks = $this->parseContainer($root);
+
+            return [
+                'blocks' => $blocks,
+                'plain_text' => $this->buildPlainText($blocks),
+            ];
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($previousSetting);
+        }
+    }
+
+    private function parseContainer(DOMNode $container): array
+    {
+        $blocks = [];
+
+        foreach ($container->childNodes as $node) {
+            if ($node instanceof \DOMText) {
+                $text = $this->cleanText($node->textContent);
+
+                if ($text !== '') {
+                    $blocks[] = [
+                        'type' => 'paragraph',
+                        'text' => $text,
+                    ];
+                }
+
+                continue;
+            }
+
+            if (!$node instanceof DOMElement) {
+                continue;
+            }
+
+            $tag = strtolower($node->tagName);
+
+            // Heading h1 sampai h6.
+            if (preg_match('/^h([1-6])$/', $tag, $matches)) {
+                $text = $this->getInlineText($node);
+
+                if ($text !== '') {
+                    $blocks[] = [
+                        'type' => 'heading',
+                        'level' => (int) $matches[1],
+                        'text' => $text,
+                    ];
+                }
+
+                continue;
+            }
+
+            // Paragraf.
+            if ($tag === 'p') {
+                $text = $this->getInlineText($node);
+
+                if ($text !== '') {
+                    $blocks[] = [
+                        'type' => 'paragraph',
+                        'text' => $text,
+                    ];
+                }
+
+                continue;
+            }
+
+            // Kutipan.
+            if ($tag === 'blockquote') {
+                $text = $this->getInlineText($node);
+
+                if ($text !== '') {
+                    $blocks[] = [
+                        'type' => 'blockquote',
+                        'text' => $text,
+                    ];
+                }
+
+                continue;
+            }
+
+            // Daftar.
+            if (in_array($tag, ['ul', 'ol'], true)) {
+                $blocks[] = $this->parseList($node);
+
+                continue;
+            }
+
+            // Container atau elemen pembungkus lainnya.
+            $blocks = array_merge(
+                $blocks,
+                $this->parseContainer($node)
+            );
+        }
+
+        return $blocks;
+    }
+
+    private function parseList(DOMElement $element): array
+    {
+        $items = [];
+
+        foreach ($element->childNodes as $child) {
+            if (!$child instanceof DOMElement || strtolower($child->tagName) !== 'li') {
+                continue;
+            }
+
+            $text = $this->getInlineText($child, true);
+            $children = [];
+
+            foreach ($child->childNodes as $nested) {
+                if (
+                    $nested instanceof DOMElement &&
+                    in_array(strtolower($nested->tagName), ['ul', 'ol'], true)
+                ) {
+                    $children[] = $this->parseList($nested);
+                }
+            }
+
+            $items[] = [
+                'text' => $text,
+                'children' => $children,
+            ];
+        }
+
+        return [
+            'type' => 'list',
+            'ordered' => strtolower($element->tagName) === 'ol',
+            'items' => $items,
+        ];
+    }
+
+    private function getInlineText(
+        DOMNode $node,
+        bool $excludeNestedLists = false
+    ): string {
+        $text = '';
+
+        foreach ($node->childNodes as $child) {
+            if ($child instanceof \DOMText) {
+                $text .= $child->textContent;
+                continue;
+            }
+
+            if (!$child instanceof DOMElement) {
+                continue;
+            }
+
+            $tag = strtolower($child->tagName);
+
+            if (
+                $excludeNestedLists &&
+                in_array($tag, ['ul', 'ol'], true)
+            ) {
+                continue;
+            }
+
+            if ($tag === 'br') {
+                $text .= "\n";
+                continue;
+            }
+
+            $text .= $this->getInlineText($child, $excludeNestedLists);
+        }
+
+        return $this->cleanText($text);
+    }
+
+    private function cleanText(string $text): string
+    {
+        $text = html_entity_decode(
+            $text,
+            ENT_QUOTES | ENT_HTML5,
+            'UTF-8'
+        );
+
+        $text = str_replace(
+            ["\xC2\xA0", "\r\n", "\r"],
+            [' ', "\n", "\n"],
+            $text
+        );
+
+        $lines = preg_split('/\n+/', $text) ?: [];
+        $lines = array_map(
+            fn ($line) => trim(preg_replace('/[ \t]+/u', ' ', $line) ?? ''),
+            $lines
+        );
+
+        return trim(implode("\n", array_filter($lines, fn ($line) => $line !== '')));
+    }
+
+    private function buildPlainText(array $blocks): string
+    {
+        $texts = [];
+
+        foreach ($blocks as $block) {
+            if (isset($block['text'])) {
+                $texts[] = $block['text'];
+            }
+
+            if (($block['type'] ?? null) === 'list') {
+                foreach ($block['items'] as $item) {
+                    if ($item['text'] !== '') {
+                        $texts[] = $item['text'];
+                    }
+
+                    if (!empty($item['children'])) {
+                        $texts[] = $this->buildPlainText($item['children']);
+                    }
+                }
+            }
+        }
+
+        return implode("\n\n", array_filter($texts));
+    }
+}
