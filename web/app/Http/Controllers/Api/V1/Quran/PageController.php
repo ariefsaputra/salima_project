@@ -21,7 +21,7 @@ class PageController extends Controller
         }
 
         try {
-            $data = $quran->get(
+            $data = $quran->getAllVerses(
                 "verses/by_page/{$page}",
                 [
                     'mushaf' => 1,

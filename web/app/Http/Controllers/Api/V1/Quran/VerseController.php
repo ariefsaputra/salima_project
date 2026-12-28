@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Validator;
+use Throwable;
 
 class VerseController extends Controller
 {
@@ -129,9 +130,41 @@ class VerseController extends Controller
     {
         ksort($params);
 
-        return 'quran:verses:v2:' . $type . ':' . md5(
-            json_encode($params)
+        return $this->quranFoundationService->cacheKey(
+            'quran:verses:v3:' . $type . ':' . md5(json_encode($params))
         );
+    }
+
+    /**
+     * Jalankan pengambilan data dan ubah kegagalan provider
+     * menjadi respons error yang konsisten.
+     */
+    private function respond(callable $fetch): JsonResponse
+    {
+        try {
+            $data = $fetch();
+        } catch (Throwable $error) {
+            // Provider menjawab 404: ayat memang tidak ada.
+            if ($error->getCode() === 404) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Ayat tidak ditemukan.',
+                ], 404);
+            }
+
+            report($error);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal mengambil data ayat.',
+            ], 502);
+        }
+
+        return response()->json([
+            'success' => true,
+            'provider' => 'quran_foundation',
+            'data' => $data,
+        ]);
     }
 
     /**
@@ -160,7 +193,7 @@ class VerseController extends Controller
             $params
         );
 
-        $data = Cache::remember(
+        return $this->respond(fn () => Cache::remember(
             $cacheKey,
             now()->addDays(7),
             function () use ($chapter, $params) {
@@ -180,13 +213,7 @@ class VerseController extends Controller
 
                 return $response;
             }
-        );
-
-        return response()->json([
-            'success' => true,
-            'provider' => 'quran_foundation',
-            'data' => $data,
-        ]);
+        ));
     }
 
     /**
@@ -227,7 +254,7 @@ class VerseController extends Controller
             $params
         );
 
-        $data = Cache::remember(
+        return $this->respond(fn () => Cache::remember(
             $cacheKey,
             now()->addDays(30),
             function () use ($verseKey, $params) {
@@ -247,13 +274,7 @@ class VerseController extends Controller
 
                 return $response;
             }
-        );
-
-        return response()->json([
-            'success' => true,
-            'provider' => 'quran_foundation',
-            'data' => $data,
-        ]);
+        ));
     }
 
     /**
@@ -281,11 +302,11 @@ class VerseController extends Controller
             $params
         );
 
-        $data = Cache::remember(
+        return $this->respond(fn () => Cache::remember(
             $cacheKey,
             now()->addDays(30),
             function () use ($page, $params) {
-                $response = $this->quranFoundationService->get(
+                $response = $this->quranFoundationService->getAllVerses(
                     "verses/by_page/{$page}",
                     $params
                 );
@@ -301,12 +322,6 @@ class VerseController extends Controller
 
                 return $response;
             }
-        );
-
-        return response()->json([
-            'success' => true,
-            'provider' => 'quran_foundation',
-            'data' => $data,
-        ]);
+        ));
     }
 }

@@ -163,11 +163,11 @@ class NavigationController extends Controller
             ]);
         }
 
-        $cacheKey = 'quran:navigation:' . md5(json_encode([
+        $cacheKey = $this->quran->cacheKey('quran:navigation:' . md5(json_encode([
             'type' => $type,
             'number' => $number,
             'params' => $params,
-        ]));
+        ])));
 
         try {
             $result = Cache::remember(

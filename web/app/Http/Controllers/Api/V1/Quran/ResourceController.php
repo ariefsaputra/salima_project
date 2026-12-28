@@ -38,7 +38,7 @@ class ResourceController extends Controller
         try {
             // Cache the complete catalog from provider.
             $data = Cache::remember(
-                "salima.quran.resources.{$resource}",
+                $this->quran->cacheKey("salima.quran.resources.{$resource}"),
                 now()->addHours(24),
                 fn () => $this->quran->get(
                     "resources/{$resource}"
