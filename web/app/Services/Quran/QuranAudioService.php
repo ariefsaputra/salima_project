@@ -43,7 +43,7 @@ class QuranAudioService
 
             return [
                 'audio_url' => $url,
-                'format' => $file['format'] ?? null,
+                'format' => ($file['format'] ?? null) ?: null,
                 'file_size' => isset($file['file_size']) ? (int) $file['file_size'] : null,
                 'duration_ms' => $this->positive($file['duration'] ?? null),
                 'timestamps' => array_map(fn (array $item) => [
@@ -178,7 +178,7 @@ class QuranAudioService
         return [
             'verse_key' => $file['verse_key'] ?? null,
             'audio_url' => $this->audioUrl($file['url'] ?? null),
-            'format' => $file['format'] ?? null,
+            'format' => ($file['format'] ?? null) ?: null,
             // Provider hanya memberi detik bulat untuk audio per ayat.
             'duration_ms' => $seconds === null ? null : $seconds * 1000,
             'segments' => $this->verseSegments($file['segments'] ?? null),
@@ -227,7 +227,8 @@ class QuranAudioService
     }
 
     /**
-     * Segmen yang tidak lengkap dilewati; sebagian qari mengirim angka string.
+     * Segmen yang tidak lengkap atau tidak berdurasi dilewati, karena tidak bisa
+     * dipakai untuk highlight kata. Sebagian qari mengirim angka string.
      */
     private function segments(?array $segments, int $size, callable $map): array
     {
@@ -238,10 +239,15 @@ class QuranAudioService
                 && count(array_filter($segment, 'is_numeric')) === $size
         );
 
-        return array_map(
+        $mapped = array_map(
             fn (array $segment) => $map(array_map('intval', array_values($segment))),
-            array_values($valid)
+            $valid
         );
+
+        return array_values(array_filter(
+            $mapped,
+            fn (array $segment) => $segment['end_ms'] > $segment['start_ms']
+        ));
     }
 
     private function integer(mixed $value): ?int

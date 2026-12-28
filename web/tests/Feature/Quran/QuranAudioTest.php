@@ -113,11 +113,13 @@ class QuranAudioTest extends TestCase
         $this->fakeAudio(Http::response(['audio_file' => [
             'audio_url' => 'https://cdn.test/1.mp3',
             'duration' => null,
+            'format' => '',
         ]]));
 
         $this->getJson(self::CHAPTER_URL)
             ->assertOk()
             ->assertJsonPath('data.duration_ms', null)
+            ->assertJsonPath('data.format', null)
             ->assertJsonPath('data.file_size', null)
             ->assertJsonPath('data.timestamps', []);
     }
@@ -168,10 +170,10 @@ class QuranAudioTest extends TestCase
         $this->getJson(self::VERSE_URL)->assertOk()->assertJsonPath('data.audio_url', $expected);
     }
 
-    public function test_segments_accept_strings_and_skip_incomplete_entries(): void
+    public function test_segments_accept_strings_and_skip_unusable_entries(): void
     {
         $this->fakeAudio(Http::response(['audio_files' => [
-            $this->verseFile(['segments' => [['0', '2', '60', '610'], [2], [2, 3, null, 900]]]),
+            $this->verseFile(['segments' => [['0', '2', '60', '610'], [2], [2, 3, null, 900], [2, 3, 20770, 20760], [2, 3, 80, 80]]]),
         ]]));
 
         $this->getJson(self::VERSE_URL)
