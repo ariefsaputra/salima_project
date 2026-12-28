@@ -52,6 +52,9 @@ return [
         'api_base_url' => env('QF_ENV', 'prelive') === 'production'
             ? 'https://apis.quran.foundation'
             : 'https://apis-prelive.quran.foundation',
+
+        // Host untuk URL audio ayat yang relatif, sesuai dokumentasi provider.
+        'verse_audio_base_url' => 'https://verses.quran.foundation',
     ],
 
 ];
