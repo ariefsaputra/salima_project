@@ -55,6 +55,10 @@ return [
 
         // Host untuk URL audio ayat yang relatif, sesuai dokumentasi provider.
         'verse_audio_base_url' => 'https://verses.quran.foundation',
+
+        // ID terjemahan yang diindeks untuk pencarian; yang pertama adalah default.
+        // 33 Indonesia (Kemenag), 39 Melayu (Basmeih), 85 Inggris (Abdel Haleem).
+        'search_translations' => [33, 39, 85],
     ],
 
 ];
