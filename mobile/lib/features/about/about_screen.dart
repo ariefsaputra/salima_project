@@ -25,6 +25,12 @@ class AboutScreen extends StatelessWidget {
       'Quran fonts provided by Quran Foundation.',
     ),
     (
+      AppIcons.play,
+      'Murottal Al-Qur\'an',
+      'Dibacakan oleh Mishari Rashid al-Afasy, disediakan oleh '
+          'Quran Foundation.',
+    ),
+    (
       AppIcons.textAa,
       'Font Uthmani Hafs',
       'Hak cipta King Fahd Glorious Quran Printing Complex.',

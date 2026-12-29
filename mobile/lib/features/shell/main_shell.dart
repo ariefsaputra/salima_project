@@ -5,6 +5,7 @@ import '../home/presentation/home_screen.dart';
 import '../knowledge/knowledge_screen.dart';
 import '../profile/profile_screen.dart';
 import '../quran/presentation/screens/surah_list_screen.dart';
+import '../quran/presentation/widgets/quran_audio_bar.dart';
 import '../worship/worship_screen.dart';
 import 'main_tab.dart';
 
@@ -50,16 +51,24 @@ class _MainShellState extends ConsumerState<MainShell> {
                   : const SizedBox.shrink(),
           ],
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: current.index,
-          onDestinationSelected: (index) => tabs.open(MainTab.values[index]),
-          destinations: [
-            for (final tab in MainTab.values)
-              NavigationDestination(
-                icon: Icon(tab.icon),
-                selectedIcon: Icon(tab.selectedIcon),
-                label: tab.label,
-              ),
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Murottal tetap bisa dihentikan setelah mushaf ditutup.
+            const QuranAudioBar(atScreenBottom: false),
+            NavigationBar(
+              selectedIndex: current.index,
+              onDestinationSelected: (index) =>
+                  tabs.open(MainTab.values[index]),
+              destinations: [
+                for (final tab in MainTab.values)
+                  NavigationDestination(
+                    icon: Icon(tab.icon),
+                    selectedIcon: Icon(tab.selectedIcon),
+                    label: tab.label,
+                  ),
+              ],
+            ),
           ],
         ),
       ),

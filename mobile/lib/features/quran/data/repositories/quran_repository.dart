@@ -4,6 +4,7 @@ import '../../../../core/storage/json_cache.dart';
 import '../models/quran_ayah.dart';
 import '../models/quran_page.dart';
 import '../models/surah.dart';
+import '../models/surah_recitation.dart';
 
 class QuranRepository {
   QuranRepository(this._api, this._cache);
@@ -14,6 +15,11 @@ class QuranRepository {
   /// Jumlah ayat per permintaan, yaitu batas maksimum backend.
   static const ayahsPerChunk = 50;
 
+  /// Mishari Rashid al-Afasy, dari katalog `resources/recitations`. ID ini
+  /// tidak berlaku untuk audio satu surah penuh (`chapter-reciters`).
+  static const _recitationId = 7;
+
+  static const _recitationsMaxAge = Duration(days: 7);
   static const _surahsMaxAge = Duration(days: 7);
   static const _pagesMaxAge = Duration(days: 30);
   static const _pagesInMemory = 12;
@@ -73,6 +79,17 @@ class QuranRepository {
           QuranAyah.fromJson(verse as Map<String, dynamic>),
       ],
       isEmpty: (items) => items.isEmpty,
+    );
+  }
+
+  /// Audio per ayat untuk satu surah, berurutan.
+  Future<SurahRecitation> getRecitation(int surahNumber) {
+    return _load(
+      key: 'recitation_${_recitationId}_$surahNumber',
+      path: '/quran/recitations/$_recitationId/chapters/$surahNumber/verses',
+      maxAge: _recitationsMaxAge,
+      parse: (json) => SurahRecitation.fromJson(_data(json)),
+      isEmpty: (recitation) => recitation.ayahs.isEmpty,
     );
   }
 

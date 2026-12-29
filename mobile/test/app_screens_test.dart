@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +18,7 @@ import 'package:salima/features/prayer/presentation/providers/hijri_date_provide
 import 'package:salima/features/prayer/presentation/providers/prayer_location_provider.dart';
 import 'package:salima/features/prayer/presentation/providers/prayer_provider.dart';
 import 'package:salima/features/quran/data/repositories/last_read_repository.dart';
+import 'package:salima/features/quran/presentation/providers/quran_audio_provider.dart';
 import 'package:salima/features/quran/presentation/providers/quran_provider.dart';
 import 'package:salima/features/quran/presentation/widgets/mushaf_page_view.dart';
 import 'package:salima/features/shell/main_shell.dart';
@@ -42,6 +45,7 @@ const _schedule = PrayerSchedule(
 
 void main() {
   late FakeBackend backend;
+  late FakeAudioEngine audio;
 
   setUpAll(() async {
     for (final (family, asset) in [
@@ -60,6 +64,7 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     backend = FakeBackend();
+    audio = FakeAudioEngine();
   });
 
   Future<void> pumpApp(WidgetTester tester, {Widget? home}) async {
@@ -74,6 +79,7 @@ void main() {
           jsonCacheProvider.overrideWithValue(MemoryCache()),
           secureStoreProvider.overrideWithValue(MemorySecureStore()),
           mushafFontLoaderProvider.overrideWithValue(BundledFontsOnly()),
+          quranAudioEngineProvider.overrideWithValue(audio),
           deviceLocationProvider.overrideWithValue(
             FakeDeviceLocation()..at = (latitude: -7.8166, longitude: 112.0118),
           ),
@@ -435,6 +441,93 @@ void main() {
     expect(find.text('Madaniyah · 286 Ayat'), findsOneWidget);
   });
 
+  testWidgets('murottal di mushaf menandai ayat dan membalik halaman', (
+    tester,
+  ) async {
+    await pumpApp(tester, home: const MainShell());
+    await openFromHome(tester, 'Mulai Baca dari Awal');
+    await tester.tap(find.byTooltip('Halaman berikutnya'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Putar murottal halaman ini'));
+    await tester.pumpAndSettle();
+    expect(find.text('Al-Baqarah · Basmalah'), findsOneWidget);
+    expect(audio.playing, isTrue);
+
+    audio.finishAyah();
+    await tester.pumpAndSettle();
+    expect(find.text('Al-Baqarah · Ayat 1'), findsOneWidget);
+    MushafPageView view() =>
+        tester.widget<MushafPageView>(find.byType(MushafPageView));
+    expect(view().selectedVerse, '2:1');
+
+    // Ayat 6 ada di halaman 3.
+    for (var ayah = 2; ayah <= 6; ayah++) {
+      audio.finishAyah();
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Juz 1 · Halaman 3'), findsOneWidget);
+    expect(view().selectedVerse, '2:6');
+
+    await tester.tap(find.byTooltip('Ayat sebelumnya'));
+    await tester.pumpAndSettle();
+    expect(find.text('Juz 1 · Halaman 2'), findsOneWidget);
+
+    // Pengguna yang membuka halaman lain tidak ditarik kembali.
+    await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('Juz 1 · Halaman 1'), findsOneWidget);
+    audio.finishAyah();
+    await tester.pumpAndSettle();
+    expect(find.text('Juz 1 · Halaman 1'), findsOneWidget);
+
+    // Setelah mushaf ditutup, murottal masih bisa dihentikan.
+    Navigator.of(tester.element(find.byType(PageView))).pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Tutup murottal'));
+    await tester.pumpAndSettle();
+    expect(audio.playing, isFalse);
+    expect(find.byTooltip('Tutup murottal'), findsNothing);
+  });
+
+  testWidgets('murottal dari ayat yang diketuk di mushaf', (tester) async {
+    await pumpApp(tester, home: const MainShell());
+    await openFromHome(tester, 'Mulai Baca dari Awal');
+    await tester.tap(find.byTooltip('Halaman berikutnya'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('هُدٗى').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Putar dari ayat ini'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Al-Baqarah · Ayat 2'), findsOneWidget);
+    expect(audio.current, '002002');
+  });
+
+  testWidgets('murottal dari detail surah diikuti gulirannya', (tester) async {
+    await pumpApp(tester, home: const MainShell());
+    await openFromHome(tester, 'Daftar Surah');
+    await tester.tap(find.text('Al-Baqarah'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Putar surah'));
+    await tester.pumpAndSettle();
+    expect(audio.current, '001001');
+
+    for (var ayah = 1; ayah <= 6; ayah++) {
+      audio.finishAyah();
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Al-Baqarah · Ayat 6'), findsOneWidget);
+    expect(find.byTooltip('Putar dari ayat 6').hitTestable(), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Ulangi ayat ini'));
+    await tester.pumpAndSettle();
+    audio.finishAyah();
+    await tester.pumpAndSettle();
+    expect(find.text('Al-Baqarah · Ayat 6'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Beranda muat di layar kecil dengan huruf besar', (tester) async {
     await pumpApp(tester, home: const MainShell());
     tester.view.physicalSize = const Size(640, 1136);
@@ -443,6 +536,19 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+
+    // Bar murottal juga harus muat di atas menu bawah.
+    await openTab(tester, 'Al-Qur\'an');
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MainShell)),
+    );
+    unawaited(
+      container
+          .read(quranAudioProvider.notifier)
+          .playFrom(container.read(surahListProvider).requireValue[1], 1),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Jeda'), findsOneWidget);
 
     for (final tab in ['Al-Qur\'an', 'Ibadah', 'Ilmu', 'Profil']) {
       await openTab(tester, tab);
