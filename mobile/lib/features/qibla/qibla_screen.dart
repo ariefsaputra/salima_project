@@ -1,5 +1,6 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -60,6 +61,11 @@ class _Compass extends ConsumerStatefulWidget {
 class _CompassState extends ConsumerState<_Compass> {
   bool _isFacing = false;
 
+  /// Sekali getar setiap kali HP diarahkan ke kiblat. Magnet motor getar dapat
+  /// mengganggu kompas sesaat, jadi HP harus benar-benar berpaling dahulu
+  /// sebelum bergetar lagi.
+  bool _canVibrate = true;
+
   double _headingOf(CompassReading reading) =>
       reading.heading + widget.qibla.field!.declination;
 
@@ -75,8 +81,12 @@ class _CompassState extends ConsumerState<_Compass> {
     // Batas keluar lebih longgar, agar tidak berkedip di tepi.
     final isFacing =
         _isReliable(reading) && reading.isFlat && off <= (_isFacing ? 5 : 3);
+    if (off > 10) _canVibrate = true;
     if (isFacing == _isFacing) return;
-    if (isFacing) HapticFeedback.mediumImpact();
+    if (isFacing && _canVibrate) {
+      _canVibrate = false;
+      unawaited(ref.read(deviceCompassProvider).vibrate());
+    }
     setState(() => _isFacing = isFacing);
   }
 

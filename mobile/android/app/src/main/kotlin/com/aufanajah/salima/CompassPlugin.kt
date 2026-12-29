@@ -7,6 +7,9 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.hardware.display.DisplayManager
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.view.Display
 import android.view.Surface
 import io.flutter.embedding.engine.plugins.FlutterPlugin
@@ -22,6 +25,7 @@ class CompassPlugin :
     FlutterPlugin, MethodChannel.MethodCallHandler, EventChannel.StreamHandler, SensorEventListener {
     private lateinit var sensors: SensorManager
     private lateinit var displays: DisplayManager
+    private lateinit var vibrator: Vibrator
     private lateinit var methods: MethodChannel
     private lateinit var readings: EventChannel
 
@@ -35,6 +39,8 @@ class CompassPlugin :
         val context = binding.applicationContext
         sensors = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         displays = context.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
+        @Suppress("DEPRECATION")
+        vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
         methods = MethodChannel(binding.binaryMessenger, "salima/compass")
         methods.setMethodCallHandler(this)
         readings = EventChannel(binding.binaryMessenger, "salima/compass/readings")
@@ -67,6 +73,10 @@ class CompassPlugin :
                         "strength" to field.fieldStrength / 1000.0,
                     ),
                 )
+            }
+            "vibrate" -> {
+                vibrate()
+                result.success(null)
             }
             else -> result.notImplemented()
         }
@@ -151,6 +161,17 @@ class CompassPlugin :
         )
     }
 
+    private fun vibrate() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            vibrator.vibrate(
+                VibrationEffect.createOneShot(VIBRATION_MS, VibrationEffect.DEFAULT_AMPLITUDE),
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            vibrator.vibrate(VIBRATION_MS)
+        }
+    }
+
     private fun smooth(previous: FloatArray?, next: FloatArray) = FloatArray(3) {
         if (previous == null) next[it] else previous[it] + 0.2f * (next[it] - previous[it])
     }
@@ -161,4 +182,8 @@ class CompassPlugin :
     private fun accelerometer() = sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
 
     private fun magnetometer() = sensors.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)
+
+    private companion object {
+        const val VIBRATION_MS = 200L
+    }
 }

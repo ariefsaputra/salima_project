@@ -109,6 +109,16 @@ class DeviceCompass {
     }
   }
 
+  /// Memakai motor getar langsung. `HapticFeedback` ikut mati jika pengguna
+  /// mematikan getar sentuhan di pengaturan HP.
+  Future<void> vibrate() async {
+    try {
+      await _methods.invokeMethod<void>('vibrate');
+    } on MissingPluginException {
+      // Platform ini juga belum punya kompas.
+    }
+  }
+
   /// Sensor berhenti selama aplikasi tidak terlihat, agar hemat baterai.
   Stream<CompassReading> readings() {
     late final StreamController<CompassReading> controller;

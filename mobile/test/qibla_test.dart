@@ -118,6 +118,30 @@ void main() {
       expect(find.text('Putar ke kiri 20°'), findsOneWidget);
     });
 
+    testWidgets('bergetar sekali saat pas menghadap kiblat', (tester) async {
+      await open(tester);
+      Future<void> face(double heading, {int status = 3}) =>
+          read(tester, CompassReading(heading: heading, sensorStatus: status));
+
+      await face(250);
+      await face(285, status: 0);
+      expect(compass.vibrations, 0);
+
+      await face(285);
+      expect(compass.vibrations, 1);
+
+      // Goyangan kecil atau gangguan sesaat tidak menggetarkan HP lagi.
+      await face(286);
+      await face(292);
+      await face(285, status: 0);
+      await face(285);
+      expect(compass.vibrations, 1);
+
+      await face(250);
+      await face(285);
+      expect(compass.vibrations, 2);
+    });
+
     testWidgets('pembacaan yang meragukan tidak dinyatakan tepat', (
       tester,
     ) async {
@@ -262,6 +286,10 @@ void main() {
 class _FakeCompass extends DeviceCompass {
   final sensor = StreamController<CompassReading>.broadcast();
   bool available = true;
+  int vibrations = 0;
+
+  @override
+  Future<void> vibrate() async => vibrations++;
 
   @override
   Future<bool> isAvailable() async => available;
