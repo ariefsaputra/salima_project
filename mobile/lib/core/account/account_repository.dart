@@ -35,9 +35,20 @@ class AccountRepository {
   final ApiClient _api;
   final SecureStore _store;
   Account? _current;
+  Future<void> _queue = Future.value();
+
+  /// Bookmark dan terakhir dibaca memakai akun ini bersamaan. Tanpa antrean,
+  /// keduanya bisa membuat akun sendiri-sendiri.
+  Future<T> _inTurn<T>(Future<T> Function() action) {
+    final result = _queue.then((_) => action());
+    _queue = result.then<void>((_) {}, onError: (_) {});
+    return result;
+  }
 
   /// Null jika belum pernah dibuat.
-  Future<Account?> current() async {
+  Future<Account?> current() => _inTurn(_read);
+
+  Future<Account?> _read() async {
     if (_current case final account?) return account;
 
     final raw = await _store.read(_storageKey);
@@ -50,7 +61,11 @@ class AccountRepository {
     );
   }
 
-  Future<Account> createGuest() async {
+  /// Akun yang ada, atau akun tamu baru jika belum ada.
+  Future<Account> currentOrGuest() =>
+      _inTurn(() async => await _read() ?? await _createGuest());
+
+  Future<Account> _createGuest() async {
     final json = await _api.post('/auth/guest');
     final data = json['data'];
     final token = data is Map ? data['token'] : null;
@@ -71,9 +86,12 @@ class AccountRepository {
     return account;
   }
 
-  /// Dipanggil saat server menolak tokennya.
-  Future<void> forget() async {
+  /// Dipanggil saat server menolak token [rejected]. Akun yang sudah diganti
+  /// oleh penyimpan data lain tidak ikut terhapus.
+  Future<void> forget(Account rejected) => _inTurn(() async {
+    if ((await _read())?.key != rejected.key) return;
+
     _current = null;
     await _store.delete(_storageKey);
-  }
+  });
 }
