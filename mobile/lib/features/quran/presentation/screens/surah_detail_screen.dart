@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/number_badge.dart';
 import '../../../../core/widgets/ornament_frame.dart';
@@ -34,7 +35,7 @@ class SurahDetailScreen extends ConsumerWidget {
     }
 
     QuranMessage message(String title, String text) => QuranMessage(
-      icon: Icons.cloud_off_rounded,
+      icon: AppIcons.cloudSlash,
       title: title,
       message: text,
       onRetry: () => ref.invalidate(firstChunk),
@@ -47,7 +48,7 @@ class SurahDetailScreen extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: 'Buka di mushaf',
-            icon: const Icon(Icons.auto_stories_outlined),
+            icon: const Icon(AppIcons.bookOpenText),
             onPressed: () => openMushaf(page: surah.startPage, ayah: 1),
           ),
         ],
@@ -189,7 +190,7 @@ class _AyahItem extends ConsumerWidget {
                 ),
                 IconButton(
                   tooltip: 'Buka ayat $ayahNumber di mushaf',
-                  icon: const Icon(Icons.auto_stories_outlined, size: 20),
+                  icon: const Icon(AppIcons.bookOpenText, size: 20),
                   onPressed: () => onOpenMushaf(value),
                 ),
               ],
@@ -205,7 +206,7 @@ class _AyahItem extends ConsumerWidget {
                   onPressed: () => ref.invalidate(
                     surahChunkProvider((surahNumber, ayahChunk(ayahNumber))),
                   ),
-                  icon: const Icon(Icons.refresh),
+                  icon: const Icon(AppIcons.arrowClockwise),
                   label: const Text('Ayat gagal dimuat. Coba lagi'),
                 ),
               ),

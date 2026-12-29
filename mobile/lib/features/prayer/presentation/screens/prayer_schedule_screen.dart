@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/date_labels.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/mosque_scene.dart';
@@ -126,7 +127,7 @@ class _TodayBanner extends ConsumerWidget {
                     child: Row(
                       children: [
                         const Icon(
-                          Icons.location_on_rounded,
+                          AppIcons.mapPinFill,
                           color: AppColors.forestGreen,
                           size: 20,
                         ),
@@ -193,12 +194,12 @@ class _Times extends StatelessWidget {
       nowAt(schedule.utcOffset),
     );
     final rows = [
-      ('Subuh', schedule.subuh, Icons.wb_twilight_rounded),
-      ('Terbit', schedule.terbit, Icons.wb_sunny_outlined),
-      ('Dzuhur', schedule.dzuhur, Icons.light_mode_rounded),
-      ('Ashar', schedule.ashar, Icons.sunny_snowing),
-      ('Maghrib', schedule.maghrib, Icons.nights_stay_outlined),
-      ('Isya', schedule.isya, Icons.bedtime_rounded),
+      ('Subuh', schedule.subuh, AppIcons.sunHorizonFill),
+      ('Terbit', schedule.terbit, AppIcons.sun),
+      ('Dzuhur', schedule.dzuhur, AppIcons.sunFill),
+      ('Ashar', schedule.ashar, AppIcons.cloudSunFill),
+      ('Maghrib', schedule.maghrib, AppIcons.moonFill),
+      ('Isya', schedule.isya, AppIcons.moonStarsFill),
     ];
 
     return Column(

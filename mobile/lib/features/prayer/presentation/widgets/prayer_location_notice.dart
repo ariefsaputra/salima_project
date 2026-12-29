@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../data/models/prayer_time_entry.dart';
 import '../../data/repositories/device_location.dart';
 import '../providers/prayer_location_provider.dart';
@@ -68,7 +69,7 @@ class PrayerLocationNotice extends ConsumerWidget {
               Text(_explain(issue), style: text.bodySmall),
               TextButton.icon(
                 onPressed: () => _resolve(ref, issue),
-                icon: const Icon(Icons.my_location_rounded, size: 18),
+                icon: const Icon(AppIcons.gpsFix, size: 18),
                 label: Text(_action(issue)),
               ),
             ],
@@ -133,11 +134,7 @@ class _RefreshLocationButtonState extends ConsumerState<RefreshLocationButton> {
               dimension: 18,
               child: CircularProgressIndicator(strokeWidth: 2),
             )
-          : const Icon(
-              Icons.my_location_rounded,
-              size: 20,
-              color: AppColors.forestGreen,
-            ),
+          : const Icon(AppIcons.gpsFix, size: 20, color: AppColors.forestGreen),
     );
   }
 }

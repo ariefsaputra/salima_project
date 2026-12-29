@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/widgets/icon_tile.dart';
 import '../../data/models/bookmark.dart';
 import '../providers/bookmark_provider.dart';
@@ -79,7 +80,7 @@ class _BookmarkItem extends ConsumerWidget {
 
     final tile = ListTile(
       contentPadding: const EdgeInsets.fromLTRB(14, 4, 6, 4),
-      leading: const IconTile.gold(Icons.bookmark_rounded),
+      leading: const IconTile.gold(AppIcons.bookmarkSimpleFill),
       title: Text(title, style: text.titleMedium),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,7 +102,7 @@ class _BookmarkItem extends ConsumerWidget {
       ),
       trailing: IconButton(
         tooltip: 'Hapus bookmark $title',
-        icon: const Icon(Icons.bookmark_remove_outlined),
+        icon: const Icon(AppIcons.trash),
         onPressed: () {
           // Baris ini sudah hilang saat "Urungkan" ditekan.
           final bookmarks = ref.read(bookmarksProvider.notifier);
@@ -170,7 +171,7 @@ class _Empty extends StatelessWidget {
         child: Column(
           children: [
             const Icon(
-              Icons.bookmark_border_rounded,
+              AppIcons.bookmarkSimple,
               size: 42,
               color: AppColors.textSecondary,
             ),

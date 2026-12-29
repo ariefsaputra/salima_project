@@ -210,7 +210,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1'), findsOneWidget);
 
-    await openTab(tester, 'Bookmark');
+    await openTab(tester, 'Profil');
+    await openFromHome(tester, 'Bookmark');
     expect(find.text('Al-Baqarah · Ayat 2'), findsOneWidget);
     expect(find.text('Halaman 2'), findsOneWidget);
     expect(textContaining('tidak ada keraguan padanya'), findsOneWidget);
@@ -251,7 +252,8 @@ void main() {
       tester.element(find.text('Madaniyah · 286 Ayat')),
     ).popUntil((route) => route.isFirst);
     await tester.pumpAndSettle();
-    await openTab(tester, 'Bookmark');
+    await openTab(tester, 'Profil');
+    await openFromHome(tester, 'Bookmark');
     expect(textContaining('tersimpan di HP'), findsOneWidget);
 
     // Tarik untuk mencoba lagi.
@@ -352,7 +354,8 @@ void main() {
 
   testWidgets('kredit font mushaf terlihat dari Home', (tester) async {
     await pumpApp(tester, home: const MainShell());
-    await openTab(tester, 'Tentang');
+    await openTab(tester, 'Profil');
+    await openFromHome(tester, 'Tentang Aplikasi');
 
     expect(find.text('Sumber & Lisensi'), findsOneWidget);
     expect(
@@ -383,6 +386,30 @@ void main() {
     for (final time in ['03:50', '05:15', '11:40', '15:05', '17:55', '19:10']) {
       expect(find.text(time), findsOneWidget);
     }
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeScreen), findsOneWidget);
+  });
+
+  testWidgets('menu bawah: Ibadah, Ilmu, lalu kembali ke Beranda', (
+    tester,
+  ) async {
+    await pumpApp(tester, home: const MainShell());
+    await openTab(tester, 'Ibadah');
+    // Fitur yang belum ada tidak dapat dibuka.
+    await tester.tap(find.text('Kiblat'));
+    await tester.pumpAndSettle();
+    expect(find.text('Belum tersedia'), findsOneWidget);
+
+    await tester.tap(find.text('Jadwal Salat'));
+    await tester.pumpAndSettle();
+    expect(find.text('Terbit'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    await openTab(tester, 'Ilmu');
+    expect(find.text('Ilmu belum tersedia'), findsOneWidget);
 
     // Tombol kembali Android tidak langsung menutup aplikasi.
     await tester.binding.handlePopRoute();
@@ -417,7 +444,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
-    for (final tab in ['Al-Qur\'an', 'Jadwal', 'Bookmark', 'Tentang']) {
+    for (final tab in ['Al-Qur\'an', 'Ibadah', 'Ilmu', 'Profil']) {
       await openTab(tester, tab);
       expect(tester.takeException(), isNull, reason: tab);
     }
