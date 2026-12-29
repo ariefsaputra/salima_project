@@ -15,6 +15,7 @@ import 'package:salima/features/quran/presentation/screens/surah_detail_screen.d
 import 'package:salima/features/quran/presentation/screens/verse_search_screen.dart';
 import 'package:salima/features/quran/presentation/widgets/found_verse_card.dart';
 import 'package:salima/features/quran/presentation/widgets/highlighted_text.dart';
+import 'package:salima/features/quran/presentation/widgets/mushaf_page_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support.dart';
@@ -191,6 +192,34 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(QuranReaderScreen), findsOneWidget);
       expect(find.text('Juz 1 · Halaman 2'), findsOneWidget);
+    });
+
+    testWidgets('ayat yang dibuka ditandai tanpa mengubah terakhir dibaca', (
+      tester,
+    ) async {
+      const saved =
+          '{"surahNumber":2,"ayahNumber":58,"surahName":"Al-Baqarah",'
+          '"pageNumber":9,"updatedAt":"2026-12-29T23:06:16.892Z"}';
+      SharedPreferences.setMockInitialValues({'salima_last_read': saved});
+      Future<String?> lastRead() async =>
+          (await SharedPreferences.getInstance()).getString('salima_last_read');
+      String? marked() => tester
+          .widget<MushafPageView>(find.byType(MushafPageView).first)
+          .selectedVerse;
+
+      await pump(tester);
+      await type(tester, '2:5');
+      await tester.tap(find.text('Al-Baqarah · Ayat 5'));
+      await tester.pumpAndSettle();
+      expect(find.text('Juz 1 · Halaman 2'), findsOneWidget);
+      expect(marked(), '2:5');
+      expect(await lastRead(), saved);
+
+      // Melihat halaman sebelah juga belum berarti melanjutkan bacaan.
+      await tester.tap(find.byTooltip('Halaman sebelumnya'));
+      await tester.pumpAndSettle();
+      expect(find.text('Juz 1 · Halaman 1'), findsOneWidget);
+      expect(await lastRead(), saved);
     });
 
     testWidgets('halaman hasil, saringan surah, dan bahasa terjemahan', (

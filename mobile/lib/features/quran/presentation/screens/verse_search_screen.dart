@@ -124,6 +124,7 @@ class _VerseSearchScreenState extends ConsumerState<VerseSearchScreen> {
       QuranReaderScreen(
         initialPage: page,
         start: (verse.surahNumber, verse.ayahNumber),
+        isLookup: true,
       ),
     );
   }

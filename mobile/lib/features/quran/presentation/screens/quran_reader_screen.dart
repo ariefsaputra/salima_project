@@ -22,13 +22,22 @@ import 'surah_detail_screen.dart';
 enum _VerseAction { play, markLastRead, addBookmark, removeBookmark }
 
 class QuranReaderScreen extends ConsumerStatefulWidget {
-  const QuranReaderScreen({super.key, required this.initialPage, this.start});
+  const QuranReaderScreen({
+    super.key,
+    required this.initialPage,
+    this.start,
+    this.isLookup = false,
+  });
 
   final int initialPage;
 
   /// Ayat `(surah, ayat)` yang dipilih pengguna di [initialPage]. Ayat ini bisa
   /// berada di tengah halaman, jadi posisi bacaan dimulai dari sini.
   final (int, int)? start;
+
+  /// Dibuka untuk melihat [start], misalnya dari hasil pencarian: ayat itu
+  /// ditandai, dan terakhir dibaca hanya berubah jika pengguna memintanya.
+  final bool isLookup;
 
   @override
   ConsumerState<QuranReaderScreen> createState() => _QuranReaderScreenState();
@@ -38,6 +47,11 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
   late final PageController _controller;
   late int _page;
   String? _selectedVerse;
+
+  String? get _lookedUpVerse => switch (widget.start) {
+    (final surah, final ayah) when widget.isLookup => '$surah:$ayah',
+    _ => null,
+  };
 
   @override
   void initState() {
@@ -64,7 +78,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
   }
 
   Future<void> _rememberPage(MushafPage page) async {
-    if (page.isEmpty) return;
+    if (page.isEmpty || widget.isLookup) return;
 
     final lastRead = await ref.read(lastReadProvider.future);
     if (!mounted || page.number != _page) return;
@@ -298,7 +312,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
             onPageChanged: _onPageChanged,
             itemBuilder: (context, index) => _ReaderPage(
               number: index + 1,
-              selectedVerse: _selectedVerse ?? playing,
+              selectedVerse: _selectedVerse ?? playing ?? _lookedUpVerse,
               onVerseTap: _onVerseTap,
             ),
           ),
