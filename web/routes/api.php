@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\V1\Quran\AudioController;
 use App\Http\Controllers\Api\V1\Quran\ChapterController;
 use App\Http\Controllers\Api\V1\Quran\PageController;
 use App\Http\Controllers\Api\V1\Quran\ResourceController;
@@ -35,6 +36,22 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::get('/recitations', [ResourceController::class, 'recitations']);
             Route::get('/chapter-reciters', [ResourceController::class, 'chapterReciters']);
             Route::get('/languages', [ResourceController::class, 'languages']);
+        });
+
+        // Audio satu surah penuh: {id} dari resources/chapter-reciters.
+        Route::get('/chapter-reciters/{id}/chapters/{chapter}', [AudioController::class, 'chapter'])
+            ->where(['id' => '[0-9]{1,9}', 'chapter' => '[0-9]{1,9}'])
+            ->name('audio.chapter');
+
+        // Audio per ayat: {id} dari resources/recitations.
+        Route::prefix('recitations/{id}')->name('audio.')->group(function () {
+            Route::get('/verses/{verseKey}', [AudioController::class, 'verse'])
+                ->where(['id' => '[0-9]{1,9}', 'verseKey' => '[0-9]+:[0-9]+'])
+                ->name('verse');
+
+            Route::get('/chapters/{chapter}/verses', [AudioController::class, 'chapterVerses'])
+                ->where(['id' => '[0-9]{1,9}', 'chapter' => '[0-9]{1,9}'])
+                ->name('chapter-verses');
         });
 
         Route::prefix('mushafs')->name('mushafs.')->group(function () {

@@ -3,16 +3,15 @@
 namespace App\Http\Controllers\Api\V1\Quran;
 
 use App\Http\Controllers\Controller;
-use App\Services\Quran\Foundation\QuranFoundationService;
+use App\Services\Quran\QuranResourceCatalog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 class ResourceController extends Controller
 {
     public function __construct(
-        private readonly QuranFoundationService $quran
+        private readonly QuranResourceCatalog $catalog
     ) {}
 
     /**
@@ -37,13 +36,7 @@ class ResourceController extends Controller
     ): JsonResponse {
         try {
             // Cache the complete catalog from provider.
-            $data = Cache::remember(
-                $this->quran->cacheKey("salima.quran.resources.{$resource}"),
-                now()->addHours(24),
-                fn () => $this->quran->get(
-                    "resources/{$resource}"
-                )
-            );
+            $data = $this->catalog->get($resource);
 
             // Filter catalog locally.
             if ($language !== null) {
