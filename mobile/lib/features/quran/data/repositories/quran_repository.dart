@@ -5,6 +5,7 @@ import '../models/quran_ayah.dart';
 import '../models/quran_page.dart';
 import '../models/surah.dart';
 import '../models/surah_recitation.dart';
+import '../models/tafsir.dart';
 import '../models/verse_search.dart';
 
 class QuranRepository {
@@ -23,6 +24,7 @@ class QuranRepository {
   static const _recitationsMaxAge = Duration(days: 7);
   static const _surahsMaxAge = Duration(days: 7);
   static const _pagesMaxAge = Duration(days: 30);
+  static const _tafsirMaxAge = Duration(days: 30);
   static const _pagesInMemory = 12;
 
   final ApiClient _api;
@@ -92,6 +94,36 @@ class QuranRepository {
       parse: (json) => SurahRecitation.fromJson(_data(json)),
       isEmpty: (recitation) => recitation.ayahs.isEmpty,
     );
+  }
+
+  /// Kitab tafsir yang ditawarkan backend, sesuai urutan tampil.
+  Future<List<TafsirKitab>> getTafsirKitabs() {
+    return _load(
+      key: 'tafsirs',
+      path: '/quran/tafsirs',
+      maxAge: _surahsMaxAge,
+      parse: (json) => [
+        for (final item in _data(json)['tafsirs'] as List)
+          TafsirKitab.fromJson(item as Map<String, dynamic>),
+      ],
+      isEmpty: (items) => items.isEmpty,
+    );
+  }
+
+  /// Null jika kitab ini tidak memuat tafsir ayat tersebut.
+  Future<Tafsir?> getTafsir(String kitabId, int surah, int ayah) async {
+    try {
+      return await _load<Tafsir>(
+        key: 'tafsir_${kitabId}_${surah}_$ayah',
+        path: '/quran/tafsirs/$kitabId/verses/$surah:$ayah',
+        maxAge: _tafsirMaxAge,
+        parse: (json) => Tafsir.fromJson(_data(json)),
+        isEmpty: (tafsir) => tafsir.blocks.isEmpty,
+      );
+    } on ApiException catch (error) {
+      if (error.statusCode == 404) return null;
+      rethrow;
+    }
   }
 
   /// Mencari ayat lewat server. Tidak disimpan di HP, karena hasil lama bisa

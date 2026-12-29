@@ -25,6 +25,13 @@ class AboutScreen extends StatelessWidget {
       'Quran fonts provided by Quran Foundation.',
     ),
     (
+      AppIcons.bookBookmark,
+      'Tafsir Al-Qur\'an',
+      // Kredit ini diminta ketentuan QuranEnc: quranenc.com/en/home/api
+      'Tafsir berbahasa Indonesia dari QuranEnc.com, tanpa perubahan. Kitab '
+          'lainnya disediakan oleh Quran Foundation.',
+    ),
+    (
       AppIcons.play,
       'Murottal Al-Qur\'an',
       'Dibacakan oleh Mishari Rashid al-Afasy, disediakan oleh '

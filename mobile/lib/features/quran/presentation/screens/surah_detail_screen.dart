@@ -7,6 +7,7 @@ import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/number_badge.dart';
 import '../../../../core/widgets/ornament_frame.dart';
+import '../../../tafsir/presentation/tafsir_verse_screen.dart';
 import '../../data/models/quran_ayah.dart';
 import '../../data/models/surah.dart';
 import '../providers/quran_audio_provider.dart';
@@ -229,6 +230,19 @@ class _AyahItemState extends ConsumerState<_AyahItem> {
                 onPressed: () => ref
                     .read(quranAudioProvider.notifier)
                     .playFrom(widget.surah, ayahNumber),
+              ),
+              IconButton(
+                tooltip: 'Tafsir ayat $ayahNumber',
+                icon: const Icon(AppIcons.bookBookmark, size: 20),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => TafsirVerseScreen(
+                      surah: widget.surah,
+                      ayahNumber: ayahNumber,
+                    ),
+                  ),
+                ),
               ),
               if (ayah.value case final value?) ...[
                 BookmarkButton(

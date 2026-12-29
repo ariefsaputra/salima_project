@@ -20,6 +20,7 @@
 
 - Jadwal salat dan tanggal hijriah hari ini, mengikuti kabupaten/kota dari lokasi HP.
 - Kompas kiblat dari utara sejati, dengan keterangan akurasi dan getaran saat HP menghadap kiblat.
+- Tafsir per ayat dari enam kitab: Al-Mukhtashar (Indonesia), Ibnu Katsir (Inggris dan Arab), As-Sa'di, Al-Qurthubi, dan Ath-Thabari (Arab).
 - Dzikir dan doa dari hadis sahih riwayat Bukhari atau Muslim, lengkap dengan sumbernya, serta doa dari Al-Qur'an.
 - Tasbih digital dengan hitungan 33, 100, atau tanpa batas.
 
@@ -86,6 +87,7 @@ Untuk HP fisik, MySQL, dan data lengkap 114 surah, lihat [README backend](web/RE
 | Font mushaf | Quran fonts provided by Quran Foundation. |
 | Font Uthmani Hafs | King Fahd Glorious Quran Printing Complex |
 | Jadwal salat dan tanggal hijriah | [MyQuran](https://api.myquran.com) |
+| Tafsir bahasa Indonesia | [QuranEnc.com](https://quranenc.com), tanpa perubahan |
 | Dzikir dan doa | [HadeethEnc.com](https://hadeethenc.com), tanpa perubahan |
 | Batas kabupaten/kota | [geoBoundaries](https://www.geoboundaries.org), CC BY 3.0 IGO, bentuknya disederhanakan |
 | Ikon | [Phosphor Icons](https://phosphoricons.com), MIT |

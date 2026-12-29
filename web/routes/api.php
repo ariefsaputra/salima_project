@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\Quran\NavigationController;
 use App\Http\Controllers\Api\V1\Quran\PageController;
 use App\Http\Controllers\Api\V1\Quran\ResourceController;
 use App\Http\Controllers\Api\V1\Quran\SearchController;
+use App\Http\Controllers\Api\V1\Quran\TafsirController;
 use App\Http\Controllers\Api\V1\Quran\VerseController;
 use Illuminate\Support\Facades\Route;
 
@@ -75,6 +76,13 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                 ->where(['id' => '[0-9]{1,9}', 'chapter' => '[0-9]{1,9}'])
                 ->name('chapter-verses');
         });
+
+        Route::get('/tafsirs', [TafsirController::class, 'index'])
+            ->name('tafsirs.index');
+
+        Route::get('/tafsirs/{id}/verses/{verseKey}', [TafsirController::class, 'show'])
+            ->where(['id' => '[a-z-]+', 'verseKey' => '[0-9]+:[0-9]+'])
+            ->name('tafsirs.verse');
 
         Route::prefix('mushafs')->name('mushafs.')->group(function () {
 

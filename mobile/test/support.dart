@@ -43,6 +43,7 @@ class FakeBackend implements HttpClientAdapter {
   final chapters = readFixture('chapters');
   final pages = readFixture('pages')! as Map<String, dynamic>;
   final chapterVerses = readFixture('chapter_verses')! as Map<String, dynamic>;
+  final tafsirs = readFixture('tafsirs')! as Map<String, dynamic>;
   final requests = <String>[];
 
   /// Parameter setiap permintaan ke `/quran/search`.
@@ -94,6 +95,7 @@ class FakeBackend implements HttpClientAdapter {
     final (status, body) =
         failing[path] ??
         await _accountReply(options) ??
+        _missingTafsir(path) ??
         (
           200,
           {
@@ -187,10 +189,28 @@ class FakeBackend implements HttpClientAdapter {
     };
   }
 
+  static final _tafsirPath = RegExp(r'^/quran/tafsirs/(.+)/verses/(.+)$');
+
+  Object? _tafsir(String path) {
+    final match = _tafsirPath.firstMatch(path);
+    return match == null
+        ? null
+        : (tafsirs['verses'] as Map)['${match[1]}/${match[2]}'];
+  }
+
+  (int, Object)? _missingTafsir(String path) =>
+      _tafsirPath.hasMatch(path) && _tafsir(path) == null
+      ? (404, {'success': false, 'message': 'Tafsir belum tersedia.'})
+      : null;
+
   Object? _data(RequestOptions options) {
     final id = options.path.split('/').last;
 
     if (options.path == '/quran/chapters') return chapters;
+    if (options.path == '/quran/tafsirs') {
+      return {'tafsirs': tafsirs['tafsirs']};
+    }
+    if (_tafsir(options.path) case final tafsir?) return tafsir;
     if (options.path.startsWith('/quran/pages/')) {
       return {'verses': pages[id] ?? []};
     }
