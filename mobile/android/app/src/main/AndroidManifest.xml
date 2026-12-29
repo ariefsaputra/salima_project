@@ -2,6 +2,8 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Perkiraan lokasi sudah cukup untuk menentukan kota jadwal salat. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <!-- Getar saat HP menghadap kiblat. Tidak memunculkan dialog izin. -->
+    <uses-permission android:name="android.permission.VIBRATE"/>
 
     <application
         android:label="salima"

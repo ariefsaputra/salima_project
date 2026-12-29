@@ -398,7 +398,7 @@ void main() {
     await pumpApp(tester, home: const MainShell());
     await openTab(tester, 'Ibadah');
     // Fitur yang belum ada tidak dapat dibuka.
-    await tester.tap(find.text('Kiblat'));
+    await tester.tap(find.text('Kalender Hijriah'));
     await tester.pumpAndSettle();
     expect(find.text('Belum tersedia'), findsOneWidget);
 
