@@ -13,6 +13,8 @@ import '../providers/last_read_provider.dart';
 import '../providers/quran_provider.dart';
 import '../widgets/mushaf_page_view.dart';
 import '../widgets/quran_message.dart';
+import 'bookmark_list_screen.dart';
+import 'surah_detail_screen.dart';
 
 enum _VerseAction { markLastRead, addBookmark, removeBookmark }
 
@@ -150,6 +152,19 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
+  /// [step] 1 untuk halaman berikutnya, -1 untuk halaman sebelumnya.
+  void _turnPage(int step) {
+    _controller.animateToPage(
+      _page - 1 + step,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  void _push(Widget screen) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+  }
+
   @override
   Widget build(BuildContext context) {
     final surahs = ref.watch(surahListProvider).value ?? const <Surah>[];
@@ -161,12 +176,23 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
     });
 
     final first = current?.words.firstOrNull;
+    final surah = surahs
+        .where((surah) => surah.number == first?.surahNumber)
+        .firstOrNull;
 
     return Scaffold(
       backgroundColor: AppColors.warmIvory,
       appBar: AppBar(
+        centerTitle: true,
+        actions: [
+          IconButton(
+            tooltip: 'Buka bookmark',
+            icon: const Icon(Icons.bookmark_border_rounded),
+            onPressed: () => _push(const BookmarkListScreen()),
+          ),
+          const SizedBox(width: 4),
+        ],
         title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               first == null
@@ -186,6 +212,13 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
           ],
         ),
       ),
+      bottomNavigationBar: _ReaderBar(
+        onNext: _page < MushafPage.totalPages ? () => _turnPage(1) : null,
+        onPrevious: _page > 1 ? () => _turnPage(-1) : null,
+        onTranslation: surah == null
+            ? null
+            : () => _push(SurahDetailScreen(surah: surah)),
+      ),
       body: SafeArea(
         // Mushaf dibuka dari kanan ke kiri.
         child: Directionality(
@@ -200,6 +233,63 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
               number: index + 1,
               selectedVerse: _selectedVerse,
               onVerseTap: _onVerseTap,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Mushaf dibuka dari kanan ke kiri, jadi halaman berikutnya ada di kiri.
+class _ReaderBar extends StatelessWidget {
+  const _ReaderBar({
+    required this.onNext,
+    required this.onPrevious,
+    required this.onTranslation,
+  });
+
+  final VoidCallback? onNext;
+  final VoidCallback? onPrevious;
+  final VoidCallback? onTranslation;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      elevation: 8,
+      shadowColor: AppColors.forestGreen.withValues(alpha: 0.3),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: IconTheme.merge(
+            data: const IconThemeData(size: 30),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                IconButton(
+                  tooltip: 'Halaman berikutnya',
+                  color: AppColors.forestGreen,
+                  icon: const Icon(Icons.chevron_left_rounded),
+                  onPressed: onNext,
+                ),
+                IconButton.filled(
+                  tooltip: 'Baca dengan terjemahan',
+                  iconSize: 24,
+                  icon: const Icon(
+                    Icons.translate_rounded,
+                    color: Colors.white,
+                  ),
+                  onPressed: onTranslation,
+                ),
+                IconButton(
+                  tooltip: 'Halaman sebelumnya',
+                  color: AppColors.forestGreen,
+                  icon: const Icon(Icons.chevron_right_rounded),
+                  onPressed: onPrevious,
+                ),
+              ],
             ),
           ),
         ),

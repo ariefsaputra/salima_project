@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/number_badge.dart';
 import '../../data/models/juz.dart';
 import '../../data/models/surah.dart';
 import '../screens/quran_reader_screen.dart';
@@ -17,31 +17,17 @@ class JuzSelector extends StatelessWidget {
     final text = Theme.of(context).textTheme;
 
     return ListView.separated(
-      padding: const EdgeInsets.only(top: 8, bottom: 24),
+      padding: const EdgeInsets.only(bottom: 24),
       itemCount: Juz.all.length,
       separatorBuilder: (_, _) =>
-          const Divider(height: 1, indent: 70, endIndent: 20),
+          const Divider(height: 1, indent: 16, endIndent: 16),
       itemBuilder: (context, index) {
         final juz = Juz.all[index];
         final surah = names[juz.surahNumber] ?? 'Surah ${juz.surahNumber}';
 
         return ListTile(
-          leading: Container(
-            width: 40,
-            height: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.sage.withValues(alpha: 0.25),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              '${juz.number}',
-              style: const TextStyle(
-                color: AppColors.forestGreen,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+          leading: NumberBadge(juz.number),
           title: Text('Juz ${juz.number}', style: text.titleMedium),
           subtitle: Text(
             'Mulai $surah ayat ${juz.ayahNumber}',

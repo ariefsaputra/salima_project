@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/icon_tile.dart';
 import '../../data/models/bookmark.dart';
 import '../providers/bookmark_provider.dart';
 import '../providers/quran_provider.dart';
@@ -31,13 +32,10 @@ class BookmarkListScreen extends ConsumerWidget {
                           onRefresh: ref.read(bookmarksProvider.notifier).sync,
                           child: ListView.separated(
                             physics: const AlwaysScrollableScrollPhysics(),
-                            padding: const EdgeInsets.only(top: 8, bottom: 24),
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                             itemCount: bookmarks.items.length,
-                            separatorBuilder: (_, _) => const Divider(
-                              height: 1,
-                              indent: 20,
-                              endIndent: 20,
-                            ),
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: 10),
                             itemBuilder: (context, index) => _BookmarkItem(
                               key: ValueKey(bookmarks.items[index].verseKey),
                               bookmark: bookmarks.items[index],
@@ -79,8 +77,9 @@ class _BookmarkItem extends ConsumerWidget {
         );
     }
 
-    return ListTile(
-      contentPadding: const EdgeInsets.only(left: 20, right: 8),
+    final tile = ListTile(
+      contentPadding: const EdgeInsets.fromLTRB(14, 4, 6, 4),
+      leading: const IconTile.gold(Icons.bookmark_rounded),
       title: Text(title, style: text.titleMedium),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -131,6 +130,8 @@ class _BookmarkItem extends ConsumerWidget {
               ),
             ),
     );
+
+    return Card(clipBehavior: Clip.antiAlias, child: tile);
   }
 }
 
@@ -141,7 +142,7 @@ class _NotSyncedNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: AppColors.softGold.withValues(alpha: 0.35),
