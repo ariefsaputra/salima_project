@@ -45,14 +45,19 @@ class Surah {
     );
   }
 
-  /// "al baqarah", "Al-Baqarah", dan "albaqarah" dianggap sama.
+  /// "al baqarah", "Al-Baqarah", dan "albaqarah" dianggap sama. Arti nama
+  /// surah juga dicari, tetapi baru dari tiga huruf.
   bool matches(String query) {
-    final text = query.trim();
+    final text = query.trim().replaceFirst(
+      RegExp('^(surah|surat|سورة) +', caseSensitive: false),
+      '',
+    );
     if (text.isEmpty) return true;
     if (int.tryParse(text) case final wanted?) return wanted == number;
 
     final latin = _simplify(text);
     return (latin.isNotEmpty && _simplify(nameLatin).contains(latin)) ||
+        (latin.length >= 3 && _simplify(translation).contains(latin)) ||
         nameArabic.contains(text);
   }
 

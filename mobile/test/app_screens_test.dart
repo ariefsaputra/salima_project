@@ -128,9 +128,10 @@ void main() {
   testWidgets('surah dibuka dari daftar lalu tercatat di Home', (tester) async {
     await pumpApp(tester, home: const MainShell());
     await openFromHome(tester, 'Daftar Surah');
-    await tester.tap(find.byTooltip('Cari surah'));
+    await tester.tap(find.byTooltip('Cari ayat atau surah'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'an nas');
+    await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
     await tester.tap(find.text('An-Nas'));
     await tester.pumpAndSettle();

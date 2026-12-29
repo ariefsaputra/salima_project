@@ -19,10 +19,10 @@ class NumberBadge extends StatelessWidget {
           child: Text(
             '$number',
             textScaler: TextScaler.noScaling,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: AppColors.forestGreen,
+              color: Theme.of(context).colorScheme.primary,
             ),
           ),
         ),
