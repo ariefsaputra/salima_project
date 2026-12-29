@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
+import '../../../../core/widgets/menu_card.dart';
 import '../../../../core/widgets/segmented_pill.dart';
+import '../../../tafsir/presentation/tafsir_kitab_screen.dart';
 import '../../data/models/surah.dart';
 import '../providers/last_read_provider.dart';
 import '../providers/quran_provider.dart';
@@ -96,13 +98,24 @@ class _SurahListScreenState extends ConsumerState<SurahListScreen> {
       onRefresh: ref.read(surahListProvider.notifier).refresh,
       child: ListView.separated(
         padding: const EdgeInsets.only(bottom: 24),
-        itemCount: surahs.length,
-        separatorBuilder: (_, _) =>
-            const Divider(height: 1, indent: 16, endIndent: 16),
-        itemBuilder: (context, index) => SurahListItem(
-          surah: surahs[index],
-          onTap: () => _push(SurahDetailScreen(surah: surahs[index])),
-        ),
+        itemCount: surahs.length + 1,
+        separatorBuilder: (_, index) => index == 0
+            ? const SizedBox.shrink()
+            : const Divider(height: 1, indent: 16, endIndent: 16),
+        itemBuilder: (context, index) => index == 0
+            ? Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: MenuCard(
+                  icon: AppIcons.bookBookmark,
+                  title: 'Tafsir Al-Qur\'an',
+                  subtitle: 'Penjelasan ayat dari kitab para ulama',
+                  onTap: () => _push(const TafsirKitabScreen()),
+                ),
+              )
+            : SurahListItem(
+                surah: surahs[index - 1],
+                onTap: () => _push(SurahDetailScreen(surah: surahs[index - 1])),
+              ),
       ),
     );
   }

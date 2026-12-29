@@ -84,11 +84,15 @@ Semuanya `GET` dan tidak memerlukan token.
 | `/quran/resources/recitations` | Katalog qari untuk audio per ayat |
 | `/quran/resources/chapter-reciters` | Katalog qari untuk audio satu surah penuh |
 | `/quran/resources/languages` | Katalog bahasa |
+| `/quran/tafsirs` | Kitab tafsir yang ditawarkan aplikasi, dari `config/tafsir.php` |
+| `/quran/tafsirs/{id}/verses/{verseKey}` | Tafsir satu ayat. `covers` memuat rentang ayat yang dibahas bersama |
 | `/quran/recitations/{id}/verses/{verseKey}` | Audio satu ayat |
 | `/quran/recitations/{id}/chapters/{chapter}/verses` | Audio semua ayat dalam satu surah, berurutan |
 | `/quran/chapter-reciters/{id}/chapters/{chapter}` | Audio satu surah penuh |
 
-Ketiga endpoint `verses/by-*` menerima `translations` dan `tafsirs` berisi ID yang dipisahkan koma, misalnya `?translations=33,85&tafsirs=169`.
+Ketiga endpoint `verses/by-*` menerima `translations` dan `tafsirs` berisi ID yang dipisahkan koma, misalnya `?translations=33,85&tafsirs=169`. Parameter `tafsirs` di sana tidak memuat tafsir yang membahas beberapa ayat sekaligus (misalnya 2:153 di kitab 169), jadi untuk menampilkan tafsir pakailah `/quran/tafsirs`.
+
+Tafsir berbahasa Indonesia berasal dari [QuranEnc.com](https://quranenc.com/en/home/api), karena Quran Foundation belum memilikinya. Isinya tidak boleh diubah, dan sumber serta versinya harus ditampilkan.
 
 ID dari `recitations` dan `chapter-reciters` **tidak dapat dipertukarkan**, karena berasal dari dua katalog yang berbeda.
 
