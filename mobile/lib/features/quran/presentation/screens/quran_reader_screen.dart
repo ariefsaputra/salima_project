@@ -11,15 +11,16 @@ import '../../data/models/surah.dart';
 import '../providers/last_read_provider.dart';
 import '../providers/quran_provider.dart';
 import '../widgets/mushaf_page_view.dart';
+import '../widgets/quran_message.dart';
 
 class QuranReaderScreen extends ConsumerStatefulWidget {
-  const QuranReaderScreen({super.key, required this.initialPage, this.surah});
+  const QuranReaderScreen({super.key, required this.initialPage, this.start});
 
   final int initialPage;
 
-  /// Surah yang dipilih pengguna. Satu halaman bisa memuat beberapa surah,
-  /// jadi posisi bacaan dimulai dari surah ini, bukan dari awal halaman.
-  final Surah? surah;
+  /// Ayat `(surah, ayat)` yang dipilih pengguna di [initialPage]. Ayat ini bisa
+  /// berada di tengah halaman, jadi posisi bacaan dimulai dari sini.
+  final (int, int)? start;
 
   @override
   ConsumerState<QuranReaderScreen> createState() => _QuranReaderScreenState();
@@ -60,17 +61,20 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
     final lastRead = await ref.read(lastReadProvider.future);
     if (!mounted || page.number != _page) return;
 
-    final surah = widget.surah;
-    final chosen = page.number == surah?.startPage
-        ? page.words.where((word) => word.surahNumber == surah!.number)
-        : const <MushafWord>[];
+    final start = page.number == widget.initialPage ? widget.start : null;
+    final chosen = page.words
+        .where((word) => (word.surahNumber, word.ayahNumber) == start)
+        .firstOrNull;
 
-    if (chosen.isNotEmpty) {
-      if (lastRead?.pageNumber == page.number &&
-          lastRead?.surahNumber == surah!.number) {
+    if (chosen != null) {
+      // Ayat sesudahnya di surah yang sama sudah lebih jauh dibaca.
+      if (lastRead != null &&
+          lastRead.pageNumber == page.number &&
+          lastRead.surahNumber == chosen.surahNumber &&
+          lastRead.ayahNumber >= chosen.ayahNumber) {
         return;
       }
-      await _save(chosen.first);
+      await _save(chosen);
     } else if (lastRead?.pageNumber != page.number) {
       // Ayat yang ditandai di halaman ini tidak ditimpa awal halamannya.
       await _save(page.words.first);
@@ -106,9 +110,11 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       context: context,
       backgroundColor: AppColors.warmIvory,
       showDragHandle: true,
+      isScrollControlled: true,
       builder: (context) => _VerseSheet(
         title:
             '${_surahName(surahs, word.surahNumber)} · Ayat ${word.ayahNumber}',
+        verse: (word.surahNumber, word.ayahNumber),
       ),
     );
     if (!mounted) return;
@@ -204,7 +210,7 @@ class _ReaderPage extends ConsumerWidget {
         .watch(mushafPageProvider(number))
         .when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, _) => _ReaderMessage(
+          error: (error, _) => QuranMessage(
             icon: Icons.cloud_off_rounded,
             title: 'Halaman $number belum dapat dimuat',
             message: error is ApiException
@@ -214,7 +220,7 @@ class _ReaderPage extends ConsumerWidget {
           ),
           data: (page) {
             if (page.isEmpty) {
-              return _ReaderMessage(
+              return QuranMessage(
                 icon: Icons.menu_book_rounded,
                 title: 'Halaman $number belum tersedia',
                 message: 'Teks halaman ini belum ada di server Salima.',
@@ -264,65 +270,46 @@ class _IncompleteNotice extends StatelessWidget {
   }
 }
 
-class _ReaderMessage extends StatelessWidget {
-  const _ReaderMessage({
-    required this.icon,
-    required this.title,
-    required this.message,
-    required this.onRetry,
-  });
+class _VerseSheet extends ConsumerWidget {
+  const _VerseSheet({required this.title, required this.verse});
 
-  final IconData icon;
   final String title;
-  final String message;
-  final VoidCallback onRetry;
+  final (int, int) verse;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
 
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            children: [
-              Icon(icon, size: 42),
-              const SizedBox(height: 12),
-              Text(title, style: text.titleMedium, textAlign: TextAlign.center),
-              const SizedBox(height: 6),
-              Text(
-                message,
-                style: text.bodyMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: onRetry,
-                icon: const Icon(Icons.refresh),
-                label: const Text('Coba lagi'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _VerseSheet extends StatelessWidget {
-  const _VerseSheet({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
     return SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(title, style: Theme.of(context).textTheme.titleMedium),
+          Text(title, style: text.titleMedium),
+          const SizedBox(height: 12),
+          // Ayat terpanjang (2:282) harus tetap bisa digulir.
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ref
+                  .watch(ayahProvider(verse))
+                  .when(
+                    loading: () => const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: CircularProgressIndicator(),
+                    ),
+                    error: (_, _) => Text(
+                      'Terjemahan belum dapat dimuat.',
+                      style: text.bodySmall,
+                    ),
+                    data: (ayah) => Text(
+                      ayah == null || ayah.translation.isEmpty
+                          ? 'Terjemahan ayat ini belum tersedia.'
+                          : ayah.translation,
+                      style: text.bodyMedium,
+                    ),
+                  ),
+            ),
+          ),
           const SizedBox(height: 8),
           ListTile(
             leading: const Icon(

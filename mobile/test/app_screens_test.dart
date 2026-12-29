@@ -100,6 +100,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('An-Nas'));
     await tester.pumpAndSettle();
+    expect(find.text('Surah belum tersedia'), findsOneWidget);
+    await tester.tap(find.byTooltip('Buka di mushaf'));
+    await tester.pumpAndSettle();
 
     expect(find.text('Al-Ikhlas – An-Nas'), findsOneWidget);
     expect(find.text('Juz 30 · Halaman 604'), findsOneWidget);
@@ -128,6 +131,7 @@ void main() {
     await tester.tap(find.text('هُدٗى').first);
     await tester.pumpAndSettle();
     expect(find.text('Al-Baqarah · Ayat 2'), findsOneWidget);
+    expect(textContaining('tidak ada keraguan padanya'), findsOneWidget);
     await tester.tap(find.text('Tandai terakhir dibaca'));
     await tester.pumpAndSettle();
 
@@ -140,6 +144,43 @@ void main() {
     await tester.pumpAndSettle();
     await openFromHome(tester, 'Ayat 2 • Halaman 2');
     expect((await LastReadRepository().getLastRead())!.ayahNumber, 2);
+  });
+
+  testWidgets('detail surah menampilkan terjemahan', (tester) async {
+    await pumpApp(tester, home: const HomeScreen());
+    await openFromHome(tester, 'Daftar Surah');
+    await tester.tap(find.text('Al-Baqarah'));
+    await tester.pumpAndSettle();
+    expect(find.text('Madaniyah · 286 Ayat'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      textContaining('tidak ada keraguan padanya'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.scrollUntilVisible(
+      find.byTooltip('Buka ayat 6 di mushaf'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Buka ayat 6 di mushaf'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Juz 1 · Halaman 3'), findsOneWidget);
+    expect((await LastReadRepository().getLastRead())!.ayahNumber, 6);
+  });
+
+  testWidgets('juz membuka mushaf di awal juz', (tester) async {
+    await pumpApp(tester, home: const HomeScreen());
+    await openFromHome(tester, 'Daftar Surah');
+    await tester.tap(find.text('Juz'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mulai Al-Baqarah ayat 142'), findsOneWidget);
+
+    await tester.tap(find.text('Juz 1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Juz 1 · Halaman 1'), findsOneWidget);
   });
 
   testWidgets('halaman gagal dimuat dapat dicoba lagi', (tester) async {

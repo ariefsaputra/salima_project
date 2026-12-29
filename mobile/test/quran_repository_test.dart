@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:salima/core/network/api_exception.dart';
 import 'package:salima/core/storage/json_cache.dart';
+import 'package:salima/features/quran/data/models/juz.dart';
 import 'package:salima/features/quran/data/models/quran_page.dart';
 import 'package:salima/features/quran/data/models/surah.dart';
 import 'package:salima/features/quran/data/repositories/quran_repository.dart';
@@ -143,6 +144,30 @@ void main() {
     expect(backend.requests.where((path) => path.contains('pages')), [
       '/quran/pages/4',
     ]);
+  });
+
+  test('ayat dan terjemahan tanpa catatan kaki', () async {
+    final ayahs = await repository().getAyahs(2, 1);
+
+    expect(ayahs[1].text, startsWith('ذَٰلِكَ ٱلۡكِتَٰبُ'));
+    expect(
+      ayahs[1].translation,
+      'Kitab (Alquran) ini tidak ada keraguan padanya; '
+      'petunjuk bagi mereka yang bertakwa,',
+    );
+    expect(ayahs[1].pageNumber, 2);
+  });
+
+  test('awal juz cocok dengan data halaman', () async {
+    expect(Juz.all.map((juz) => juz.number), List.generate(30, (i) => i + 1));
+
+    final page = await repository().getPage(Juz.all.first.startPage, surahs);
+    expect(page.words.first.verseKey, '1:1');
+
+    // Juz 14, 15, 17, dan seterusnya dimulai tepat di awal surah.
+    for (final juz in Juz.all.where((juz) => juz.ayahNumber == 1)) {
+      expect(surahs[juz.surahNumber - 1].startPage, juz.startPage);
+    }
   });
 
   test('cache file bertahan dan mengabaikan file rusak', () async {

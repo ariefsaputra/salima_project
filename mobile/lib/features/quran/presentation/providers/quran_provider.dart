@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/storage/json_cache.dart';
+import '../../data/models/quran_ayah.dart';
 import '../../data/models/quran_page.dart';
 import '../../data/models/surah.dart';
 import '../../data/repositories/quran_repository.dart';
@@ -36,4 +37,25 @@ final mushafPageProvider = FutureProvider.autoDispose.family<MushafPage, int>((
   final repository = ref.watch(quranRepositoryProvider);
   final surahs = await ref.watch(surahListProvider.future);
   return repository.getPage(page, surahs);
+});
+
+/// Ayat suatu surah per 50 ayat. Kuncinya `(surah, bagian)`.
+final surahChunkProvider = FutureProvider.autoDispose
+    .family<List<QuranAyah>, (int, int)>(
+      (ref, key) => ref.watch(quranRepositoryProvider).getAyahs(key.$1, key.$2),
+    );
+
+int ayahChunk(int ayahNumber) =>
+    (ayahNumber - 1) ~/ QuranRepository.ayahsPerChunk + 1;
+
+/// Null jika ayatnya belum ada di server.
+final ayahProvider = FutureProvider.autoDispose.family<QuranAyah?, (int, int)>((
+  ref,
+  key,
+) async {
+  final (surah, ayah) = key;
+  final chunk = await ref.watch(
+    surahChunkProvider((surah, ayahChunk(ayah))).future,
+  );
+  return chunk.where((item) => item.ayahNumber == ayah).firstOrNull;
 });

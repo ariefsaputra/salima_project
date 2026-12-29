@@ -23,6 +23,7 @@ class MemoryCache implements JsonCache {
 class FakeBackend implements HttpClientAdapter {
   final chapters = readFixture('chapters');
   final pages = readFixture('pages')! as Map<String, dynamic>;
+  final chapterVerses = readFixture('chapter_verses')! as Map<String, dynamic>;
   final requests = <String>[];
 
   bool offline = false;
@@ -50,16 +51,7 @@ class FakeBackend implements HttpClientAdapter {
     requests.add(path);
 
     final (status, body) =
-        failing[path] ??
-        (
-          200,
-          {
-            'success': true,
-            'data': path == '/quran/chapters'
-                ? chapters
-                : {'verses': pages[path.split('/').last] ?? []},
-          },
-        );
+        failing[path] ?? (200, {'success': true, 'data': _data(options)});
 
     return ResponseBody.fromString(
       jsonEncode(body),
@@ -68,6 +60,21 @@ class FakeBackend implements HttpClientAdapter {
         'content-type': ['application/json'],
       },
     );
+  }
+
+  Object? _data(RequestOptions options) {
+    final id = options.path.split('/').last;
+
+    if (options.path == '/quran/chapters') return chapters;
+    if (options.path.startsWith('/quran/pages/')) {
+      return {'verses': pages[id] ?? []};
+    }
+
+    // /quran/verses/by-chapter/{id}, dengan paginasi seperti backend.
+    final verses = chapterVerses[id] as List? ?? [];
+    final perPage = options.queryParameters['per_page'] as int;
+    final page = options.queryParameters['page'] as int;
+    return {'verses': verses.skip((page - 1) * perPage).take(perPage).toList()};
   }
 
   @override

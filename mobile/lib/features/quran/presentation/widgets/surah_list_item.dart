@@ -7,11 +7,7 @@ class SurahListItem extends StatelessWidget {
   final Surah surah;
   final VoidCallback? onTap;
 
-  const SurahListItem({
-    super.key,
-    required this.surah,
-    this.onTap,
-  });
+  const SurahListItem({super.key, required this.surah, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -19,10 +15,7 @@ class SurahListItem extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
           children: [
             _buildNumber(),

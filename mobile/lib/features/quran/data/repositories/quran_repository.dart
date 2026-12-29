@@ -1,11 +1,18 @@
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/storage/json_cache.dart';
+import '../models/quran_ayah.dart';
 import '../models/quran_page.dart';
 import '../models/surah.dart';
 
 class QuranRepository {
   QuranRepository(this._api, this._cache);
+
+  /// Terjemahan Indonesia dari Kementerian Agama.
+  static const _translationId = 33;
+
+  /// Jumlah ayat per permintaan, yaitu batas maksimum backend.
+  static const ayahsPerChunk = 50;
 
   static const _surahsMaxAge = Duration(days: 7);
   static const _pagesMaxAge = Duration(days: 30);
@@ -41,6 +48,24 @@ class QuranRepository {
     ]);
 
     return MushafPage.build(page, words.expand((part) => part), surahs);
+  }
+
+  /// Bagian ke-[chunk] (mulai dari 1) dari ayat sebuah surah.
+  Future<List<QuranAyah>> getAyahs(int surahNumber, int chunk) {
+    return _load(
+      key: 'surah_${surahNumber}_${_translationId}_$chunk',
+      path: '/quran/verses/by-chapter/$surahNumber',
+      query: {
+        'translations': '$_translationId',
+        'page': chunk,
+        'per_page': ayahsPerChunk,
+      },
+      maxAge: _pagesMaxAge,
+      parse: (data) => [
+        for (final verse in data['verses'] as List)
+          QuranAyah.fromJson(verse as Map<String, dynamic>),
+      ],
+    );
   }
 
   Future<List<MushafWord>> _pageWords(int page) {
@@ -89,6 +114,7 @@ class QuranRepository {
     required String path,
     required Duration maxAge,
     required List<T> Function(Map<String, dynamic> data) parse,
+    Map<String, dynamic>? query,
   }) async {
     final cached = await _cache.read(key);
     List<T>? stale;
@@ -103,7 +129,7 @@ class QuranRepository {
     if (stale != null && !cached!.isOlderThan(maxAge)) return stale;
 
     try {
-      final data = await _api.get(path);
+      final data = await _api.get(path, queryParameters: query);
       final List<T> items;
 
       try {

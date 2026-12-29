@@ -35,7 +35,7 @@ class MushafPageView extends StatelessWidget {
     this.onVerseTap,
   });
 
-  static const _basmalah = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
+  static const basmalah = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
 
   /// Jarak minimum antarkata, relatif terhadap ukuran huruf.
   static const _wordGap = 0.18;
@@ -96,7 +96,7 @@ class MushafPageView extends StatelessWidget {
                         fontSize: fontSize,
                       ),
                       BasmalahLine() => Center(
-                        child: _line(_basmalah, MushafFont.uthmani, fontSize),
+                        child: _line(basmalah, MushafFont.uthmani, fontSize),
                       ),
                       MissingLine() => const SizedBox.shrink(),
                     },
