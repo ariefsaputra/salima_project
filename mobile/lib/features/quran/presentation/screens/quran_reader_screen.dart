@@ -115,13 +115,6 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
         title:
             '${_surahName(surahs, word.surahNumber)} · Ayat ${word.ayahNumber}',
         verse: (word.surahNumber, word.ayahNumber),
-        attribution:
-            ref
-                .read(mushafPageProvider(word.pageNumber))
-                .value
-                ?.font
-                ?.attribution ??
-            '',
       ),
     );
     if (!mounted) return;
@@ -286,17 +279,10 @@ class _IncompleteNotice extends StatelessWidget {
 }
 
 class _VerseSheet extends ConsumerWidget {
-  const _VerseSheet({
-    required this.title,
-    required this.verse,
-    required this.attribution,
-  });
+  const _VerseSheet({required this.title, required this.verse});
 
   final String title;
   final (int, int) verse;
-
-  /// Kredit font mushaf, sesuai ketentuan Quran Foundation.
-  final String attribution;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -341,7 +327,6 @@ class _VerseSheet extends ConsumerWidget {
             title: const Text('Tandai terakhir dibaca'),
             onTap: () => Navigator.pop(context, true),
           ),
-          if (attribution.isNotEmpty) Text(attribution, style: text.bodySmall),
           const SizedBox(height: 12),
         ],
       ),

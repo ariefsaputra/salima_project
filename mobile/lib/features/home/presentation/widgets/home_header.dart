@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../about/about_screen.dart';
 
 class HomeHeader extends StatelessWidget {
   const HomeHeader({super.key});
@@ -74,21 +75,21 @@ class HomeHeader extends StatelessWidget {
               ),
             ),
 
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: AppColors.border,
+            IconButton.outlined(
+              tooltip: 'Tentang Aplikasi',
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AboutScreen()),
+              ),
+              style: IconButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: AppColors.forestGreen,
+                side: const BorderSide(color: AppColors.border),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
                 ),
               ),
-              child: const Icon(
-                Icons.settings_outlined,
-                color: AppColors.forestGreen,
-                size: 21,
-              ),
+              icon: const Icon(Icons.info_outline_rounded, size: 21),
             ),
           ],
         ),

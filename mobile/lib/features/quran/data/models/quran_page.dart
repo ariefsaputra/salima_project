@@ -49,20 +49,16 @@ class MushafWord {
 
 /// Berkas font QCF V2 untuk satu halaman.
 class MushafFontSource {
-  const MushafFontSource({required this.url, required this.attribution});
+  const MushafFontSource(this.url);
 
   final String url;
-  final String attribution;
 
   static MushafFontSource? fromJson(Object? json) {
     if (json is! Map || json['format'] != 'ttf') return null;
     final url = json['url'];
     if (url is! String || !url.startsWith('https://')) return null;
 
-    return MushafFontSource(
-      url: url,
-      attribution: json['attribution']?.toString() ?? '',
-    );
+    return MushafFontSource(url);
   }
 }
 

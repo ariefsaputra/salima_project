@@ -134,7 +134,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Al-Baqarah · Ayat 2'), findsOneWidget);
     expect(textContaining('tidak ada keraguan padanya'), findsOneWidget);
-    expect(textContaining('provided by Quran Foundation'), findsOneWidget);
     await tester.tap(find.text('Tandai terakhir dibaca'));
     await tester.pumpAndSettle();
 
@@ -228,6 +227,18 @@ void main() {
         .position;
     expect(position.maxScrollExtent, greaterThan(0));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('kredit font mushaf terlihat dari Home', (tester) async {
+    await pumpApp(tester, home: const HomeScreen());
+    await tester.tap(find.byTooltip('Tentang Aplikasi'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sumber & Lisensi'), findsOneWidget);
+    expect(
+      find.text('Quran fonts provided by Quran Foundation.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('kartu salat menampilkan kota', (tester) async {
