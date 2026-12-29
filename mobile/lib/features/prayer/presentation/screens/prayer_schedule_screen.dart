@@ -8,10 +8,12 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/mosque_scene.dart';
+import '../../data/models/prayer_city.dart';
 import '../../data/models/prayer_schedule.dart';
 import '../../data/models/prayer_time_entry.dart';
 import '../providers/hijri_date_provider.dart';
 import '../providers/prayer_provider.dart';
+import '../widgets/prayer_location_notice.dart';
 import '../widgets/prayer_unavailable.dart';
 
 class PrayerScheduleScreen extends ConsumerStatefulWidget {
@@ -63,7 +65,7 @@ class _PrayerScheduleScreenState extends ConsumerState<PrayerScheduleScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.only(bottom: 24),
           children: [
-            _TodayBanner(city: schedule.value?.city ?? ''),
+            _TodayBanner(schedule: schedule.value),
             const SizedBox(height: 12),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -76,6 +78,10 @@ class _PrayerScheduleScreenState extends ConsumerState<PrayerScheduleScreen> {
                 data: (schedule) => _Times(schedule: schedule),
               ),
             ),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: PrayerLocationNotice(),
+            ),
           ],
         ),
       ),
@@ -84,12 +90,14 @@ class _PrayerScheduleScreenState extends ConsumerState<PrayerScheduleScreen> {
 }
 
 class _TodayBanner extends ConsumerWidget {
-  const _TodayBanner({required this.city});
+  const _TodayBanner({required this.schedule});
 
-  final String city;
+  /// Null selama jadwal belum dimuat.
+  final PrayerSchedule? schedule;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final schedule = this.schedule;
     final now = DateTime.now();
     final hijri = ref.watch(hijriDateProvider).value;
     final text = Theme.of(context).textTheme;
@@ -112,9 +120,9 @@ class _TodayBanner extends ConsumerWidget {
                 const Positioned.fill(
                   child: MosqueScene(alignment: 0.8, scale: 0.92),
                 ),
-                if (city.isNotEmpty)
+                if (schedule != null)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    padding: const EdgeInsets.fromLTRB(16, 0, 4, 0),
                     child: Row(
                       children: [
                         const Icon(
@@ -123,7 +131,14 @@ class _TodayBanner extends ConsumerWidget {
                           size: 20,
                         ),
                         const SizedBox(width: 8),
-                        Text(cityLabel(city), style: text.labelLarge),
+                        Expanded(
+                          child: Text(
+                            '${cityLabel(schedule.city)} · '
+                            '${zoneLabel(schedule.utcOffset)}',
+                            style: text.labelLarge,
+                          ),
+                        ),
+                        const RefreshLocationButton(),
                       ],
                     ),
                   ),
@@ -173,7 +188,10 @@ class _Times extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final next = nextPrayer(PrayerTimeEntry.of(schedule), DateTime.now());
+    final next = nextPrayer(
+      PrayerTimeEntry.of(schedule),
+      nowAt(schedule.utcOffset),
+    );
     final rows = [
       ('Subuh', schedule.subuh, Icons.wb_twilight_rounded),
       ('Terbit', schedule.terbit, Icons.wb_sunny_outlined),

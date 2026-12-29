@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/mosque_scene.dart';
+import '../../../prayer/data/models/prayer_city.dart';
 import '../../../prayer/data/models/prayer_time_entry.dart';
 
 /// Salat berikutnya beserta sisa waktunya.
@@ -13,6 +14,7 @@ class PrayerTimeCard extends StatefulWidget {
     super.key,
     required this.schedule,
     this.city = '',
+    this.utcOffset = 7,
     this.onTap,
     this.onDayChanged,
   });
@@ -21,6 +23,9 @@ class PrayerTimeCard extends StatefulWidget {
 
   /// Kota yang jadwalnya ditampilkan.
   final String city;
+
+  /// Zona waktu [schedule], yang bisa berbeda dari zona waktu HP.
+  final int utcOffset;
   final VoidCallback? onTap;
 
   /// Dipanggil saat tanggal berganti, karena [schedule] hanya untuk satu hari.
@@ -32,7 +37,7 @@ class PrayerTimeCard extends StatefulWidget {
 
 class _PrayerTimeCardState extends State<PrayerTimeCard> {
   late final Timer _timer;
-  DateTime _now = DateTime.now();
+  late DateTime _now = nowAt(widget.utcOffset);
 
   @override
   void initState() {
@@ -40,8 +45,14 @@ class _PrayerTimeCardState extends State<PrayerTimeCard> {
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
   }
 
+  @override
+  void didUpdateWidget(PrayerTimeCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.utcOffset != widget.utcOffset) _now = nowAt(widget.utcOffset);
+  }
+
   void _tick() {
-    final now = DateTime.now();
+    final now = nowAt(widget.utcOffset);
     if (now.minute == _now.minute && now.hour == _now.hour) return;
 
     final dayChanged = now.day != _now.day;
