@@ -4,10 +4,10 @@
 /// selalu satu kata utuh, dan teks aslinya tidak pernah diubah.
 class SearchMatcher {
   SearchMatcher(String query)
-    : _terms = {
+    : _terms = [
         for (final word in _words.allMatches(query))
           if (_normalize(word[0]!) case final term when term.isNotEmpty) term,
-      };
+      ];
 
   static final _words = RegExp(r"[\p{L}\p{N}\p{M}'’‘`]+", unicode: true);
   static final _marks = RegExp(r"[\p{Mn}\p{Lm}'’‘`]+", unicode: true);
@@ -20,7 +20,7 @@ class SearchMatcher {
     'ḍ': 'd', 'ṭ': 't', 'ẓ': 'z',
   };
 
-  final Set<String> _terms;
+  final List<String> _terms;
 
   /// Panjang kata kunci menurut server, yang meminta minimal dua.
   int get length => _terms.fold(0, (sum, term) => sum + term.length);

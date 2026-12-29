@@ -121,9 +121,9 @@ class _VerseSearchScreenState extends ConsumerState<VerseSearchScreen> {
       return;
     }
     _push(
-      QuranReaderScreen(
+      QuranReaderScreen.lookup(
         initialPage: page,
-        start: (verse.surahNumber, verse.ayahNumber),
+        verse: (verse.surahNumber, verse.ayahNumber),
       ),
     );
   }

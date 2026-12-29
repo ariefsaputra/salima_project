@@ -6,7 +6,9 @@ import 'package:salima/core/network/api_client.dart';
 import 'package:salima/core/storage/json_cache.dart';
 import 'package:salima/core/storage/secure_store.dart';
 import 'package:salima/core/theme/app_theme.dart';
+import 'package:salima/features/quran/data/models/last_read.dart';
 import 'package:salima/features/quran/data/models/surah.dart';
+import 'package:salima/features/quran/data/repositories/last_read_repository.dart';
 import 'package:salima/features/quran/data/search_matcher.dart';
 import 'package:salima/features/quran/presentation/providers/quran_audio_provider.dart';
 import 'package:salima/features/quran/presentation/providers/quran_provider.dart';
@@ -15,6 +17,7 @@ import 'package:salima/features/quran/presentation/screens/surah_detail_screen.d
 import 'package:salima/features/quran/presentation/screens/verse_search_screen.dart';
 import 'package:salima/features/quran/presentation/widgets/found_verse_card.dart';
 import 'package:salima/features/quran/presentation/widgets/highlighted_text.dart';
+import 'package:salima/features/quran/presentation/widgets/mushaf_page_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support.dart';
@@ -34,6 +37,11 @@ void main() {
       ]);
       expect(_found('quran', "Kitab (Al-Qur'an) ini"), ["Qur'an"]);
       expect(_found('sabar', 'Tidak ada.'), isEmpty);
+    });
+
+    test('panjang kata kunci menghitung kata yang berulang', () {
+      expect(SearchMatcher('1:1').length, 2);
+      expect(SearchMatcher('1').length, 1);
     });
 
     test('teks Arab tanpa harakat', () {
@@ -191,6 +199,56 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(QuranReaderScreen), findsOneWidget);
       expect(find.text('Juz 1 · Halaman 2'), findsOneWidget);
+    });
+
+    testWidgets('ayat dari pencarian ditandai tanpa mengubah terakhir dibaca', (
+      tester,
+    ) async {
+      final repository = LastReadRepository(backend.client);
+      Future<(int, int)> lastRead() async {
+        final saved = (await repository.getLastRead())!;
+        return (saved.surahNumber, saved.ayahNumber);
+      }
+
+      String? marked() => tester
+          .widgetList<MushafPageView>(find.byType(MushafPageView))
+          .firstWhere((view) => view.page.number == 2)
+          .selectedVerse;
+
+      await repository.saveLastRead(
+        LastRead(
+          surahNumber: 1,
+          ayahNumber: 5,
+          surahName: 'Al-Fatihah',
+          pageNumber: 1,
+          updatedAt: DateTime.utc(2026),
+        ),
+      );
+      await pump(tester);
+      await type(tester, '2:2');
+      await tester.tap(find.text('Al-Baqarah · Ayat 2'));
+      await tester.pumpAndSettle();
+      expect(marked(), '2:2');
+      expect(await lastRead(), (1, 5));
+
+      // Melihat halaman sebelah untuk konteks juga tidak dicatat.
+      await tester.tap(find.byTooltip('Halaman berikutnya'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Halaman sebelumnya'));
+      await tester.pumpAndSettle();
+      expect(marked(), '2:2');
+      expect(await lastRead(), (1, 5));
+
+      await tester.tap(find.text('هُدٗى').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tandai terakhir dibaca'));
+      await tester.pumpAndSettle();
+      expect(await lastRead(), (2, 2));
+
+      // Setelah ditandai, halaman berikutnya dicatat seperti biasa.
+      await tester.tap(find.byTooltip('Halaman sebelumnya'));
+      await tester.pumpAndSettle();
+      expect((await lastRead()).$1, 1);
     });
 
     testWidgets('halaman hasil, saringan surah, dan bahasa terjemahan', (
