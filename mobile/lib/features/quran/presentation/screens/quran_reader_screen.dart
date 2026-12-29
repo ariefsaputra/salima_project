@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../data/models/last_read.dart';
 import '../../data/models/quran_page.dart';
 import '../../data/models/surah.dart';
@@ -187,7 +188,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
         actions: [
           IconButton(
             tooltip: 'Buka bookmark',
-            icon: const Icon(Icons.bookmark_border_rounded),
+            icon: const Icon(AppIcons.bookmarkSimple),
             onPressed: () => _push(const BookmarkListScreen()),
           ),
           const SizedBox(width: 4),
@@ -271,22 +272,19 @@ class _ReaderBar extends StatelessWidget {
                 IconButton(
                   tooltip: 'Halaman berikutnya',
                   color: AppColors.forestGreen,
-                  icon: const Icon(Icons.chevron_left_rounded),
+                  icon: const Icon(AppIcons.caretLeft),
                   onPressed: onNext,
                 ),
                 IconButton.filled(
                   tooltip: 'Baca dengan terjemahan',
                   iconSize: 24,
-                  icon: const Icon(
-                    Icons.translate_rounded,
-                    color: Colors.white,
-                  ),
+                  icon: const Icon(AppIcons.translate, color: Colors.white),
                   onPressed: onTranslation,
                 ),
                 IconButton(
                   tooltip: 'Halaman sebelumnya',
                   color: AppColors.forestGreen,
-                  icon: const Icon(Icons.chevron_right_rounded),
+                  icon: const Icon(AppIcons.caretRight),
                   onPressed: onPrevious,
                 ),
               ],
@@ -323,7 +321,7 @@ class _ReaderPage extends ConsumerWidget {
         .when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, _) => QuranMessage(
-            icon: Icons.cloud_off_rounded,
+            icon: AppIcons.cloudSlash,
             title: 'Halaman $number belum dapat dimuat',
             message: error is ApiException
                 ? error.message
@@ -333,7 +331,7 @@ class _ReaderPage extends ConsumerWidget {
           data: (page) {
             if (page.isEmpty) {
               return QuranMessage(
-                icon: Icons.menu_book_rounded,
+                icon: AppIcons.bookOpen,
                 title: 'Halaman $number belum tersedia',
                 message: 'Teks halaman ini belum ada di server Salima.',
                 onRetry: retry,
@@ -441,9 +439,7 @@ class _VerseSheet extends ConsumerWidget {
           const SizedBox(height: 8),
           ListTile(
             leading: Icon(
-              isBookmarked
-                  ? Icons.bookmark_remove_outlined
-                  : Icons.bookmark_add_outlined,
+              isBookmarked ? AppIcons.trash : AppIcons.bookmarkSimple,
               color: AppColors.forestGreen,
             ),
             title: Text(isBookmarked ? 'Hapus bookmark' : 'Simpan bookmark'),
@@ -455,10 +451,7 @@ class _VerseSheet extends ConsumerWidget {
             ),
           ),
           ListTile(
-            leading: const Icon(
-              Icons.flag_outlined,
-              color: AppColors.forestGreen,
-            ),
+            leading: const Icon(AppIcons.flag, color: AppColors.forestGreen),
             title: const Text('Tandai terakhir dibaca'),
             onTap: () => Navigator.pop(context, _VerseAction.markLastRead),
           ),

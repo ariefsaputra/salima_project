@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_icons.dart';
 import '../providers/prayer_provider.dart';
 
 /// Kartu saat jadwal salat gagal dimuat.
@@ -23,7 +24,7 @@ class PrayerUnavailable extends ConsumerWidget {
             const SizedBox(height: 4),
             TextButton.icon(
               onPressed: () => ref.invalidate(todayPrayerScheduleProvider),
-              icon: const Icon(Icons.refresh),
+              icon: const Icon(AppIcons.arrowClockwise),
               label: const Text('Coba lagi'),
             ),
           ],

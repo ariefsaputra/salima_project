@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_icons.dart';
+
 /// Keterangan setengah layar untuk data Quran yang gagal dimuat atau kosong.
 class QuranMessage extends StatelessWidget {
   const QuranMessage({
@@ -38,7 +40,7 @@ class QuranMessage extends StatelessWidget {
               const SizedBox(height: 16),
               FilledButton.icon(
                 onPressed: onRetry,
-                icon: const Icon(Icons.refresh),
+                icon: const Icon(AppIcons.arrowClockwise),
                 label: const Text('Coba lagi'),
               ),
             ],

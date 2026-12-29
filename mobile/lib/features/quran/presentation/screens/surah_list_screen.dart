@@ -3,13 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/widgets/segmented_pill.dart';
-import '../../../shell/main_tab.dart';
 import '../../data/models/surah.dart';
 import '../providers/last_read_provider.dart';
 import '../providers/quran_provider.dart';
 import '../widgets/juz_selector.dart';
 import '../widgets/surah_list_item.dart';
+import 'bookmark_list_screen.dart';
 import 'quran_reader_screen.dart';
 import 'surah_detail_screen.dart';
 
@@ -78,16 +79,13 @@ class _SurahListScreenState extends ConsumerState<SurahListScreen> {
         actions: [
           IconButton(
             tooltip: _isSearching ? 'Tutup pencarian' : 'Cari surah',
-            icon: Icon(
-              _isSearching ? Icons.search_off_rounded : Icons.search_rounded,
-            ),
+            icon: Icon(_isSearching ? AppIcons.x : AppIcons.magnifyingGlass),
             onPressed: _toggleSearch,
           ),
           IconButton(
             tooltip: 'Buka bookmark',
-            icon: const Icon(Icons.bookmark_border_rounded),
-            onPressed: () =>
-                ref.read(mainTabProvider.notifier).open(MainTab.bookmarks),
+            icon: const Icon(AppIcons.bookmarkSimple),
+            onPressed: () => _push(const BookmarkListScreen()),
           ),
           const SizedBox(width: 4),
         ],
@@ -153,7 +151,7 @@ class _SurahListScreenState extends ConsumerState<SurahListScreen> {
             fontSize: 13,
           ),
           prefixIcon: const Icon(
-            Icons.search_rounded,
+            AppIcons.magnifyingGlass,
             color: AppColors.textSecondary,
           ),
           suffixIcon: _query.isEmpty
@@ -164,7 +162,7 @@ class _SurahListScreenState extends ConsumerState<SurahListScreen> {
                     _searchController.clear();
                     setState(() => _query = '');
                   },
-                  icon: const Icon(Icons.close_rounded),
+                  icon: const Icon(AppIcons.x),
                 ),
         ),
       ),
@@ -179,7 +177,7 @@ class _SurahListScreenState extends ConsumerState<SurahListScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(
-              Icons.search_off_rounded,
+              AppIcons.magnifyingGlass,
               size: 42,
               color: AppColors.textSecondary,
             ),
@@ -211,7 +209,7 @@ class _SurahListScreenState extends ConsumerState<SurahListScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(
-              Icons.cloud_off_rounded,
+              AppIcons.cloudSlash,
               size: 42,
               color: AppColors.textSecondary,
             ),
@@ -237,7 +235,7 @@ class _SurahListScreenState extends ConsumerState<SurahListScreen> {
             const SizedBox(height: 12),
             FilledButton.icon(
               onPressed: () => ref.invalidate(surahListProvider),
-              icon: const Icon(Icons.refresh),
+              icon: const Icon(AppIcons.arrowClockwise),
               label: const Text('Coba lagi'),
             ),
           ],

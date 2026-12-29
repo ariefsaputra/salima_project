@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/mosque_scene.dart';
 import '../../../prayer/data/models/prayer_city.dart';
@@ -143,10 +144,7 @@ class _PrayerTimeCardState extends State<PrayerTimeCard> {
                   ),
                 ),
               if (widget.onTap != null)
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  color: AppColors.warning,
-                ),
+                const Icon(AppIcons.caretRight, color: AppColors.warning),
             ],
           ),
         ),

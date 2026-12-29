@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/widgets/icon_tile.dart';
 import '../../../quran/presentation/providers/last_read_provider.dart';
 import '../../../quran/presentation/screens/quran_reader_screen.dart';
@@ -25,7 +26,7 @@ class LastReadCard extends ConsumerWidget {
               trailing: IconButton(
                 tooltip: 'Coba lagi',
                 onPressed: () => ref.invalidate(lastReadProvider),
-                icon: const Icon(Icons.refresh),
+                icon: const Icon(AppIcons.arrowClockwise),
               ),
             ),
             data: (lastRead) => lastRead == null
@@ -74,7 +75,7 @@ class _Content extends StatelessWidget {
         child: Row(
           children: [
             const IconTile(
-              Icons.menu_book_rounded,
+              AppIcons.bookOpen,
               color: AppColors.softGold,
               background: AppColors.forestGreen,
             ),
@@ -95,11 +96,7 @@ class _Content extends StatelessWidget {
             const CircleAvatar(
               radius: 18,
               backgroundColor: AppColors.forestGreen,
-              child: Icon(
-                Icons.arrow_forward_rounded,
-                color: Colors.white,
-                size: 20,
-              ),
+              child: Icon(AppIcons.arrowRight, color: Colors.white, size: 20),
             ),
           ],
         ),

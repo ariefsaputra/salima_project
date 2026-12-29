@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
+import 'app_icons.dart';
 import 'app_radius.dart';
 import 'app_typography.dart';
 
@@ -94,6 +95,10 @@ class AppTheme {
             width: 1.5,
           ),
         ),
+      ),
+
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (_) => const Icon(AppIcons.arrowLeft),
       ),
 
       navigationBarTheme: NavigationBarThemeData(

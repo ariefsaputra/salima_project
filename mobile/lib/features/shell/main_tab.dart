@@ -1,12 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/theme/app_icons.dart';
+
 enum MainTab {
-  home('Beranda', Icons.home_outlined, Icons.home_rounded),
-  quran('Al-Qur\'an', Icons.menu_book_outlined, Icons.menu_book_rounded),
-  prayer('Jadwal', Icons.mosque_outlined, Icons.mosque_rounded),
-  bookmarks('Bookmark', Icons.bookmark_border_rounded, Icons.bookmark_rounded),
-  about('Tentang', Icons.info_outline_rounded, Icons.info_rounded);
+  home('Beranda', AppIcons.house, AppIcons.houseFill),
+  quran('Al-Qur\'an', AppIcons.bookOpen, AppIcons.bookOpenFill),
+  worship('Ibadah', AppIcons.mosque, AppIcons.mosqueFill),
+  knowledge('Ilmu', AppIcons.graduationCap, AppIcons.graduationCapFill),
+  profile('Profil', AppIcons.userCircle, AppIcons.userCircleFill);
 
   const MainTab(this.label, this.icon, this.selectedIcon);
 

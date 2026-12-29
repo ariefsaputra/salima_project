@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../about/about_screen.dart';
 import '../home/presentation/home_screen.dart';
-import '../prayer/presentation/screens/prayer_schedule_screen.dart';
-import '../quran/presentation/screens/bookmark_list_screen.dart';
+import '../knowledge/knowledge_screen.dart';
+import '../profile/profile_screen.dart';
 import '../quran/presentation/screens/surah_list_screen.dart';
+import '../worship/worship_screen.dart';
 import 'main_tab.dart';
 
 /// Kerangka aplikasi dengan menu bawah.
@@ -23,9 +23,9 @@ class _MainShellState extends ConsumerState<MainShell> {
   static Widget _screen(MainTab tab) => switch (tab) {
     MainTab.home => const HomeScreen(),
     MainTab.quran => const SurahListScreen(),
-    MainTab.prayer => const PrayerScheduleScreen(),
-    MainTab.bookmarks => const BookmarkListScreen(),
-    MainTab.about => const AboutScreen(),
+    MainTab.worship => const WorshipScreen(),
+    MainTab.knowledge => const KnowledgeScreen(),
+    MainTab.profile => const ProfileScreen(),
   };
 
   @override

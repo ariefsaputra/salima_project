@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../providers/bookmark_provider.dart';
 
 class BookmarkButton extends ConsumerWidget {
@@ -31,7 +32,7 @@ class BookmarkButton extends ConsumerWidget {
           ? 'Hapus bookmark ayat $ayahNumber'
           : 'Simpan bookmark ayat $ayahNumber',
       icon: Icon(
-        isBookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+        isBookmarked ? AppIcons.bookmarkSimpleFill : AppIcons.bookmarkSimple,
         size: 20,
         color: isBookmarked ? AppColors.forestGreen : null,
       ),

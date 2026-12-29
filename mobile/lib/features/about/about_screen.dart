@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/widgets/icon_tile.dart';
 import '../splash/widgets/splash_logo.dart';
 
@@ -11,32 +12,32 @@ class AboutScreen extends StatelessWidget {
 
   static const _sources = [
     (
-      Icons.menu_book_rounded,
+      AppIcons.bookOpen,
       'Teks dan terjemahan Al-Qur\'an',
       'Disediakan oleh Quran Foundation (quran.foundation). '
           'Terjemahan Indonesia: Kementerian Agama RI.',
     ),
     (
-      Icons.auto_stories_outlined,
+      AppIcons.bookOpenText,
       'Font mushaf',
       // Kalimat kredit dari ketentuan font Quran Foundation. Jangan diubah.
       // https://api-docs.quran.foundation/docs/tutorials/fonts/font-rendering/
       'Quran fonts provided by Quran Foundation.',
     ),
     (
-      Icons.font_download_outlined,
+      AppIcons.textAa,
       'Font Uthmani Hafs',
       'Hak cipta King Fahd Glorious Quran Printing Complex.',
     ),
     (
-      Icons.mosque_outlined,
+      AppIcons.mosque,
       'Jadwal salat dan tanggal hijriah',
       'Disediakan oleh MyQuran (api.myquran.com). Tanggal hijriah memakai '
           'hitungan kalender Ummul Qura dan dapat berbeda dari ketetapan '
           'Kementerian Agama.',
     ),
     (
-      Icons.map_outlined,
+      AppIcons.mapTrifold,
       'Batas wilayah kabupaten/kota',
       'geoBoundaries (geoboundaries.org), dari data BPS, World Food '
           'Programme, dan OCHA. Lisensi CC BY 3.0 IGO, bentuknya '
@@ -44,11 +45,12 @@ class AboutScreen extends StatelessWidget {
           'ke mana pun.',
     ),
     (
-      Icons.text_fields_rounded,
+      AppIcons.textT,
       'Font antarmuka',
       'Inter, Plus Jakarta Sans, dan Noto Naskh Arabic, '
           'dengan lisensi SIL Open Font License 1.1.',
     ),
+    (AppIcons.code, 'Ikon', 'Phosphor Icons, dengan lisensi MIT.'),
   ];
 
   @override
@@ -93,10 +95,10 @@ class AboutScreen extends StatelessWidget {
             Card(
               clipBehavior: Clip.antiAlias,
               child: ListTile(
-                leading: const IconTile(Icons.code_rounded),
+                leading: const IconTile(AppIcons.code),
                 title: Text('Lisensi perangkat lunak', style: text.labelLarge),
                 trailing: const Icon(
-                  Icons.chevron_right_rounded,
+                  AppIcons.caretRight,
                   color: AppColors.forestGreen,
                 ),
                 onTap: () => showLicensePage(

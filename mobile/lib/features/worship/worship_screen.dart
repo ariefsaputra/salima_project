@@ -1,0 +1,58 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/theme/app_icons.dart';
+import '../../core/widgets/menu_card.dart';
+import '../prayer/data/models/prayer_time_entry.dart';
+import '../prayer/presentation/providers/prayer_provider.dart';
+import '../prayer/presentation/screens/prayer_schedule_screen.dart';
+
+class WorshipScreen extends ConsumerWidget {
+  const WorshipScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final schedule = ref.watch(todayPrayerScheduleProvider).value;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Ibadah')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: [
+          MenuCard(
+            icon: AppIcons.clock,
+            title: 'Jadwal Salat',
+            subtitle: schedule == null
+                ? 'Waktu salat hari ini'
+                : 'Waktu salat hari ini di ${cityLabel(schedule.city)}',
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const PrayerScheduleScreen()),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Belum tersedia',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 10),
+          const MenuCard(
+            icon: AppIcons.compass,
+            title: 'Kiblat',
+            subtitle: 'Arah kiblat dari lokasi Anda',
+          ),
+          const MenuCard(
+            icon: AppIcons.handsPraying,
+            title: 'Dzikir & Doa',
+            subtitle: 'Bacaan dzikir dan doa harian',
+          ),
+          const MenuCard(
+            icon: AppIcons.calendarDots,
+            title: 'Kalender Hijriah',
+            subtitle: 'Tanggal hijriah dan hari penting Islam',
+          ),
+        ],
+      ),
+    );
+  }
+}

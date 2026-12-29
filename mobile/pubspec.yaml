@@ -81,6 +81,7 @@ flutter:
   assets:
     - assets/images/
     - assets/data/
+    - assets/fonts/phosphor/LICENSE.txt
     - assets/fonts/quran/qcf_v2/
     - assets/fonts/quran/uthmanic_hafs/
 
@@ -110,6 +111,14 @@ flutter:
           weight: 500
         - asset: assets/fonts/Inter-SemiBold.ttf
           weight: 600
+
+    - family: Phosphor
+      fonts:
+        - asset: assets/fonts/phosphor/Phosphor.ttf
+
+    - family: PhosphorFill
+      fonts:
+        - asset: assets/fonts/phosphor/Phosphor-Fill.ttf
 
     - family: NotoNaskhArabic
       fonts:

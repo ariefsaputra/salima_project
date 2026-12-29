@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_icons.dart';
+import '../../../prayer/presentation/screens/prayer_schedule_screen.dart';
 import '../../../quran/presentation/providers/bookmark_provider.dart';
 import '../../../quran/presentation/providers/last_read_provider.dart';
+import '../../../quran/presentation/screens/bookmark_list_screen.dart';
 import '../../../quran/presentation/screens/quran_reader_screen.dart';
 import '../../../shell/main_tab.dart';
 
@@ -12,39 +15,38 @@ class QuickAccessGrid extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tabs = ref.read(mainTabProvider.notifier);
+    void push(Widget screen) =>
+        Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+
     final bookmarks = ref.watch(bookmarksProvider).value?.items.length ?? 0;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _QuickAccessTile(
-          icon: Icons.menu_book_rounded,
+          icon: AppIcons.bookOpen,
           label: 'Daftar Surah',
-          onTap: () => tabs.open(MainTab.quran),
+          onTap: () => ref.read(mainTabProvider.notifier).open(MainTab.quran),
         ),
         _QuickAccessTile(
-          icon: Icons.auto_stories_outlined,
+          icon: AppIcons.bookOpenText,
           label: 'Buka Mushaf',
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => QuranReaderScreen(
-                initialPage: ref.read(lastReadProvider).value?.pageNumber ?? 1,
-              ),
+          onTap: () => push(
+            QuranReaderScreen(
+              initialPage: ref.read(lastReadProvider).value?.pageNumber ?? 1,
             ),
           ),
         ),
         _QuickAccessTile(
-          icon: Icons.schedule_rounded,
+          icon: AppIcons.clock,
           label: 'Jadwal Salat',
-          onTap: () => tabs.open(MainTab.prayer),
+          onTap: () => push(const PrayerScheduleScreen()),
         ),
         _QuickAccessTile(
-          icon: Icons.bookmark_border_rounded,
+          icon: AppIcons.bookmarkSimple,
           label: 'Ayat Tersimpan',
           count: bookmarks,
-          onTap: () => tabs.open(MainTab.bookmarks),
+          onTap: () => push(const BookmarkListScreen()),
         ),
       ],
     );
