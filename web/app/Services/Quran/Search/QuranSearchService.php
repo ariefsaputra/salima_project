@@ -35,7 +35,11 @@ class QuranSearchService
             $verses->where('v.chapter_id', (int) $key[1])->where('v.verse_number', (int) $key[2]);
         } else {
             $type = preg_match('/\p{Arabic}/u', $term) ? 'arabic' : 'translation';
-            $this->match($verses, $type === 'arabic' ? 'v.search_text' : 't.search_text', $term);
+
+            // Ayat yang disalin dari text_qpc_hafs diakhiri nomor ayat.
+            $type === 'arabic'
+                ? $this->match($verses, 'v.search_text', trim(preg_replace('/\s*\p{N}+/u', '', $term)))
+                : $this->match($verses, 't.search_text', $term);
         }
 
         $result = $verses

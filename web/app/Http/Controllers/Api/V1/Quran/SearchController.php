@@ -23,7 +23,8 @@ class SearchController extends Controller
     public function index(Request $request): JsonResponse
     {
         $params = $request->validate([
-            'q' => ['required', 'string', 'max:100'],
+            // Cukup untuk menempel satu ayat berharakat yang panjang.
+            'q' => ['required', 'string', 'max:500'],
             'translation' => ['sometimes', 'integer', 'min:1'],
             'chapter' => ['sometimes', 'integer', 'between:1,114'],
             'page' => ['sometimes', 'integer', 'min:1', 'max:10000'],

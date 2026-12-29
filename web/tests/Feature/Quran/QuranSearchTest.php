@@ -78,7 +78,7 @@ class QuranSearchTest extends TestCase
             'words' => [['id' => $id * 10, 'v2_page' => 1]],
             'text_imlaei_simple' => $imlaei,
             'text_uthmani_simple' => $uthmani,
-            'text_qpc_hafs' => "asli {$id}",
+            'text_qpc_hafs' => $id === 4 ? 'ملك أصلي ٤' : "asli {$id}",
             'translations' => [
                 ['id' => $id, 'resource_id' => 33, 'text' => $translation],
                 ['id' => $id + 9000, 'resource_id' => 85, 'text' => "English {$id}"],
@@ -116,7 +116,7 @@ class QuranSearchTest extends TestCase
                         'chapter_id' => 1,
                         'verse_number' => 4,
                         'page_number' => 1,
-                        'text_qpc_hafs' => 'asli 4',
+                        'text_qpc_hafs' => 'ملك أصلي ٤',
                         'translation' => ['resource_id' => 33, 'text' => "Pemilik hari pembalasan. Al-Qur'an & hari-hari"],
                     ]],
                     'pagination' => [
@@ -143,6 +143,8 @@ class QuranSearchTest extends TestCase
             'arabic typed plainly' => ['العالمين', ['1:2']],
             'arabic copied from the mushaf' => ['ٱلۡعَٰلَمِينَ', ['1:2']],
             'arabic with harakat' => ['ٱلرَّحْمَـٰنِ', ['1:1']],
+            'arabic copied with its verse number' => ['ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ ٢', ['1:2']],
+            'spelling found only in the displayed text' => ['مٰلك أصلي ٤', ['1:4']],
             'verse key' => ['1:2', ['1:2']],
             'unknown verse key' => ['1:300', []],
         ];

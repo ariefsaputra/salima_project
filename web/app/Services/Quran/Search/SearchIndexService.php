@@ -53,11 +53,12 @@ class SearchIndexService
                     // Halaman Mushaf QCF V2, bukan page_number milik ayat.
                     'page_number' => $verse['words'][0]['v2_page'] ?? null,
                     'text_qpc_hafs' => $verse['text_qpc_hafs'],
-                    // Dua ejaan, supaya teks yang diketik biasa maupun yang
-                    // disalin dari mushaf sama-sama ditemukan.
+                    // Beberapa ejaan, supaya teks yang diketik biasa maupun
+                    // yang disalin dari aplikasi sama-sama ditemukan.
                     'search_text' => $this->normalizer->index(
                         $verse['text_imlaei_simple'],
-                        $verse['text_uthmani_simple']
+                        $verse['text_uthmani_simple'],
+                        $verse['text_qpc_hafs']
                     ),
                 ];
 
