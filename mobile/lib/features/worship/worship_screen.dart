@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_icons.dart';
 import '../../core/widgets/menu_card.dart';
+import '../dzikir/presentation/dzikir_screen.dart';
 import '../prayer/data/models/prayer_time_entry.dart';
 import '../prayer/presentation/providers/prayer_provider.dart';
 import '../prayer/presentation/screens/prayer_schedule_screen.dart';
@@ -30,6 +31,15 @@ class WorshipScreen extends ConsumerWidget {
               MaterialPageRoute(builder: (_) => const PrayerScheduleScreen()),
             ),
           ),
+          MenuCard(
+            icon: AppIcons.handsPraying,
+            title: 'Dzikir & Doa',
+            subtitle: 'Bacaan harian dari hadis sahih, dan tasbih',
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const DzikirScreen()),
+            ),
+          ),
           const SizedBox(height: 10),
           Text(
             'Belum tersedia',
@@ -40,11 +50,6 @@ class WorshipScreen extends ConsumerWidget {
             icon: AppIcons.compass,
             title: 'Kiblat',
             subtitle: 'Arah kiblat dari lokasi Anda',
-          ),
-          const MenuCard(
-            icon: AppIcons.handsPraying,
-            title: 'Dzikir & Doa',
-            subtitle: 'Bacaan dzikir dan doa harian',
           ),
           const MenuCard(
             icon: AppIcons.calendarDots,

@@ -37,6 +37,13 @@ class AboutScreen extends StatelessWidget {
           'Kementerian Agama.',
     ),
     (
+      AppIcons.handsPraying,
+      'Dzikir dan doa',
+      // Kredit ini diminta ketentuan HadeethEnc: hadeethenc.com/ar/api-docs
+      'Teks hadis, terjemahan, dan derajatnya dari HadeethEnc.com, tanpa '
+          'perubahan. Hanya hadis sahih riwayat Bukhari atau Muslim.',
+    ),
+    (
       AppIcons.mapTrifold,
       'Batas wilayah kabupaten/kota',
       'geoBoundaries (geoboundaries.org), dari data BPS, World Food '

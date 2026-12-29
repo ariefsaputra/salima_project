@@ -1,0 +1,718 @@
+{
+ "collections": [
+  {
+   "id": "pagi",
+   "title": "Dzikir Pagi",
+   "subtitle": "Bacaan dzikir di waktu pagi",
+   "doa": false,
+   "readings": [
+    {
+     "title": "Sayyidul Istigfar",
+     "hadith": "5503",
+     "arabic": "اللَّهُمَّ أَنْتَ رَبِّي لاَ إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+     "latin": "Allāhumma anta rabbī lā ilāha illā anta, khalaqtanī wa anā 'abduka, wa anā 'alā 'ahdika wa wa'dika mastaṭa'tu. A'ūżu bika min syarri mā ṣana'tu. Abū`u laka bi ni'matika 'alayya, wa abū`u laka bi żanbī, fagfir lī fa innahū lā yagfiruż-żunūba illā anta",
+     "translation": "Ya Allah! Engkau adalah Tuhanku, tidak ada Tuhan yang berhak disembah kecuali Engkau. Engkau yang menciptakanku, aku adalah hamba-Mu. Aku menetapi perjanjian dan janjiku kepada-Mu semampuku. Aku berlindung kepada-Mu dari keburukan perbuatanku. Aku mengakui nikmat-Mu atas diriku dan aku mengakui dosaku. Maka ampunilah aku, karena sesungguhnya tiada yang mengampuni dosa selain Engkau"
+    },
+    {
+     "title": "Tasbih sebanyak makhluk-Nya",
+     "hadith": "5508",
+     "arabic": "سُبْحَانَ اللهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ وَرِضَا نَفْسِهِ وَزِنَةَ عَرْشِهِ وَمِدَادَ كَلِمَاتِهِ",
+     "latin": "Subḥānallāhi wa biḥamdihi 'adada khalqihi wa riḍā nafsihi wa zinata 'arsyihi wa midāda kalimātihi",
+     "translation": "Mahasuci Allah, dan aku memuji-Nya sejumlah bilangan makhluk-Nya, sejauh rida jiwa-Nya, seberat Arasy-Nya, dan sebanyak tinta tulisan kalimat-Nya",
+     "counters": [
+      [
+       "Dibaca",
+       3
+      ]
+     ]
+    },
+    {
+     "title": "Tahlil 100 kali sehari",
+     "hadith": "65905",
+     "arabic": "لاَ إِلَهَ إِلَّا اللَّهُ، وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ المُلْكُ وَلَهُ الحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+     "latin": "Lā ilāha illallāh waḥdahū lā syarīka lah, lahul-mulku walahul-ḥamdu, wahuwa 'alā kulli syai`in qadīr",
+     "translation": "Tiada Tuhan yang berhak disembah melainkan Allah semata, tiada sekutu bagi-Nya, semua kerajaan dan segala pujian hanya milik-Nya, dan Dia Mahakuasa atas segala sesuatu",
+     "counters": [
+      [
+       "Dibaca",
+       100
+      ]
+     ]
+    },
+    {
+     "title": "Tasbih 100 kali sehari",
+     "hadith": "5516",
+     "arabic": "سُبْحَانَ اللهِ وَبِحَمْدِهِ",
+     "latin": "Subḥānallāh wa biḥamdihi",
+     "translation": "Mahasuci Allah, dan aku memuji-Nya",
+     "counters": [
+      [
+       "Dibaca",
+       100
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "petang",
+   "title": "Dzikir Petang",
+   "subtitle": "Bacaan dzikir di waktu petang",
+   "doa": false,
+   "readings": [
+    {
+     "title": "Memasuki waktu petang",
+     "hadith": "3008",
+     "arabic": "أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له\nله الملك وله الحمد وهو على كل شيء قدير، ربِّ أسألك خير ما في هذه الليلة وخير ما بعدها، وأعوذ بك من شر ما في هذه الليلة وشر ما بعدها، رب أعوذ بك من الكسل، وسُوءِ الكِبَرِ، رب أعوذ بك من عذاب في النار، وعذاب في القبر",
+     "translation": "Kami memasuki waktu sore hari dan segala kekuasaan hanya milik Allah, segala puji hanya milik Allah. Tidak ada Ilah yang berhak disembah selain Allah Yang Maha Esa tidak ada sekutu bagi-Nya\nBagi-Nya-lah segala kekuasaan dan bagi-Nya-lah segala puji dan Dia-lah Yang Maha Kuasa atas segala sesuatu. Ya Rabbku, aku memohon kepada-Mu kebaikan yang ada di malam ini dan kebaikan yang terdapat setelahnya. Aku berlindung kepada-Mu dari kejelekan yang ada di malam ini dan kejelekan yang terdapat setelahnya. Wahai Rabbku, aku berlindung kepadamu dari kemalasan dan kejelekan umur tua. Wahai Rabbku, aku berlindung kepada-Mu dari siksa neraka dan azab kubur"
+    },
+    {
+     "title": "Sayyidul Istigfar",
+     "hadith": "5503",
+     "arabic": "اللَّهُمَّ أَنْتَ رَبِّي لاَ إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+     "latin": "Allāhumma anta rabbī lā ilāha illā anta, khalaqtanī wa anā 'abduka, wa anā 'alā 'ahdika wa wa'dika mastaṭa'tu. A'ūżu bika min syarri mā ṣana'tu. Abū`u laka bi ni'matika 'alayya, wa abū`u laka bi żanbī, fagfir lī fa innahū lā yagfiruż-żunūba illā anta",
+     "translation": "Ya Allah! Engkau adalah Tuhanku, tidak ada Tuhan yang berhak disembah kecuali Engkau. Engkau yang menciptakanku, aku adalah hamba-Mu. Aku menetapi perjanjian dan janjiku kepada-Mu semampuku. Aku berlindung kepada-Mu dari keburukan perbuatanku. Aku mengakui nikmat-Mu atas diriku dan aku mengakui dosaku. Maka ampunilah aku, karena sesungguhnya tiada yang mengampuni dosa selain Engkau"
+    },
+    {
+     "title": "Dua ayat terakhir Al-Baqarah",
+     "hadith": "6274",
+     "practice": "Siapa saja yang membaca dua ayat terakhir dari Surah Al-Baqarah pada malam hari, niscaya kedua ayat itu telah mencukupinya",
+     "verses": [
+      "2:285-286"
+     ]
+    },
+    {
+     "title": "Tasbih 100 kali sehari",
+     "hadith": "5516",
+     "arabic": "سُبْحَانَ اللهِ وَبِحَمْدِهِ",
+     "latin": "Subḥānallāh wa biḥamdihi",
+     "translation": "Mahasuci Allah, dan aku memuji-Nya",
+     "counters": [
+      [
+       "Dibaca",
+       100
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "setelah-salat",
+   "title": "Dzikir Setelah Salat",
+   "subtitle": "Dzikir setelah salat wajib",
+   "doa": false,
+   "readings": [
+    {
+     "title": "Istigfar dan pujian setelah salam",
+     "hadith": "10947",
+     "arabic": "اللَّهُمَّ أَنْتَ السَّلَامُ، وَمِنْكَ السَّلَامُ، تَبَارَكْتَ ذَا الْجَلَالِ وَالْإِكْرَامِ",
+     "latin": "Allāhumma antas-salām wa minkas-salām, tabārakta yā żal-jalāli wal-ikrām",
+     "practice": "Apabila Rasulullah ﷺ telah bersalam dari salatnya, beliau beristigfar tiga kali lalu membaca",
+     "translation": "Ya Allah, Engkaulah pemilik keselamatan, dari-Mu keselamatan, Mahamulia Engkau, wahai pemilik keagungan dan kebaikan",
+     "counters": [
+      [
+       "Istigfar",
+       3
+      ]
+     ]
+    },
+    {
+     "title": "Tahlil setelah salat wajib",
+     "hadith": "65102",
+     "arabic": "لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ",
+     "latin": "Lā ilāha illallāh waḥdahu lā syarīka lah, lahul-mulku wa lahul-ḥamdu, wa huwa 'alā kulli syai`in qadīr. Allāhumma lā māni'a limā a'ṭaita, wa lā mu'ṭiya limā mana'ta, wa lā yanfa'u żal-jaddi minkal-jaddu",
+     "translation": "Tidak ada Tuhan yang berhak disembah kecuali Allah semata, tidak ada sekutu bagi-Nya. Semua kerajaan milik-Nya dan semua pujian hanya bagi-Nya. Dia Mahakuasa atas segala sesuatu. Ya Allah! Tidak ada yang mampu menghalangi apa yang Engkau beri dan tidak ada yang dapat memberi siapa yang Engkau halangi. Tidak berguna kekayaan dan kemuliaan itu bagi pemiliknya untuk menghindar dari siksa-Mu"
+    },
+    {
+     "title": "Tahlil di akhir setiap salat",
+     "hadith": "6203",
+     "arabic": "لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ، لَا إِلَهَ إِلَّا اللهُ، ‌وَلَا ‌نَعْبُدُ ‌إِلَّا إِيَّاهُ، لَهُ النِّعْمَةُ وَلَهُ الْفَضْلُ وَلَهُ الثَّنَاءُ الْحَسَنُ، لَا إِلَهَ إِلَّا اللهُ مُخْلِصِينَ لَهُ الدِّينَ وَلَوْ كَرِهَ الْكَافِرُونَ",
+     "latin": "Lā ilāha illallāhu waḥdahu lā syarīka lahu, lahul-mulku wa lahul-ḥamdu wa huwa 'alā kulli syai`in qadīr, lā ḥaula wa lā quwwata illā billāh, lā ilāha illallāh, wa lā na'budu illā iyyāhu, lahun-ni'matu wa lahul-faḍlu, wa lahuṡ-ṡanā`ul-hasan, lā ilāha illallāhu mukhliṣīna lahud-dīn wa lau karihal-kāfirūn",
+     "translation": "Tiada sembahan yang berhak disembah kecuali Allah semata, tiada sekutu bagi-Nya, milik-Nya seluruh kerajaan, kepunyaan-Nya semua pujian, dan Dia Mahakuasa atas segala sesuatu. Tiada daya dan kekuatan kecuali dengan pertolongan Allah. Tidak ada sembahan yang berhak disembah kecuali Allah, dan kami tidak menyembah kecuali Dia. Bagi-Nya segala nikmat, milik-Nya seluruh karunia, dan kepunyaan-Nya pujian yang bagus. Tidak ada sembahan yang berhak disembah kecuali Allah dengan memurnikan agama untuk-Nya, meskipun orang-orang kafir tidak menyukai"
+    },
+    {
+     "title": "Tasbih, tahmid, dan takbir",
+     "hadith": "10948",
+     "arabic": "لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+     "latin": "Lā ilāha illallāh waḥdahu lā syarīka lahu, lahul-mulku wa lahul-ḥamdu wa huwa 'alā kulli syai`in qadīr",
+     "practice": "Siapa yang bertasbih sebanyak 33 kali, bertahmid sebanyak 33 kali, dan bertakbir sebanyak 33 kali setelah selesai salat, semuanya berjumlah 99 kali, lalu menggenapkannya 100 dengan membaca",
+     "translation": "Tiada Tuhan yang berhak disembah melainkan Allah semata, tiada sekutu bagi-Nya, semua kerajaan dan segala pujian hanya milik-Nya, dan Dia Mahakuasa atas segala sesuatu",
+     "counters": [
+      [
+       "Tasbih",
+       33
+      ],
+      [
+       "Tahmid",
+       33
+      ],
+      [
+       "Takbir",
+       33
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tidur",
+   "title": "Dzikir Tidur",
+   "subtitle": "Bacaan sebelum tidur",
+   "doa": false,
+   "readings": [
+    {
+     "title": "Al-Ikhlas, Al-Falaq, dan An-Nas",
+     "hadith": "65060",
+     "practice": "Apabila Nabi ﷺ pergi ke tempat tidurnya di setiap malam, beliau menggabungkan kedua telapak tangannya, kemudian beliau meniup keduanya seraya membaca surah Qul huwallāhu aḥad, Qul a'ūżu bi rabbil-falaq, dan Qul a'ūżu bi rabbin-nās. Lalu beliau mengusap bagian tubuhnya yang terjangkau, dimulai dari kepala dan wajahnya, lalu semua bagian depan tubuhnya. Beliau melakukan hal tersebut sebanyak tiga kali",
+     "verses": [
+      "112:1-4",
+      "113:1-5",
+      "114:1-6"
+     ],
+     "counters": [
+      [
+       "Dibaca",
+       3
+      ]
+     ]
+    },
+    {
+     "title": "Berbaring di tempat tidur",
+     "hadith": "6034",
+     "arabic": "باسمك ربي وضعت جنبي، وبك أرفعه، إن أمسكت نفسي فارحمها، وإن أرسلتها، فاحفظها بما تحفظ به عبادك الصالحين",
+     "translation": "Dengan nama-Mu, wahai Tuhanku, aku rebahkan tubuhku dan dengan nama-Mu aku mengangkatnya. Jika Engkau renggut nyawaku, maka kasihanilah ia. Jika Engkau melepaskannya, maka jagalah ia sebagaimana Engkau menjaga hamba-hamba-Mu yang saleh"
+    },
+    {
+     "title": "Syukur sebelum tidur",
+     "hadith": "5882",
+     "arabic": "الحمد لله الذي أطعمنا وسقانا، وكفانا وآوانَا، فَكَمْ مِمَّنْ لا كَافِيَ له وَلاَ مُؤْوِيَ",
+     "translation": "Segala puji bagi Allah yang telah memberi kami makan, minum, kecukupan dan perlindungan. Betapa banyak orang yang tidak memiliki kecukupan dan perlindungan"
+    },
+    {
+     "title": "Berbaring di sisi kanan",
+     "hadith": "6335",
+     "arabic": "اللهم ربَّ السماواتِ وربَّ الأرض وربَّ العرش العظيم، ربَّنا وربِّ كلِّ شيء، فالقَ الحَبِّ والنَّوى، ومُنْزِلَ التوراة والإنجيل والفُرقان، أعوذ بك من شرِّ كل شيء أنت آخذٌ بناصيتِه، اللهم أنت الأولُ فليس قبلك شيء، وأنت الآخرُ فليس بعدك شيء، وأنت الظاهرُ فليس فوقك شيء، وأنت الباطن فليس دونك شيء، اقضِ عنَّا الدِّينَ، وأغنِنا من الفقر",
+     "translation": "Ya Allah! Tuhan langit dan bumi, Tuhan yang menguasai 'arasy yang agung, Tuhan kami dan Tuhan segala sesuatu, Tuhan yang membelah biji-bijian dan menumbuhkan benih, Tuhan yang menurunkan kitab Taurat, Injil dan Al-Qur`ān. Aku berlindung kepada-Mu dari kejahatan segala sesuatu yang Engkau pegang ubun-ubunnya. Ya Allah! Engkaulah Al-Awwal, maka tidak ada sesuatu pun yang mendahului-Mu. Ya Allah! Engkaulah Al-Ākhir, maka tidak ada sesuatu setelah-Mu. Ya Allah! Engkaulah Aẓ-Ẓāhir, maka tidak sesuatupun di atas-Mu. Ya Allah! Engkaulah Al-Bāṭin, maka tidak sesuatupun yang tersembunyi bagi-Mu. Ya Allah! Lunaskanlah hutang-hutang kami dan bebaskanlah kami dari kefakiran"
+    },
+    {
+     "title": "Tasbih, tahmid, dan takbir",
+     "hadith": "6076",
+     "practice": "Apabila kalian hendak tidur -atau apabila kalian berdua telah berbaring-, maka bertasbihlah 33 kali, bertahmidlah 33 kali, dan bertakbirlah 34 kali",
+     "counters": [
+      [
+       "Tasbih",
+       33
+      ],
+      [
+       "Tahmid",
+       33
+      ],
+      [
+       "Takbir",
+       34
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "salat-masjid",
+   "title": "Azan & Masjid",
+   "subtitle": "Setelah azan, masuk dan keluar masjid",
+   "doa": true,
+   "readings": [
+    {
+     "title": "Setelah mendengar azan",
+     "hadith": "10635",
+     "arabic": "اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلاَةِ القَائِمَةِ، آتِ مُحَمَّدًا الوَسِيلَةَ وَالفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ",
+     "latin": "Allāhumma rabba hāżihid-da'watit-tāmmah waṣ-ṣalātil-qā`imah, āti muḥammadan al-wasīlata wal-faḍīlah, wa-b'aṡhu maqāman maḥmudan al-lażī wa'adtahu",
+     "translation": "Ya Allah! Tuhan pemilik seruan yang sempurna dan salat yang akan ditegakkan ini. Berikanlah kepada Muhammad al-waṣīlah dan keutamaan, dan bangkitkanlah dia pada tempat terpuji yang telah Engkau janjikan kepadanya"
+    },
+    {
+     "title": "Masuk masjid",
+     "hadith": "65092",
+     "arabic": "اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ",
+     "latin": "Allāhumma-ftaḥ lī abwāba raḥmatik",
+     "translation": "Ya Allah, bukakanlah untukku pintu-pintu rahmat-Mu"
+    },
+    {
+     "title": "Keluar masjid",
+     "hadith": "65092",
+     "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ",
+     "latin": "Allāhumma innī as`aluka min faḍlik",
+     "translation": "Ya Allah, aku memohon kepada-Mu sebagian karunia-Mu"
+    }
+   ]
+  },
+  {
+   "id": "harian",
+   "title": "Doa Sehari-hari",
+   "subtitle": "Makan, kamar kecil, bersin, dan marah",
+   "doa": true,
+   "readings": [
+    {
+     "title": "Setelah makan",
+     "hadith": "4828",
+     "arabic": "الحَمْدُ للهِ حَمْدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ، غَيْرَ مَكْفِيٍّ، وَلَا مُوَدَّعٍ، وَلَا مُسْتَغْنًى عَنْهُ رَبَّنَا",
+     "translation": "Segala puji hanya ‎milik Allah dengan pujian yang banyak, yang baik lagi penuh dengan keberkahan, tidak ada yang (bisa) ‎mencukupi-Nya, tidak ada yang mampu meninggalkan-Nya, serta tidak ada yang tidak membutuhkan-Nya, wahai ‎Rabb kami"
+    },
+    {
+     "title": "Masuk kamar kecil",
+     "hadith": "3150",
+     "arabic": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الخُبُثِ وَالخَبَائِثِ",
+     "latin": "Allāhumma innī a'użu bika minal-khubuṡi wal-khabā`iṡ",
+     "translation": "Ya Allah, aku berlindung kepada-Mu dari setan laki-laki dan perempuan"
+    },
+    {
+     "title": "Mendengar orang bersin",
+     "hadith": "3433",
+     "arabic": "يَرْحَمُكَ الله",
+     "latin": "Yarḥamukallāh",
+     "practice": "Jika salah seorang dari kalian bersin, maka hendaklah ia membaca: Al-Ḥamdulillāh. Dan saudaranya atau sahabatnya hendaklah mengucapkan",
+     "translation": "Semoga Allah merahmatimu"
+    },
+    {
+     "title": "Balasan orang yang bersin",
+     "hadith": "3433",
+     "arabic": "يَهْدِيكُم الله ويُصْلِحُ بَالَكُم",
+     "latin": "Yahdīkumullāhu wa yuṣliḥu bālakum",
+     "translation": "Semoga Allah memberimu petunjuk dan memperbaiki keadaanmu"
+    },
+    {
+     "title": "Saat marah",
+     "hadith": "3578",
+     "arabic": "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ",
+     "latin": "A'ūżu billāhi minasy-syaiṭān",
+     "translation": "Aku berlindung kepada Allah dari setan"
+    }
+   ]
+  },
+  {
+   "id": "bepergian",
+   "title": "Doa Bepergian",
+   "subtitle": "Naik kendaraan, singgah, dan pulang",
+   "doa": true,
+   "readings": [
+    {
+     "title": "Berangkat naik kendaraan",
+     "hadith": "6003",
+     "arabic": "سبحان الذي سخَّر لنا هذا وما كُنَّا له مُقْرِنِينَ وإنَّا إلى ربِّنا لـمُنْقَلِبُون، اللهم إنَّا نَسْأَلُك في سفرنا هذا البِرَّ والتَّقْوَى، ومن العمل ما تَرْضَى، اللهم هَوِّنْ علينا سفرنا هذا واطْوِ عنا بُعْدَه، اللهم أنت الصاحب في السفر، والخليفة في الأهل، اللهم إني أعوذ بك مِن وَعْثَاء السفر، وكآبة الـمَنْظر، وسوء الـمُنْقَلَب في المال والأهل والولد",
+     "latin": "Subḥānallażī sakhkhara lanā hāżā wa mā kunnā lahū muqrinīna, wa innā ilā rabbinā lamunqalibūn. Allāhumma innā nas-aluka fī safarinā hāżā al-birra wattaqwā, wa minal 'amali mā tarḍā. Allāhumma hawwin 'alainā safaranā hāżā wa iṭwī 'annā bu'dahū. Allāhumma antaṣ-ṣāḥibu fis-safar, wal-khalīfatu fil-ahli. Allāhumma innī a'ūżu bika min wa'ṡā-issafar, wa ka-ābatil-manẓar, wa sū-il-munqalabi fil-māli wal-ahli wal-walad",
+     "practice": "Rasulullah -ṣallallāhu 'alahi wa sallam- bila berada di atas kendaraan dengan tujuan akan bepergian maka beliau bertakbir tiga kali, kemudian membaca",
+     "translation": "Mahasuci Allah yang menundukkan kendaraan ini untuk kami, sedang sebelumnya kami tidak mampu. Dan sesungguhnya kami akan kembali kepada Tuhan kami (di hari Kiamat). Ya Allah! Sesungguhnya kami memohon kebaikan dan taqwa dalam bepergian ini, kami mohon perbuatan yang meridakan-Mu. Ya Allah! Permudahlah perjalanan kami ini, dan dekatkan jaraknya bagi kami. Ya Allah! Engkaulah teman dalam bepergian dan yang mengurusi keluarga(ku). Ya Allah! Sesungguhnya aku berlindung kepada-Mu dari kelelahan dalam bepergian, pemandangan yang menyedihkan dan perubahan yang jelek dalam harta, keluarga dan anak",
+     "counters": [
+      [
+       "Takbir",
+       3
+      ]
+     ]
+    },
+    {
+     "title": "Singgah di suatu tempat",
+     "hadith": "5932",
+     "arabic": "أَعُوذُ بِكَلِمَاتِ اللهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+     "latin": "A'ūżu bikalimātillāhit-tāmmāti min syarri mā khalaq",
+     "translation": "Aku berlindung pada kalimat-kalimat Allah yang sempurna dari kejahatan semua mahluk yang Dia ciptakan"
+    },
+    {
+     "title": "Pulang dari bepergian",
+     "hadith": "6003",
+     "arabic": "آيبون تائبون عابدون لِربنا حامدون",
+     "latin": "āyibūna tāibūna 'ābidūn, li rabbinā ḥāmidūn",
+     "practice": "Ketika beliau pulang maka beliau membaca doa di atas dan menambahi",
+     "translation": "Kami kembali kepada Allah, bertobat kepada-Nya, beribadah kepada-Nya dan kepada Allah kami memuji"
+    }
+   ]
+  },
+  {
+   "id": "kesulitan",
+   "title": "Sakit & Kesulitan",
+   "subtitle": "Menjenguk orang sakit, musibah, dan angin kencang",
+   "doa": true,
+   "readings": [
+    {
+     "title": "Menjenguk orang sakit",
+     "hadith": "5542",
+     "arabic": "أَذْهِبِ الْبَاسَ، رَبَّ النَّاسِ، وَاشْفِ أَنْتَ الشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَمًا",
+     "latin": "Ażhibil-ba`sa, rabban-nās, wa-syfi antasy-syāfī, lā syifā`a illā syifā`uka, syifā`an lā yugādiru saqaman",
+     "translation": "Hilangkanlah penyakit ini, wahai Tuhan manusia! Sembuhkanlah ia, karena Engkaulah Yang Maha Menyembuhkan, tiada kesembuhan selain kesembuhan-Mu, dengan kesembuhan yang tidak meninggalkan penyakit"
+    },
+    {
+     "title": "Saat mengalami kesulitan",
+     "hadith": "5141",
+     "arabic": "لَا إِلَهَ إِلَّا اللهُ الْعَظِيمُ الْحَلِيمُ، لَا إِلَهَ إِلَّا اللهُ رَبُّ الْعَرْشِ الْعَظِيمِ، لَا إِلَهَ إِلَّا اللهُ رَبُّ السَّمَاوَاتِ وَرَبُّ الْأَرْضِ وَرَبُّ الْعَرْشِ الْكَرِيمِ",
+     "latin": "Lā ilāha illallāh al-'aẓīmul-ḥalīm. Lā ilāha illallāh rabbul-'arsyil-'aẓīm. Lā ilāha illallāh rabbus-samāwāti wa rabbul-arḍi wa rabbul-'arsyil-karīm",
+     "translation": "Tidak ada tuhan yang berhak disembah kecuali Allah Yang Mahaagung lagi Maha Penyantun. Tidak ada tuhan yang berhak disembah kecuali Allah, Tuhan Arasy yang agung. Tidak ada tuhan yang berhak disembah kecuali Allah, Tuhan langit, bumi, dan Arasy yang mulia"
+    },
+    {
+     "title": "Saat ditimpa musibah",
+     "hadith": "65772",
+     "arabic": "إِنَّا لِلهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ\nاللَّهُمَّ أْجُرْنِي فِي مُصِيبَتِي، وَأَخْلِفْ لِي خَيْرًا مِنْهَا",
+     "latin": "Innā lillāhi wa innā ilaihi rāji'ūn, allāhumma-`jurnī fī muṣībatī wa akhlif lī khairan minhā",
+     "translation": "Sesungguhnya kami milik Allah dan sungguh kepada-Nyalah kami akan kembali; ya Allah, berilah aku pahala pada musibahku dan berilah aku penggantinya yang lebih baik"
+    },
+    {
+     "title": "Saat angin kencang",
+     "hadith": "8956",
+     "arabic": "اللَّهُمَّ إنِّي أسْأَلُك خَيرها وخير ما فيها وخَير ما أُرسِلت به، وأعوذ بك من شرِّها وشرِّ ما فيها وشرِّ ما أُرسِلت به",
+     "translation": "Ya Allah! Sesungguhnya aku meminta kepada-Mu kebaikannya, kebaikan yang terkandung di dalamnya, dan kebaikan tujuan dikirimkannya angin tersebut. Aku berlindung kepada-Mu dari keburukannya, keburukan yang terkandung di dalamnya, dan keburukan tujuan dikirimkannya angin tersebut"
+    }
+   ]
+  },
+  {
+   "id": "istikharah",
+   "title": "Doa Istikharah",
+   "subtitle": "Memohon pilihan yang terbaik",
+   "doa": true,
+   "readings": [
+    {
+     "title": "Doa setelah salat istikharah",
+     "hadith": "3293",
+     "arabic": "اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ، فَإِنَّكَ تَقْدِرُ وَلَا أَقْدِرُ، وَتَعْلَمُ وَلَا أَعْلَمُ، وَأَنْتَ عَلَّامُ الْغُيُوبِ، اللَّهُمَّ إِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ خَيْرٌ لِي فِي دِينِي، وَمَعَاشِي، وَعَاقِبَةِ أَمْرِي\nفَاقْدُرْهُ لِي وَيَسِّرْهُ لِي ثُمَّ بَارِكْ لِي فِيهِ، وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ شَرٌّ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي\nفَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ، وَاقْدُرْ لِي الْخَيْرَ حَيْثُ كَانَ، ثُمَّ أَرْضِنِي",
+     "practice": "Apabila salah seorang kalian menginginkan suatu urusan, hendaklah ia salat dua rakaat di luar salat wajib, kemudian membaca doa",
+     "translation": "Ya Allah! Sesungguhnya aku memohon kepada-Mu dengan luasnya ilmu-Mu supaya diberikan pilihan yang terbaik. Aku memohon kepada-Mu dengan besarnya kekuasaan-Mu agar diberikan kemampuan. Aku memohon kepada-Mu sebagian dari karunia-Mu yang besar. Sesungguhnya Engkau Mahakuasa sedang aku tidak kuasa, Engkau Maha Mengetahui sedang aku tidak mengetahui, dan Engkau Maha mengetahui yang gaib. Ya Allah! Jika Engkau mengetahui perkara ini lebih baik bagiku dalam agamaku, kehidupanku, dan kesudahan urusanku\nmaka tetapkanlah ia untukku dan mudahkanlah, kemudian berkahilah ia untukku. Jika Engkau mengetahui perkara ini buruk bagi agamaku, kehidupanku, dan kesudahan urusanku\nmaka palingkanlah ia dariku dan palingkanlah aku darinya, dan tetapkanlah untukku yang lebih baik di mana pun berada, kemudian buatlah aku rida kepadanya"
+    }
+   ]
+  },
+  {
+   "id": "umum",
+   "title": "Doa-doa Nabi",
+   "subtitle": "Doa yang dibaca atau diajarkan Nabi",
+   "doa": true,
+   "readings": [
+    {
+     "title": "Kebaikan dunia dan akhirat",
+     "hadith": "5502",
+     "arabic": "اللَّهُمَّ رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً، وَفِي الآخِرَةِ حَسَنَةً، وَقِنَا عَذَابَ النَّارِ",
+     "latin": "allāhumma rabbanā ātinā fid dun-yā ḥasanah wa fil ākhirati ḥasanah wa qinā ażābbannār",
+     "translation": "Ya Allah, Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, dan jagalah kami dari siksa api neraka"
+    },
+    {
+     "title": "Petunjuk dan ketakwaan",
+     "hadith": "3596",
+     "arabic": "اللهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى، وَالْعَفَافَ وَالْغِنَى",
+     "translation": "Ya Allah! Sesungguhnya aku memohon kepada-Mu petunjuk, ketakwaan, kesucian diri, dan kecukupan"
+    },
+    {
+     "title": "Hati yang taat",
+     "hadith": "6331",
+     "arabic": "اللهُمَّ مُصَرِّفَ الْقُلُوبِ صَرِّفْ قُلُوبَنَا عَلَى طَاعَتِكَ",
+     "latin": "Allāhumma muṣarrifal-qulūb, ṣarrif qulūbanā 'alā ṭā'atika",
+     "translation": "Ya Allah, Tuhan yang membolak-balik hati! Palingkanlah hati kami pada ketaatan kepada-Mu"
+    },
+    {
+     "title": "Kebaikan agama, dunia, dan akhirat",
+     "hadith": "5482",
+     "arabic": "اللهُمَّ أَصْلِحْ لِي دِينِي الَّذِي هُوَ عِصْمَةُ أَمْرِي، وَأَصْلِحْ لِي دُنْيَايَ الَّتِي فِيهَا مَعَاشِي، وَأَصْلِحْ لِي آخِرَتِي الَّتِي فِيهَا مَعَادِي، وَاجْعَلِ الْحَيَاةَ زِيَادَةً لِي فِي كُلِّ خَيْرٍ، وَاجْعَلِ الْمَوْتَ رَاحَةً لِي مِنْ كُلِّ شَرٍّ",
+     "translation": "Ya Allah! Perbaikilah agamaku yang merupakan benteng urusanku, perbaiki duniaku yang menjadi tempat hidupku, dan perbaiki akhiratku yang menjadi tempat kembaliku. Jadikanlah kelangsungan hidup sebagai penambah segala kebaikan bagiku dan jadikanlah kematian sebagai pemutus dari segala keburukan bagiku"
+    },
+    {
+     "title": "Memohon ampunan",
+     "hadith": "5483",
+     "arabic": "رَبِّ اغْفِرْ لِي خَطِيئَتِي وَجَهْلِي، وَإِسْرَافِي فِي أَمْرِي كُلِّهِ، وَمَا أَنْتَ أَعْلَمُ بِهِ مِنِّي، اللَّهُمَّ اغْفِرْ لِي خَطَايَايَ، وَعَمْدِي وَجَهْلِي وَهَزْلِي، وَكُلُّ ذَلِكَ عِنْدِي، اللَّهُمَّ اغْفِرْ لِي مَا قَدَّمْتُ وَمَا أَخَّرْتُ، وَمَا أَسْرَرْتُ وَمَا أَعْلَنْتُ، أَنْتَ المُقَدِّمُ وَأَنْتَ المُؤَخِّرُ، وَأَنْتَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+     "latin": "Rabbi-gfir lī khaṭī`atī wa jahlī, wa isrāfī fī amrī kullihi, wa mā anta a'lamu bihi minnī. Allāhumma-gfir lī khaṭāyāya, wa 'amdī wa jahlī wa hazlī, wa kullu żālika 'indī. Allāhumma-gfir lī mā qaddamtu wa mā akhkhartu, wa mā asrartu wa mā a'lantu, Antal-muqaddimu wa Antal-mu`akhkhiru, wa Anta alā kulli syai`in qadīr",
+     "translation": "Ya Tuhanku! Ampuni kesalahanku, kebodohanku, perbuatanku yang terlalu berlebihan dalam urusanku seluruhnya, dan semua yang Engkau lebih mengetahuinya dariku. Ya Allah! Ampunilah kesalahanku dan kesengajaanku, seriusku dan main-mainku; karena semua itu ada padaku. Ya Allah! Ampunilah dosaku yang telah lalu dan yang akan datang, yang kurahasiakan dan yang kutampakkan. Engkau Yang mendahulukan dan Engkau yang mengakhirkan; Engkau Mahakuasa atas segala sesuatu"
+    },
+    {
+     "title": "Berlindung dari hilangnya nikmat",
+     "hadith": "5488",
+     "arabic": "اللهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ زَوَالِ نِعْمَتِكَ، وَتَحَوُّلِ عَافِيَتِكَ، وَفُجَاءَةِ نِقْمَتِكَ، وَجَمِيعِ سَخَطِكَ",
+     "translation": "Ya Allah! Sesungguhnya aku berlindung kepada-Mu dari hilangnya nikmat-Mu, berubahnya keselamatan dari-Mu, siksa-Mu yang tiba-tiba, dan semua murka-Mu"
+    },
+    {
+     "title": "Berlindung dari ilmu yang tidak bermanfaat",
+     "hadith": "5878",
+     "arabic": "اللهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ وَالْجُبْنِ وَالْبُخْلِ وَالْهَرَمِ وَعَذَابِ الْقَبْرِ، اللهُمَّ آتِ نَفْسِي تَقْوَاهَا، وَزَكِّهَا أَنْتَ خَيْرُ مَنْ زَكَّاهَا، أَنْتَ وَلِيُّهَا وَمَوْلَاهَا، اللهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عِلْمٍ لَا يَنْفَعُ، وَمِنْ قَلْبٍ لَا يَخْشَعُ، وَمِنْ نَفْسٍ لَا تَشْبَعُ، وَمِنْ دَعْوَةٍ لَا يُسْتَجَابُ لَهَا",
+     "latin": "Allāhumma innī a'ūżu bika minal-'ajzi wal-kasali, wal-jubni wal-bukhli, wal-harami, wa 'ażābil-qabri. Allāhumma āti nafsī taqwāhā, wa zakkihā anta khairu man zakkāhā, anta waliyyuhā wa maulāhā. Allāhumma innī a'ūżu bika min 'ilmin lā yanfa' wa min qalbin lā yakhsya' wa min nafsin lā tasyba' wa min da'watin lā yustajābu lahā",
+     "translation": "Ya Allah, sesungguhnya aku berlindung kepada-Mu dari sifat lemah dan malas, dari sifat takut dan bakhil, serta pikun dan azab kubur. Ya Allah, berilah jiwaku ketakwaan serta sucikanlah ia, sesungguhnya Engkau sebaik-baik yang menyucikannya. Engkaulah pelindung dan penolongnya. Ya Allah, sesungguhnya aku berlindung kepada-Mu dari ilmu yang tidak bermanfaat, hati yang tidak khusyuk, nafsu yang tidak bisa puas, dan doa yang tidak terkabul"
+    },
+    {
+     "title": "Petunjuk dan ketepatan",
+     "hadith": "5915",
+     "arabic": "اللهُمَّ اهْدِنِي وَسَدِّدْنِي",
+     "translation": "Ya Allah! Tunjukilah aku dan berilah aku ketepatan dalam bertindak"
+    }
+   ]
+  },
+  {
+   "id": "quran",
+   "title": "Doa dari Al-Qur'an",
+   "subtitle": "Ayat yang berisi doa",
+   "doa": true,
+   "readings": [
+    {
+     "title": "Kebaikan dunia dan akhirat",
+     "verses": [
+      "2:201"
+     ]
+    },
+    {
+     "title": "Kesabaran dan keteguhan",
+     "verses": [
+      "2:250"
+     ]
+    },
+    {
+     "title": "Maaf, ampunan, dan rahmat",
+     "verses": [
+      "2:286"
+     ]
+    },
+    {
+     "title": "Hati yang tetap dalam petunjuk",
+     "verses": [
+      "3:8"
+     ]
+    },
+    {
+     "title": "Mengakui kesalahan",
+     "verses": [
+      "7:23"
+     ]
+    },
+    {
+     "title": "Keluarga yang menjaga salat",
+     "verses": [
+      "14:40-41"
+     ]
+    },
+    {
+     "title": "Doa untuk orang tua",
+     "verses": [
+      "17:24"
+     ]
+    },
+    {
+     "title": "Memohon tambahan ilmu",
+     "verses": [
+      "20:114"
+     ]
+    },
+    {
+     "title": "Pasangan dan keturunan",
+     "verses": [
+      "25:74"
+     ]
+    }
+   ]
+  }
+ ],
+ "hadiths": {
+  "10635": {
+   "arabic": "عَنْ جَابِرِ بْنِ عَبْدِ اللَّهِ رضي الله عنهما أَنَّ رَسُولَ اللَّهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ قَالَ: «مَنْ قَالَ حِينَ يَسْمَعُ النِّدَاءَ: اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلاَةِ القَائِمَةِ، آتِ مُحَمَّدًا الوَسِيلَةَ وَالفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ، حَلَّتْ لَهُ شَفَاعَتِي يَوْمَ القِيَامَةِ».",
+   "translation": "Jābir bin Abdillah -raḍiyallāhu 'anhumā- meriwayatkan bahwa Rasulullah ﷺ bersabda, \"Siapa yang ketika (selesai) mendengar azan membaca doa, 'Allāhumma rabba hāżihid-da'watit-tāmmah waṣ-ṣalātil-qā`imah, āti muḥammadan al-wasīlata wal-faḍīlah, wa-b'aṡhu maqāman maḥmudan al-lażī wa'adtahu (artinya: Ya Allah! Tuhan pemilik seruan yang sempurna dan salat yang akan ditegakkan ini. Berikanlah kepada Muhammad al-waṣīlah dan keutamaan, dan bangkitkanlah dia pada tempat terpuji yang telah Engkau janjikan kepadanya),' niscaya dia mendapatkan syafaatku kelak di hari Kiamat.\"",
+   "grade": "Sahih",
+   "attribution": "HR. Bukhari"
+  },
+  "10947": {
+   "arabic": "عن ثَوْبَانَ رضي الله عنه قال: كَانَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ إِذَا انْصَرَفَ مِنْ صَلَاتِهِ اسْتَغْفَرَ ثَلَاثًا، وَقَالَ: «اللَّهُمَّ أَنْتَ السَّلَامُ، وَمِنْكَ السَّلَامُ، تَبَارَكْتَ ذَا الْجَلَالِ وَالْإِكْرَامِ»، قَالَ الْوَلِيدُ: فَقُلْتُ لِلْأَوْزَاعِيِّ: كَيْفَ الْاسْتِغْفَارُ؟ قَالَ: تَقُولُ: أَسْتَغْفِرُ اللهَ، أَسْتَغْفِرُ اللهَ.",
+   "translation": "Ṡaubān -raḍiyallāhu 'anhu- meriwayatkan, Apabila Rasulullah ﷺ telah bersalam dari salatnya, beliau beristigfar tiga kali lalu membaca, \"Allāhumma antas-salām wa minkas-salām, tabārakta yā żal-jalāli wal-ikrām (Ya Allah, Engkaulah pemilik keselamatan, dari-Mu keselamatan, Mahamulia Engkau, wahai pemilik keagungan dan kebaikan).\" \nAl-Walīd mengisahkan: Aku bertanya kepada Al-Auzā'iy, \"Bagaimana cara beristigfar?\" Beliau menjawab, \"Yaitu engkau membaca, 'Astagfirullāh, astagfirullāh.'\"",
+   "grade": "Sahih",
+   "attribution": "HR. Muslim"
+  },
+  "10948": {
+   "arabic": "عَنْ أَبِي هُرَيْرَةَ رضي الله عنه عَنْ رَسُولِ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: «مَنْ سَبَّحَ اللهَ فِي دُبُرِ كُلِّ صَلَاةٍ ثَلَاثًا وَثَلَاثِينَ، وَحَمِدَ اللهَ ثَلَاثًا وَثَلَاثِينَ، وَكَبَّرَ اللهَ ثَلَاثًا وَثَلَاثِينَ، فَتْلِكَ تِسْعَةٌ وَتِسْعُونَ، وَقَالَ: تَمَامَ الْمِائَةِ: لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ غُفِرَتْ خَطَايَاهُ وَإِنْ كَانَتْ مِثْلَ زَبَدِ الْبَحْرِ».",
+   "translation": "Abu Hurairah -raḍiyallāhu 'anhu- meriwayatkan, Rasulullah ﷺ bersabda, \"Siapa yang bertasbih sebanyak 33 kali, bertahmid sebanyak 33 kali, dan bertakbir sebanyak 33 kali setelah selesai salat, semuanya berjumlah 99 kali, lalu menggenapkannya 100 dengan membaca: 'Lā ilāha illallāh waḥdahu lā syarīka lahu, lahul-mulku wa lahul-ḥamdu wa huwa 'alā kulli syai`in qadīr (artinya: Tiada Tuhan yang berhak disembah melainkan Allah semata, tiada sekutu bagi-Nya, semua kerajaan dan segala pujian hanya milik-Nya, dan Dia Mahakuasa atas segala sesuatu)', maka akan diampuni dosa-dosanya walaupun sebanyak buih di lautan.\"",
+   "grade": "Sahih",
+   "attribution": "HR. Muslim"
+  },
+  "3008": {
+   "arabic": "عن عبد الله بن مسعود رضي الله عنه قال: كان نبي الله صلى الله عليه وسلم إذا أمسى قال: «أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له» قال الراوي: أَرَاهُ قال فِيهِنَّ: «له الملك وله الحمد وهو على كل شيء قدير، ربِّ أسألك خير ما في هذه الليلة وخير ما بعدها، وأعوذ بك من شر ما في هذه الليلة وشر ما بعدها، رب أعوذ بك من الكسل، وسُوءِ الكِبَرِ، رب أعوذ بك من عذاب في النار، وعذاب في القبر»، وإذا أصبح قال ذلك أيضا «أصبحنا وأصبح الملك لله».",
+   "translation": "Dari Abdullah bin Mas'ud -raḍiyallāhu 'anhu- ia berkata, Apabila Nabi -ṣallallāhu 'alaihi wa sallam- memasuki waktu sore hari, beliau mengucapkan, \"Kami memasuki waktu sore hari dan segala kekuasaan hanya milik Allah, segala puji hanya milik Allah. Tidak ada Ilah yang berhak disembah selain Allah Yang Maha Esa tidak ada sekutu bagi-Nya.\" Perawi berkata, \"Aku lihat beliau membaca (dalam doa itu), \"Bagi-Nya-lah segala kekuasaan dan bagi-Nya-lah segala puji dan Dia-lah Yang Maha Kuasa atas segala sesuatu. Ya Rabbku, aku memohon kepada-Mu kebaikan yang ada di malam ini dan kebaikan yang terdapat setelahnya. Aku berlindung kepada-Mu dari kejelekan yang ada di malam ini dan kejelekan yang terdapat setelahnya. Wahai Rabbku, aku berlindung kepadamu dari kemalasan dan kejelekan umur tua. Wahai Rabbku, aku berlindung kepada-Mu dari siksa neraka dan azab kubur.\" Apabila beliau berada di pagi hari, beliau mengucapkan doa itu juga, \"Kami memasuki waktu pagi dan segala kekuasaan hanya milik Allah.\"",
+   "grade": "Hadis sahih",
+   "attribution": "Diriwayatkan oleh Muslim"
+  },
+  "3150": {
+   "arabic": "عَنْ أَنَسٍ رضي الله عنه قَألَ: كَانَ النَّبِيُّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ إِذَا دَخَلَ الخَلاَءَ قَالَ: «اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الخُبُثِ وَالخَبَائِثِ».",
+   "translation": "Anas -raḍiyallāhu 'anhu- meriwayatkan, Nabi ﷺ biasa ketika masuk kamar kecil membaca, \"Allāhumma innī a'użu bika minal-khubuṡi wal-khabā`iṡ (Ya Allah, aku berlindung kepada-Mu dari setan laki-laki dan perempuan).\"",
+   "grade": "Sahih",
+   "attribution": "Muttafaq 'alaih"
+  },
+  "3293": {
+   "arabic": "عن جَابِرِ بْنِ عَبْدِ اللَّهِ رَضِيَ اللَّهُ عَنْهُمَا، قَالَ: كَانَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ يُعَلِّمُنَا الِاسْتِخَارَةَ فِي الْأُمُورِ كَمَا يُعَلِّمُنَا السُّورَةَ مِنَ الْقُرْآنِ، يَقُولُ: «إِذَا هَمَّ أَحَدُكُمْ بِالْأَمْرِ فَلْيَرْكَعْ رَكْعَتَيْنِ مِنْ غَيْرِ الْفَرِيضَةِ، ثُمَّ لِيَقُلِ: اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ، فَإِنَّكَ تَقْدِرُ وَلَا أَقْدِرُ، وَتَعْلَمُ وَلَا أَعْلَمُ، وَأَنْتَ عَلَّامُ الْغُيُوبِ، اللَّهُمَّ إِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ خَيْرٌ لِي فِي دِينِي، وَمَعَاشِي، وَعَاقِبَةِ أَمْرِي» أَوْ قَالَ: «عَاجِلِ أَمْرِي وَآجِلِهِ، فَاقْدُرْهُ لِي وَيَسِّرْهُ لِي ثُمَّ بَارِكْ لِي فِيهِ، وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ شَرٌّ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي» أَوْ قَالَ: «فِي عَاجِلِ أَمْرِي وَآجِلِهِ، فَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ، وَاقْدُرْ لِي الْخَيْرَ حَيْثُ كَانَ، ثُمَّ أَرْضِنِي» قَالَ: «وَيُسَمِّي حَاجَتَه».",
+   "translation": "Jābir bin Abdullah -raḍiyallāhu 'anhumā- meriwayatkan, Rasulullah ﷺ mengajari kami istikharah dalam semua urusan sebagaimana beliau mengajari kami surah Al-Qur`an. Beliau bersabda, \"Apabila salah seorang kalian menginginkan suatu urusan, hendaklah ia salat dua rakaat di luar salat wajib, kemudian membaca doa: Allāhumma innī astakhīruka bi 'ilmika, wa astaqdiruka bi qudratika, wa as`aluka min faḍlikal-'aẓīm, fa innaka taqdiru wa lā aqdiru, wa ta'lamu wa lā a'lamu, wa anta 'allāmul-guyūb. Allāhumma in kunta ta'lam anna hāżal-amra khairun lī fī dīnī wa ma'āsyī wa 'āqibati amrī (Ya Allah! Sesungguhnya aku memohon kepada-Mu dengan luasnya ilmu-Mu supaya diberikan pilihan yang terbaik. Aku memohon kepada-Mu dengan besarnya kekuasaan-Mu agar diberikan kemampuan. Aku memohon kepada-Mu sebagian dari karunia-Mu yang besar. Sesungguhnya Engkau Mahakuasa sedang aku tidak kuasa, Engkau Maha Mengetahui sedang aku tidak mengetahui, dan Engkau Maha mengetahui yang gaib. Ya Allah! Jika Engkau mengetahui perkara ini lebih baik bagiku dalam agamaku, kehidupanku, dan kesudahan urusanku) .. Atau beliau mengatakan: 'ājili amrī wa ājilihi (dalam urusanku sekarang maupun yang akan datang), fa-qdurhu lī, wa yassirhu lī, ṡumma bārik lī fīhi, wa in kunta ta'lam anna hāżal-amra syarrun lī fī dīnī wa ma'āsyī wa 'āqibati amrī (maka tetapkanlah ia untukku dan mudahkanlah, kemudian berkahilah ia untukku. Jika Engkau mengetahui perkara ini buruk bagi agamaku, kehidupanku, dan kesudahan urusanku) .. Atau beliau mengatakan: 'ājili amrī wa ājilihi (dalam urusanku sekarang maupun yang akan datang), fa-ṣrifhu 'annī, wa-ṣrifnī 'anhu, wa-qdur liyal-khaira haiṡu kāna, ṡumma raḍḍinī bihī (maka palingkanlah ia dariku dan palingkanlah aku darinya, dan tetapkanlah untukku yang lebih baik di mana pun berada, kemudian buatlah aku rida kepadanya).\" Perawi berkata, \"Hendaklah dia menyebutkan kebutuhannya.\"",
+   "grade": "Sahih",
+   "attribution": "HR. Bukhari"
+  },
+  "3433": {
+   "arabic": "عن أبي هريرة رضي الله عنه أن رسول الله صلى الله عليه وسلم قال: «إذا عَطَسَ أَحَدُكُم فَلْيَقُل: الحَمْدُ للهِ، وَلْيَقُلْ لَهُ أَخُوهُ أو صاحبُهُ: يَرْحَمُكَ الله، فإذا قال له: يرحمك الله، فَلْيَقُلْ: يَهْدِيكُم الله ويُصْلِحُ بَالَكُم».",
+   "translation": "Dari Abu Hurairah -raḍiyallāhu 'anhu- bahwa Rasulullah -ṣallallāhu 'alaihi wa sallam- bersabda, \"Jika salah seorang dari kalian bersin, maka hendaklah ia membaca: Al-Ḥamdulillāh. Dan saudaranya atau sahabatnya hendaklah mengucapkan: Yarḥamukallāh (Semoga Allah merahmatimu). Jika ia telah mengucapkan padanya: Yarḥamukallāh, maka hendaklah ia berkata: Yahdīkumullāhu wa yuṣliḥu bālakum (Semoga Allah memberimu petunjuk dan memperbaiki keadaanmu).\"",
+   "grade": "Hadis sahih",
+   "attribution": "Diriwayatkan oleh Bukhari"
+  },
+  "3578": {
+   "arabic": "عَنْ سُلَيْمَانَ بْنِ صُرَدٍ رضي الله عنه قَالَ: كُنْتُ جَالِسًا مَعَ النَّبِيِّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ وَرَجُلاَنِ يَسْتَبَّانِ، فَأَحَدُهُمَا احْمَرَّ وَجْهُهُ، وَانْتَفَخَتْ أَوْدَاجُهُ، فَقَالَ النَّبِيُّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: «إِنِّي لَأَعْلَمُ كَلِمَةً لَوْ قَالَهَا ذَهَبَ عَنْهُ مَا يَجِدُ، لَوْ قَالَ: أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ، ذَهَبَ عَنْهُ مَا يَجِدُ» فَقَالُوا لَهُ: إِنَّ النَّبِيَّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ قَالَ: «تَعَوَّذْ بِاللَّهِ مِنَ الشَّيْطَانِ»، فَقَالَ: وَهَلْ بِي جُنُونٌ؟",
+   "translation": "Sulaiman bin Ṣurad -raḍiyallāhu 'anhu- meriwayatkan, Aku pernah duduk bersama Nabi ﷺ sementara ada dua orang laki-laki sedang saling caci, wajah salah satunya memerah dan urat-urat lehernya menegang. Lantas Nabi ﷺ bersabda, \"Sungguh aku tahu satu kalimat, kalau ia mengucapkannya niscaya kemarahan yang dirasakannya akan hilang. Kalau saja ia mengucapkan: A'ūżu billāhi minasy-syaiṭān (Aku berlindung kepada Allah dari setan), niscaya kemarahan yang dirasakannya akan hilang.\" Lantas para sahabat berkata kepada orang yang marah tersebut, \"Nabi ﷺ bersabda: Berlindunglah kepada Allah dari setan.\" Dia menjawab, \"Apakah aku sedang mengalami gila?\"",
+   "grade": "Sahih",
+   "attribution": "Muttafaq 'alaih"
+  },
+  "3596": {
+   "arabic": "عَنْ عَبْدِ اللهِ بْنِ مَسْعُودٍ رَضيَ اللهُ عنهُ عَنِ النَّبِيِّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ أَنَّهُ كَانَ يَقُولُ: «اللهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى، وَالْعَفَافَ وَالْغِنَى».",
+   "translation": "Abdullah bin Mas'ūd -raḍiyallāhu 'anhu- meriwayatkan dari Nabi ﷺ, bahwa beliau biasa bersabda, \"Ya Allah! Sesungguhnya aku memohon kepada-Mu petunjuk, ketakwaan, kesucian diri, dan kecukupan.\"",
+   "grade": "Sahih",
+   "attribution": "HR. Muslim"
+  },
+  "4828": {
+   "arabic": "عن أبي أمامة رضي الله عنه أن النبي صلى الله عليه وسلم كَانَ إذا رَفَعَ مَائِدَتَهُ، قال: «الحَمْدُ للهِ حَمْدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ، غَيْرَ مَكْفِيٍّ، وَلَا مُوَدَّعٍ، وَلَا مُسْتَغْنًى عَنْهُ رَبَّنَا».",
+   "translation": "Dari Abu Umāmah -raḍiyallāhu 'anhuma- bahwa Nabi -ṣallallāhu 'alaihi wa sallam- apabila beliau ‎telah mengangkat hidangannya (selesai makan), beliau mengucapkan, \"Segala puji hanya ‎milik Allah dengan pujian yang banyak, yang baik lagi penuh dengan keberkahan, tidak ada yang (bisa) ‎mencukupi-Nya, tidak ada yang mampu meninggalkan-Nya, serta tidak ada yang tidak membutuhkan-Nya, wahai ‎Rabb kami.\"‎",
+   "grade": "Hadis sahih",
+   "attribution": "Diriwayatkan oleh Bukhari"
+  },
+  "5141": {
+   "arabic": "عَنِ ابْنِ عَبَّاسٍ رضي الله عنهما: أَنَّ نَبِيَّ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ كَانَ يَقُولُ عِنْدَ الْكَرْبِ: «لَا إِلَهَ إِلَّا اللهُ الْعَظِيمُ الْحَلِيمُ، لَا إِلَهَ إِلَّا اللهُ رَبُّ الْعَرْشِ الْعَظِيمِ، لَا إِلَهَ إِلَّا اللهُ رَبُّ السَّمَاوَاتِ وَرَبُّ الْأَرْضِ وَرَبُّ الْعَرْشِ الْكَرِيمِ».",
+   "translation": "Ibnu 'Abbās -raḍiyallāhu 'anhumā- meriwayatkan, Bahwa Nabi ﷺ  ketika mengalami kesulitan, beliau mengucapkan, \"Lā ilāha illallāh al-'aẓīmul-ḥalīm. Lā ilāha illallāh rabbul-'arsyil-'aẓīm. Lā ilāha illallāh rabbus-samāwāti wa rabbul-arḍi wa rabbul-'arsyil-karīm (Tidak ada tuhan yang berhak disembah kecuali Allah Yang Mahaagung lagi Maha Penyantun. Tidak ada tuhan yang berhak disembah kecuali Allah, Tuhan Arasy yang agung. Tidak ada tuhan yang berhak disembah kecuali Allah, Tuhan langit, bumi, dan Arasy yang mulia).\"",
+   "grade": "Sahih",
+   "attribution": "Muttafaq 'alaih"
+  },
+  "5482": {
+   "arabic": "عَنْ أَبِي هُرَيْرَةَ رضي الله عنه قَالَ: كَانَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ يَقُولُ: «اللهُمَّ أَصْلِحْ لِي دِينِي الَّذِي هُوَ عِصْمَةُ أَمْرِي، وَأَصْلِحْ لِي دُنْيَايَ الَّتِي فِيهَا مَعَاشِي، وَأَصْلِحْ لِي آخِرَتِي الَّتِي فِيهَا مَعَادِي، وَاجْعَلِ الْحَيَاةَ زِيَادَةً لِي فِي كُلِّ خَيْرٍ، وَاجْعَلِ الْمَوْتَ رَاحَةً لِي مِنْ كُلِّ شَرٍّ».",
+   "translation": "Abu Hurairah -raḍiyallāhu 'anhu- meriwayatkan, Rasulullah ﷺ biasa berdoa, \"Ya Allah! Perbaikilah agamaku yang merupakan benteng urusanku, perbaiki duniaku yang menjadi tempat hidupku, dan perbaiki akhiratku yang menjadi tempat kembaliku. Jadikanlah kelangsungan hidup sebagai penambah segala kebaikan bagiku dan jadikanlah kematian sebagai pemutus dari segala keburukan bagiku.\"",
+   "grade": "Sahih",
+   "attribution": "HR. Muslim"
+  },
+  "5483": {
+   "arabic": "عَنِ أَبِي مُوسَى رضي الله عنه، عَنِ النَّبِيِّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ أَنَّهُ كَانَ يَدْعُو بِهَذَا الدُّعَاءِ: «رَبِّ اغْفِرْ لِي خَطِيئَتِي وَجَهْلِي، وَإِسْرَافِي فِي أَمْرِي كُلِّهِ، وَمَا أَنْتَ أَعْلَمُ بِهِ مِنِّي، اللَّهُمَّ اغْفِرْ لِي خَطَايَايَ، وَعَمْدِي وَجَهْلِي وَهَزْلِي، وَكُلُّ ذَلِكَ عِنْدِي، اللَّهُمَّ اغْفِرْ لِي مَا قَدَّمْتُ وَمَا أَخَّرْتُ، وَمَا أَسْرَرْتُ وَمَا أَعْلَنْتُ، أَنْتَ المُقَدِّمُ وَأَنْتَ المُؤَخِّرُ، وَأَنْتَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ».",
+   "translation": "Abu Musa Al-Asy'ariy -raḍiyallāhu 'anhu- meriwayatkan bahwa Nabi ﷺ biasa berdoa dengan doa ini, \"Rabbi-gfir lī khaṭī`atī wa jahlī, wa isrāfī fī amrī kullihi, wa mā anta a'lamu bihi minnī. Allāhumma-gfir lī khaṭāyāya, wa 'amdī wa jahlī wa hazlī, wa kullu żālika 'indī. Allāhumma-gfir lī mā qaddamtu wa mā akhkhartu, wa mā asrartu wa mā a'lantu, Antal-muqaddimu wa Antal-mu`akhkhiru, wa Anta alā kulli syai`in qadīr (Ya Tuhanku! Ampuni kesalahanku, kebodohanku, perbuatanku yang terlalu berlebihan dalam urusanku seluruhnya, dan semua yang Engkau lebih mengetahuinya dariku. Ya Allah! Ampunilah kesalahanku dan kesengajaanku, seriusku dan main-mainku; karena semua itu ada padaku. Ya Allah! Ampunilah dosaku yang telah lalu dan yang akan datang, yang kurahasiakan dan yang kutampakkan. Engkau Yang mendahulukan dan Engkau yang mengakhirkan; Engkau Mahakuasa atas segala sesuatu).\"",
+   "grade": "Sahih",
+   "attribution": "Muttafaq 'alaih"
+  },
+  "5488": {
+   "arabic": "عَنْ عَبْدِ اللهِ بْنِ عُمَرَ رضي الله عنهما قَالَ: كَانَ مِنْ دُعَاءِ رَسُولِ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: «اللهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ زَوَالِ نِعْمَتِكَ، وَتَحَوُّلِ عَافِيَتِكَ، وَفُجَاءَةِ نِقْمَتِكَ، وَجَمِيعِ سَخَطِكَ».",
+   "translation": "Abdullah bin Umar -raḍiyallāhu 'anhumā- meriwayatkan, Di antara doa Rasulullah ﷺ ialah: \"Ya Allah! Sesungguhnya aku berlindung kepada-Mu dari hilangnya nikmat-Mu, berubahnya keselamatan dari-Mu, siksa-Mu yang tiba-tiba, dan semua murka-Mu.\"",
+   "grade": "Sahih",
+   "attribution": "HR. Muslim"
+  },
+  "5502": {
+   "arabic": "عَنْ أَنَسٍ رضي الله عنه قَالَ: كَانَ أَكْثَرُ دُعَاءِ النَّبِيِّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: «اللَّهُمَّ رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً، وَفِي الآخِرَةِ حَسَنَةً، وَقِنَا عَذَابَ النَّارِ».",
+   "translation": "Anas -raḍiyallāhu 'anhu- meriwayatkan, ia berkata, \"Doa yang paling sering diucapkan Nabi ﷺ adalah 'allāhumma rabbanā ātinā fid dun-yā ḥasanah wa fil ākhirati ḥasanah wa qinā ażābbannār.' (Ya Allah, Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, dan jagalah kami dari siksa api neraka)'\"",
+   "grade": "Sahih",
+   "attribution": "Muttafaq 'alaih"
+  },
+  "5503": {
+   "arabic": "عَنْ شَدَّادِ بْنِ أَوْسٍ رَضِيَ اللَّهُ عَنْهُ عَنِ النَّبِيِّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: «سَيِّدُ الِاسْتِغْفَارِ أَنْ تَقُولَ: اللَّهُمَّ أَنْتَ رَبِّي لاَ إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ» قَالَ: «وَمَنْ قَالَهَا مِنَ النَّهَارِ مُوقِنًا بِهَا، فَمَاتَ مِنْ يَوْمِهِ قَبْلَ أَنْ يُمْسِيَ، فَهُوَ مِنْ أَهْلِ الجَنَّةِ، وَمَنْ قَالَهَا مِنَ اللَّيْلِ وَهُوَ مُوقِنٌ بِهَا، فَمَاتَ قَبْلَ أَنْ يُصْبِحَ، فَهُوَ مِنْ أَهْلِ الجَنَّةِ».",
+   "translation": "Syaddād bin Aus -raḍiyallāhu 'anhu- meriwayatkan dari Nabi ﷺ bahwa beliau bersabda, \"Sayyidul-istigfār (istigfar yang paling agung) adalah engkau mengucapkan, 'Allāhumma anta rabbī lā ilāha illā anta, khalaqtanī wa anā 'abduka, wa anā 'alā 'ahdika wa wa'dika mastaṭa'tu. A'ūżu bika min syarri mā ṣana'tu. Abū`u laka bi ni'matika 'alayya, wa abū`u laka bi żanbī, fagfir lī fa innahū lā yagfiruż-żunūba illā anta. (Ya Allah! Engkau adalah Tuhanku, tidak ada Tuhan yang berhak disembah kecuali Engkau. Engkau yang menciptakanku, aku adalah hamba-Mu. Aku menetapi perjanjian dan janjiku kepada-Mu semampuku. Aku berlindung kepada-Mu dari keburukan perbuatanku. Aku mengakui nikmat-Mu atas diriku dan aku mengakui dosaku. Maka ampunilah aku, karena sesungguhnya tiada yang mengampuni dosa selain Engkau).' Siapa yang mengucapkan ini di siang hari dengan penuh keyakinan, lalu ia meninggal pada hari itu sebelum memasuki sore, maka ia termasuk penghuni surga. Dan siapa yang mengucapkannya di waktu malam dengan penuh keyakinan, lalu ia meninggal sebelum masuk waktu pagi, maka ia termasuk penghuni surga.\"",
+   "grade": "Sahih",
+   "attribution": "HR. Bukhari"
+  },
+  "5508": {
+   "arabic": "عَنْ جُوَيْرِيَةَ أُمِّ المؤْمنينَ رَضيَ اللهُ عنها: أَنَّ النَّبِيَّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ خَرَجَ مِنْ عِنْدِهَا بُكْرَةً حِينَ صَلَّى الصُّبْحَ، وَهِيَ فِي مَسْجِدِهَا، ثُمَّ رَجَعَ بَعْدَ أَنْ أَضْحَى، وَهِيَ جَالِسَةٌ، فَقَالَ: «مَا زِلْتِ عَلَى الْحَالِ الَّتِي فَارَقْتُكِ عَلَيْهَا؟» قَالَتْ: نَعَمْ، قَالَ النَّبِيُّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: «لَقَدْ قُلْتُ بَعْدَكِ أَرْبَعَ كَلِمَاتٍ، ثَلَاثَ مَرَّاتٍ، لَوْ وُزِنَتْ بِمَا قُلْتِ مُنْذُ الْيَوْمِ لَوَزَنَتْهُنَّ: سُبْحَانَ اللهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ وَرِضَا نَفْسِهِ وَزِنَةَ عَرْشِهِ وَمِدَادَ كَلِمَاتِهِ».",
+   "translation": "Ummul Mukminin Juwairiyah -raḍiyallāhu 'anhā- meriwayatkan, Nabi ﷺ keluar meninggalkannya pagi hari ketika salat Subuh, sementara dia sedang di tempat salatnya. Beliau kemudian kembali setelah waktu duha sementara dia masih duduk, maka beliau bertanya, \"Kamu masih dalam keadaan ketika aku meninggalkanmu?\" Dia menjawab, \"Ya.\" Nabi ﷺ bersabda, \"Sungguh, setelah meninggalkanmu aku telah membaca empat kalimat sebanyak tiga kali; sekiranya ditimbang dengan semua yang kamu baca sejak pagi ini niscaya akan mengalahkannya, yaitu: Subḥānallāhi wa biḥamdihi 'adada khalqihi wa riḍā nafsihi wa zinata 'arsyihi wa midāda kalimātihi (Mahasuci Allah, dan aku memuji-Nya sejumlah bilangan makhluk-Nya, sejauh rida jiwa-Nya, seberat Arasy-Nya, dan sebanyak tinta tulisan kalimat-Nya).\"",
+   "grade": "Sahih",
+   "attribution": "HR. Muslim"
+  },
+  "5516": {
+   "arabic": "عن أبي هريرة رضي الله عنه أن رسول الله صلى الله عليه وسلم قال: «مَنْ قَالَ: سُبْحَانَ اللهِ وَبِحَمْدِهِ، فِي يَوْمٍ مِائَةَ مَرَّةٍ، حُطَّتْ خَطَايَاهُ وَإِنْ كَانَتْ مِثْلَ زَبَدِ الْبَحْرِ».",
+   "translation": "Abu Hurairah -raḍiyallāhu 'anhu- meriwayatkan bahwa Rasulullah ﷺ bersabda, \"Siapa yang mengucapkan 'Subḥānallāh wa biḥamdihi' seratus kali sehari, maka dosa-dosanya dihapuskan walaupun sebanyak buih di lautan.\"",
+   "grade": "Sahih",
+   "attribution": "Muttafaq 'alaih"
+  },
+  "5542": {
+   "arabic": "عَنْ عَائِشَةَ أُمِّ المؤْمنينَ رَضيَ اللهُ عنها قَالَت: كَانَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ إِذَا أَتَى الْمَرِيضَ يَدْعُو لَهُ قَالَ: «أَذْهِبِ الْبَاسَ، رَبَّ النَّاسِ، وَاشْفِ أَنْتَ الشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَمًا».",
+   "translation": "Ummul Mukminin Aisyah -raḍiyallāhu 'anhā- meriwayatkan, Apabila Rasulullah ﷺ menjenguk orang sakit, beliau biasa mendoakannya dengan membaca, \"Ażhibil-ba`sa, rabban-nās, wa-syfi antasy-syāfī, lā syifā`a illā syifā`uka, syifā`an lā yugādiru saqaman (Hilangkanlah penyakit ini, wahai Tuhan manusia! Sembuhkanlah ia, karena Engkaulah Yang Maha Menyembuhkan, tiada kesembuhan selain kesembuhan-Mu, dengan kesembuhan yang tidak meninggalkan penyakit).\"",
+   "grade": "Sahih",
+   "attribution": "Muttafaq 'alaih"
+  },
+  "5878": {
+   "arabic": "عَنْ زَيْدِ بْنِ أَرْقَمَ رَضيَ اللهُ عنه قَالَ: لَا أَقُولُ لَكُمْ إِلَّا كَمَا كَانَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ يَقُولُ: كَانَ يَقُولُ: «اللهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ وَالْجُبْنِ وَالْبُخْلِ وَالْهَرَمِ وَعَذَابِ الْقَبْرِ، اللهُمَّ آتِ نَفْسِي تَقْوَاهَا، وَزَكِّهَا أَنْتَ خَيْرُ مَنْ زَكَّاهَا، أَنْتَ وَلِيُّهَا وَمَوْلَاهَا، اللهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عِلْمٍ لَا يَنْفَعُ، وَمِنْ قَلْبٍ لَا يَخْشَعُ، وَمِنْ نَفْسٍ لَا تَشْبَعُ، وَمِنْ دَعْوَةٍ لَا يُسْتَجَابُ لَهَا».",
+   "translation": "Zaid bin Arqam -raḍiyallāhu 'anhu- berkata, \"Tidaklah aku sampaikan kepada kalian kecuali sebagaimana yang diucapkan oleh Rasulullah ﷺ, yaitu beliau berdoa: Allāhumma innī a'ūżu bika minal-'ajzi wal-kasali, wal-jubni wal-bukhli, wal-harami, wa 'ażābil-qabri. Allāhumma āti nafsī taqwāhā, wa zakkihā anta khairu man zakkāhā, anta waliyyuhā wa maulāhā. Allāhumma innī a'ūżu bika min 'ilmin lā yanfa' wa min qalbin lā yakhsya' wa min nafsin lā tasyba' wa min da'watin lā yustajābu lahā.\nArtinya: Ya Allah, sesungguhnya aku berlindung kepada-Mu dari sifat lemah dan malas, dari sifat takut dan bakhil, serta pikun dan azab kubur. Ya Allah, berilah jiwaku ketakwaan serta sucikanlah ia, sesungguhnya Engkau sebaik-baik yang menyucikannya. Engkaulah pelindung dan penolongnya. Ya Allah, sesungguhnya aku berlindung kepada-Mu dari ilmu yang tidak bermanfaat, hati yang tidak khusyuk, nafsu yang tidak bisa puas, dan doa yang tidak terkabul.\"",
+   "grade": "Sahih",
+   "attribution": "HR. Muslim"
+  },
+  "5882": {
+   "arabic": "عن أنس رضي الله عنه أن رسول الله صلى الله عليه وسلم كان إذا أوى إلى فراشه، قال: «الحمد لله الذي أطعمنا وسقانا، وكفانا وآوانَا، فَكَمْ مِمَّنْ لا كَافِيَ له وَلاَ مُؤْوِيَ».",
+   "translation": "Dari Anas bin Malik -raḍiyallāhu 'anhu-, bahwasanya Rasulullah -ṣallallāhu 'alaihi wa sallam- jika menghampiri tempat tidurnya berdoa (dengan mengucapkan), \"Segala puji bagi Allah yang telah memberi kami makan, minum, kecukupan dan perlindungan. Betapa banyak orang yang tidak memiliki kecukupan dan perlindungan.\"",
+   "grade": "Hadis sahih",
+   "attribution": "Diriwayatkan oleh Muslim"
+  },
+  "5915": {
+   "arabic": "عَنْ عَلِيٍّ رضي الله عنه قَالَ: قَالَ لِي رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: «قُلِ اللهُمَّ اهْدِنِي وَسَدِّدْنِي، وَاذْكُرْ بِالْهُدَى هِدَايَتَكَ الطَّرِيقَ، وَالسَّدَادِ سَدَادَ السَّهْمِ».",
+   "translation": "Ali -raḍiyallāhu 'anhu- meriwayatkan, Rasulullah ﷺ bersabda kepadaku, \"Berdoalah (dengan mengucapkan), 'Ya Allah! Tunjukilah aku dan berilah aku ketepatan dalam bertindak.' Ingatlah tentang petunjuk itu seperti engkau mengikuti jalan dan tentang ketepatan seperti tepatnya anak panah.\"",
+   "grade": "Sahih",
+   "attribution": "HR. Muslim"
+  },
+  "5932": {
+   "arabic": "عن خَوْلَةَ بِنْتَ حَكِيمٍ السُّلَمِيَّةَ قَالتْ: سَمِعْتُ رَسُولَ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ يَقُولُ: «مَنْ نَزَلَ مَنْزِلًا ثُمَّ قَالَ: أَعُوذُ بِكَلِمَاتِ اللهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ، لَمْ يَضُرَّهُ شَيْءٌ حَتَّى يَرْتَحِلَ مِنْ مَنْزِلِهِ ذَلِكَ».",
+   "translation": "Khaulah binti Ḥakīm -raḍiyallāhu 'anhā- meriwayatkan, Aku mendengar Rasulullah ﷺ bersabda, \"Siapa yang singgah di suatu tempat lalu berdoa: 'A'ūżu bikalimātillāhit-tāmmāti min syarri mā khalaq (Aku berlindung pada kalimat-kalimat Allah yang sempurna dari kejahatan semua mahluk yang Dia ciptakan)', tidak ada sesuatu pun yang akan membahayakannya sampai dia beranjak dari tempatnya itu.\"",
+   "grade": "Sahih",
+   "attribution": "HR. Muslim"
+  },
+  "6003": {
+   "arabic": "عن عبد الله بن عمر رضي الله عنهما أن رسول الله صلى الله عليه وسلم كان إذا استَوَى على بَعِيره خارجًا إلى سَفَر، كَبَّرَ ثلاثا، ثم قال: «سبحان الذي سخَّر لنا هذا وما كُنَّا له مُقْرِنِينَ وإنَّا إلى ربِّنا لـمُنْقَلِبُون، اللهم إنَّا نَسْأَلُك في سفرنا هذا البِرَّ والتَّقْوَى، ومن العمل ما تَرْضَى، اللهم هَوِّنْ علينا سفرنا هذا واطْوِ عنا بُعْدَه، اللهم أنت الصاحب في السفر، والخليفة في الأهل، اللهم إني أعوذ بك مِن وَعْثَاء السفر، وكآبة الـمَنْظر، وسوء الـمُنْقَلَب في المال والأهل والولد». وإذا رجع قالهن. وزاد فيهن «آيبون تائبون عابدون لِربنا حامدون». \nوفي رواية: كان النبي صلى الله عليه وسلم إذا قَفَل من الحج أو العمرة، كلما أَوْفَى على ثَنِيَّة أو فَدْفَدٍ كَبَّرَ ثلاثا، ثم قال: «لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير، آيِبون، تائبون، عابدون، ساجدون، لربنا حامدون، صدَق الله وَعْدَه، ونصَر عَبْدَه، وهزَم الأحزابَ وحده». وفي لفظ: إذا قَفَل من الجيوش أو السَّرايا أو الحج أو العمرة.",
+   "translation": "Dari Abdullah bin Umar -raḍiyallāhu 'anhumā-, bahwasanya Rasulullah -ṣallallāhu 'alahi wa sallam- bila berada di atas kendaraan dengan tujuan akan bepergian maka beliau bertakbir tiga kali, kemudian membaca, “Subḥānallażī sakhkhara lanā hāżā wa mā kunnā lahū muqrinīna, wa innā ilā rabbinā lamunqalibūn. Allāhumma innā nas-aluka fī safarinā hāżā al-birra wattaqwā, wa minal 'amali mā tarḍā. Allāhumma hawwin 'alainā safaranā hāżā wa iṭwī 'annā bu'dahū. Allāhumma antaṣ-ṣāḥibu fis-safar, wal-khalīfatu fil-ahli. Allāhumma innī a'ūżu bika min wa'ṡā-issafar, wa ka-ābatil-manẓar, wa sū-il-munqalabi fil-māli wal-ahli wal-walad (artinya: Mahasuci Allah yang menundukkan kendaraan ini untuk kami, sedang sebelumnya kami tidak mampu. Dan sesungguhnya kami akan kembali kepada Tuhan kami (di hari Kiamat). Ya Allah! Sesungguhnya kami memohon kebaikan dan taqwa dalam bepergian ini, kami mohon perbuatan yang meridakan-Mu. Ya Allah! Permudahlah perjalanan kami ini, dan dekatkan jaraknya bagi kami. Ya Allah! Engkaulah teman dalam bepergian dan yang mengurusi keluarga(ku). Ya Allah! Sesungguhnya aku berlindung kepada-Mu dari kelelahan dalam bepergian, pemandangan yang menyedihkan dan perubahan yang jelek dalam harta, keluarga dan anak).\" Ketika beliau pulang maka beliau membaca doa di atas dan menambahi, “āyibūna tāibūna 'ābidūn, li rabbinā ḥāmidūn (artinya: Kami kembali kepada Allah, bertobat kepada-Nya, beribadah kepada-Nya dan kepada Allah kami memuji).”\nDalam riwayat lainnya dinyatakan, “Ketika Rasulullah -ṣallallāhu 'alahi wa sallam- pulang dari haji dan umrah dan berada di daerah Ṡaniyyah (tanjakan) atau Fadfad maka beliau bertakbir tiga kali. Kemudian membaca, “Lā ilāha illallāhu waḥdahū lā syarīka lahū, lahul-mulku walahul-ḥamdu wa huwa 'alā kulli syaiin qadīr, āyibūna tāibūna 'ābidūn, sājidūn, li rabbinā ḥāmidūn, ṣadaqallāhu wa'dahū wa naṣara 'abdahū wa hazamal-aḥzāba waḥdah (artinya: Tiada Tuhan yang berhak disembah selain Allah Yang Maha Esa, tiada sekutu bagi-Nya, bagi-Nya kekuasaan dan bagi-Nya pula segala pujian. Dan Dia berkuasa atas segala sesuatu. Kami kembali kepada Allah, bertobat kepada-Nya, beribadah kepada-Nya, bersujud kepada-Nya, dan kepada Allah kami memuji. Allah benar dalam janji-Nya, menolong hamba-Nya dan mengalahkan golongan musuh dengan sendiri-Nya.”\nDalam lafal lain disebutkan, “Ketika Rasulullah -ṣallallāhu 'alahi wa sallam- pulang dari peperangan, haji atau umrah.”",
+   "grade": "Hadis sahih",
+   "attribution": "Diriwayatkan oleh Muslim"
+  },
+  "6034": {
+   "arabic": "عن أبي هريرة رضي الله عنه مرفوعاً: «إذا أوى أحدكم إلى فراشه فَليَنْفُضْ فِرَاشَهُ بِدَاخِلَةِ إزَارِهِ فإنَّهُ لا يدري ما خلفه عليه، ثم يقول: باسمك ربي وضعت جنبي، وبك أرفعه، إن أمسكت نفسي فارحمها، وإن أرسلتها، فاحفظها بما تحفظ به عبادك الصالحين».",
+   "translation": "Dari Abu Hurairah -raḍiyallāhu 'anhum- secara marfū', \"Apabila salah seorang di antara kalian menghampiri kasurnya (untuk tidur -korektor), hendaknya ia mengibaskan kasurnya dengan ujung sarungnya, karena ia tidak tahu apa yang akan terjadi padanya, lalu mengucapkan, \"Dengan nama-Mu, wahai Tuhanku, aku rebahkan tubuhku dan dengan nama-Mu aku mengangkatnya. Jika Engkau renggut nyawaku, maka kasihanilah ia. Jika Engkau melepaskannya, maka jagalah ia sebagaimana Engkau menjaga hamba-hamba-Mu yang saleh.\"",
+   "grade": "Hadis sahih",
+   "attribution": "Muttafaq 'alaih"
+  },
+  "6076": {
+   "arabic": "عَنْ عَلِيٍّ رضي الله عنه: أَنَّ فَاطِمَةَ رَضيَ اللهُ عنْها أَتَتِ النَّبِيَّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ تَشْكُو إِلَيْهِ مَا تَلْقَى فِي يَدِهَا مِنَ الرَّحَى، وَبَلَغَهَا أَنَّهُ جَاءَهُ رَقِيقٌ، فَلَمْ تُصَادِفْهُ، فَذَكَرَتْ ذَلِكَ لِعَائِشَةَ، فَلَمَّا جَاءَ أَخْبَرَتْهُ عَائِشَةُ، قَالَ: فَجَاءَنَا وَقَدْ أَخَذْنَا مَضَاجِعَنَا، فَذَهَبْنَا نَقُومُ، فَقَالَ: «عَلَى مَكَانِكُمَا» فَجَاءَ فَقَعَدَ بَيْنِي وَبَيْنَهَا، حَتَّى وَجَدْتُ بَرْدَ قَدَمَيْهِ عَلَى بَطْنِي، فَقَالَ: «أَلاَ أَدُلُّكُمَا عَلَى خَيْرٍ مِمَّا سَأَلْتُمَا؟ إِذَا أَخَذْتُمَا مَضَاجِعَكُمَا -أَوْ أَوَيْتُمَا إِلَى فِرَاشِكُمَا- فَسَبِّحَا ثَلاَثًا وَثَلاَثِينَ، وَاحْمَدَا ثَلاَثًا وَثَلاَثِينَ، وَكَبِّرَا أَرْبَعًا وَثَلاَثِينَ، فَهُوَ خَيْرٌ لَكُمَا مِنْ خَادِمٍ».",
+   "translation": "Ali -raḍiyallāhu 'anhu- meriwayatkan, Fatimah -raḍiyallāhu 'anhā- datang menemui Nabi ﷺ untuk mengeluhkan bekas batu penggilingan di tangannya karena ia mendapat berita ada budak yang sampai kepada beliau. Akan tetapi, ia tidak menemukan beliau sehingga ia menyebutkan hal itu kepada Aisyah. Ali melanjutkan: Beliau kemudian datang menemui kami sementara kami telah bersiap-siap di tempat tidur, sehingga kami segera bangun, tetapi beliau bersabda, \"Tetaplah kalian di tempat kalian.\" Lantas beliau masuk lalu duduk antara aku dengan Fatimah sampai aku merasakan dinginnya telapak kaki beliau di perutku. Beliau bersabda, \"Maukah kalian berdua kutunjuki sesuatu yang lebih baik daripada apa yang kalian minta? Apabila kalian hendak tidur -atau apabila kalian berdua telah berbaring-, maka bertasbihlah 33 kali, bertahmidlah 33 kali, dan bertakbirlah 34 kali. Hal itu lebih baik bagi kalian dari seorang pelayan (budak).\"",
+   "grade": "Sahih",
+   "attribution": "Muttafaq 'alaih"
+  },
+  "6203": {
+   "arabic": "عَنْ ‌أَبِي الزُّبَيْرِ قَالَ: كَانَ ‌ابْنُ الزُّبَيْرِ يَقُولُ فِي دُبُرِ كُلِّ صَلَاةٍ حِينَ يُسَلِّمُ: «لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ، لَا إِلَهَ إِلَّا اللهُ، ‌وَلَا ‌نَعْبُدُ ‌إِلَّا إِيَّاهُ، لَهُ النِّعْمَةُ وَلَهُ الْفَضْلُ وَلَهُ الثَّنَاءُ الْحَسَنُ، لَا إِلَهَ إِلَّا اللهُ مُخْلِصِينَ لَهُ الدِّينَ وَلَوْ كَرِهَ الْكَافِرُونَ» وَقَالَ: «كَانَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ يُهَلِّلُ بِهِنَّ دُبُرَ كُلِّ صَلَاةٍ».",
+   "translation": "Abu Az-Zubair meriwayatkan, Ibnu Az-Zubair biasa mengucapkan di penghujung setiap salat ketika usai salam, \"Lā ilāha illallāhu waḥdahu lā syarīka lahu, lahul-mulku wa lahul-ḥamdu wa huwa 'alā kulli syai`in qadīr, lā ḥaula wa lā quwwata illā billāh, lā ilāha illallāh, wa lā na'budu illā iyyāhu, lahun-ni'matu wa lahul-faḍlu, wa lahuṡ-ṡanā`ul-hasan, lā ilāha illallāhu mukhliṣīna lahud-dīn wa lau karihal-kāfirūn (Tiada sembahan yang berhak disembah kecuali Allah semata, tiada sekutu bagi-Nya, milik-Nya seluruh kerajaan, kepunyaan-Nya semua pujian, dan Dia Mahakuasa atas segala sesuatu. Tiada daya dan kekuatan kecuali dengan pertolongan Allah. Tidak ada sembahan yang berhak disembah kecuali Allah, dan kami tidak menyembah kecuali Dia. Bagi-Nya segala nikmat, milik-Nya seluruh karunia, dan kepunyaan-Nya pujian yang bagus. Tidak ada sembahan yang berhak disembah kecuali Allah dengan memurnikan agama untuk-Nya, meskipun orang-orang kafir tidak menyukai).\" Ia mengatakan, \"Rasulullah ﷺ bertahlil dengan kalimat-kalimat ini di akhir setiap salat.\"",
+   "grade": "Sahih",
+   "attribution": "HR. Muslim"
+  },
+  "6274": {
+   "arabic": "عن أبي مسعود رضي الله عنه قال: قال النبي صلى الله عليه وسلم: «مَنْ قَرَأَ بِالْآيَتَيْنِ مِنْ آخِرِ سُورَةِ الْبَقَرَةِ فِي لَيْلَةٍ كَفَتَاهُ».",
+   "translation": "Abu Mas'ūd -raḍiyallāhu 'anhu- meriwayatkan, Nabi ﷺ bersabda, \"Siapa saja yang membaca dua ayat terakhir dari Surah Al-Baqarah pada malam hari, niscaya kedua ayat itu telah mencukupinya.\"",
+   "grade": "Sahih",
+   "attribution": "Muttafaq 'alaih"
+  },
+  "6331": {
+   "arabic": "عَن عَبْدِ اللهِ بْنِ عَمْرِو بْنِ الْعَاصِ رضي الله عنهما أَنَّهُ سَمِعَ رَسُولَ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ، يَقُولُ: «إِنَّ قُلُوبَ بَنِي آدَمَ كُلَّهَا بَيْنَ إِصْبَعَيْنِ مِنْ أَصَابِعِ الرَّحْمَنِ، كَقَلْبٍ وَاحِدٍ، يُصَرِّفُهُ حَيْثُ يَشَاءُ» ثُمَّ قَالَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: «اللهُمَّ مُصَرِّفَ الْقُلُوبِ صَرِّفْ قُلُوبَنَا عَلَى طَاعَتِكَ».",
+   "translation": "Abdullah bin 'Amr bin Al-'Āṣ -raḍiyallāhu 'anhumā- meriwayatkan, bahwa ia mendengar Rasulullah ﷺ bersabda, \"Sesungguhnya hati manusia seluruhnya ada di antara dua jari-jari Allah Yang Maha Pengasih seperti satu hati. Dia membolak-baliknya ke mana Dia kehendaki.\" Selanjutnya Rasulullah ﷺ berdoa, \"Allāhumma muṣarrifal-qulūb, ṣarrif qulūbanā 'alā ṭā'atika (Ya Allah, Tuhan yang membolak-balik hati! Palingkanlah hati kami pada ketaatan kepada-Mu).\"",
+   "grade": "Sahih",
+   "attribution": "HR. Muslim"
+  },
+  "6335": {
+   "arabic": "عن سهيل، قال: كان أبو صالح يأمرنا، إذا أراد أحدُنا أن ينامَ، أن يضطجعَ على شِقِّه الأيمن، ثم يقول: «اللهم ربَّ السماواتِ وربَّ الأرض وربَّ العرش العظيم، ربَّنا وربِّ كلِّ شيء، فالقَ الحَبِّ والنَّوى، ومُنْزِلَ التوراة والإنجيل والفُرقان، أعوذ بك من شرِّ كل شيء أنت آخذٌ بناصيتِه، اللهم أنت الأولُ فليس قبلك شيء، وأنت الآخرُ فليس بعدك شيء، وأنت الظاهرُ فليس فوقك شيء، وأنت الباطن فليس دونك شيء، اقضِ عنَّا الدِّينَ، وأغنِنا من الفقر» وكان يروي ذلك عن أبي هريرة، عن النبي صلى الله عليه وسلم .",
+   "translation": "Dari Suhail, ia berkata, \"Abu Saleh menyuruh kami apabila seseorang di antara kami ingin tidur, hendaknya ia berbaring di sisi kanannya, lalu mengucapkan, \"Ya Allah! Tuhan langit dan bumi, Tuhan yang menguasai 'arasy yang agung, Tuhan kami dan Tuhan segala sesuatu, Tuhan yang membelah biji-bijian dan menumbuhkan benih, Tuhan yang menurunkan kitab Taurat, Injil dan Al-Qur`ān. Aku berlindung kepada-Mu dari kejahatan segala sesuatu yang Engkau pegang ubun-ubunnya. Ya Allah! Engkaulah Al-Awwal, maka tidak ada sesuatu pun yang mendahului-Mu. Ya Allah! Engkaulah Al-Ākhir, maka tidak ada sesuatu setelah-Mu. Ya Allah! Engkaulah Aẓ-Ẓāhir, maka tidak sesuatupun di atas-Mu. Ya Allah! Engkaulah Al-Bāṭin, maka tidak sesuatupun yang tersembunyi bagi-Mu. Ya Allah! Lunaskanlah hutang-hutang kami dan bebaskanlah kami dari kefakiran.\" Abu saleh meriwayatkan hadis ini dari Abu Hurairah dari Rasulullah -ṣallallāhu 'alaihi wa sallam-.",
+   "grade": "Hadis sahih",
+   "attribution": "Diriwayatkan oleh Muslim"
+  },
+  "65060": {
+   "arabic": "عَنْ ‌عَائِشَةَ رضي الله عنها: أَنَّ النَّبِيَّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ كَانَ إِذَا أَوَى إِلَى فِرَاشِهِ كُلَّ لَيْلَةٍ جَمَعَ كَفَّيْهِ، ثُمَّ نَفَثَ فِيهِمَا فَقَرَأَ فِيهِمَا: {قُلْ هُوَ اللهُ أَحَدٌ}، وَ{قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ}، وَ{قُلْ أَعُوذُ بِرَبِّ النَّاسِ}، ثُمَّ يَمْسَحُ بِهِمَا مَا اسْتَطَاعَ مِنْ جَسَدِهِ، يَبْدَأُ بِهِمَا عَلَى رَأْسِهِ وَوَجْهِهِ وَمَا أَقْبَلَ مِنْ جَسَدِهِ، يَفْعَلُ ذَلِكَ ثَلَاثَ مَرَّاتٍ.",
+   "translation": "Aisyah -raḍiyallāhu 'anhā- meriwayatkan, \"Apabila Nabi ﷺ pergi ke tempat tidurnya di setiap malam, beliau menggabungkan kedua telapak tangannya, kemudian beliau meniup keduanya seraya membaca surah Qul huwallāhu aḥad, Qul a'ūżu bi rabbil-falaq, dan Qul a'ūżu bi rabbin-nās. Lalu beliau mengusap bagian tubuhnya yang terjangkau, dimulai dari kepala dan wajahnya, lalu semua bagian depan tubuhnya. Beliau melakukan hal tersebut sebanyak tiga kali.\"",
+   "grade": "Sahih",
+   "attribution": "HR. Bukhari"
+  },
+  "65092": {
+   "arabic": "عَنْ ‌أَبِي حُمَيْدٍ أَوْ عَنْ ‌أَبِي أُسَيْدٍ قَالَ: قَالَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: «إِذَا دَخَلَ أَحَدُكُمُ الْمَسْجِدَ فَلْيَقُلِ: اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ، وَإِذَا خَرَجَ فَلْيَقُلِ: اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ».",
+   "translation": "Abu Ḥumaid atau Abu Usaid meriwayatkan, Rasulullah ﷺ bersabda, \"Apabila salah seorang di antara kalian akan masuk masjid, hendaklah ia membaca, 'Allāhumma-ftaḥ lī abwāba raḥmatik (Ya Allah, bukakanlah untukku pintu-pintu rahmat-Mu).' Sedangkan saat akan keluar masjid, hendaklah ia membaca, 'Allāhumma innī as`aluka min faḍlik (Ya Allah, aku memohon kepada-Mu sebagian karunia-Mu).'\"",
+   "grade": "Sahih",
+   "attribution": "HR. Muslim"
+  },
+  "65102": {
+   "arabic": "عَنْ ‌وَرَّادٍ كَاتِبِ الْمُغِيرَةِ بْنِ شُعْبَةَ قَالَ: أَمْلَى عَلَيَّ الْمُغِيرَةُ بْنُ شُعْبَةَ فِي كِتَابٍ إِلَى مُعَاوِيَةَ: أَنَّ النَّبِيَّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ كَانَ يَقُولُ فِي دُبُرِ كُلِّ صَلَاةٍ مَكْتُوبَةٍ: «لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ».",
+   "translation": "Warrād, sekretaris Al-Mugīrah bin Syu'bah, meriwayatkan, Al-Mugīrah bin Syu'bah mendiktekan kepadaku isi surat yang akan dikirim kepada Mu'āwiyah: Nabi ﷺ biasa membaca di akhir setiap salat fardu: Lā ilāha illallāh waḥdahu lā syarīka lah, lahul-mulku wa lahul-ḥamdu, wa huwa 'alā kulli syai`in qadīr. Allāhumma lā māni'a limā a'ṭaita, wa lā mu'ṭiya limā mana'ta, wa lā yanfa'u żal-jaddi minkal-jaddu (Tidak ada Tuhan yang berhak disembah kecuali Allah semata, tidak ada sekutu bagi-Nya. Semua kerajaan milik-Nya dan semua pujian hanya bagi-Nya. Dia Mahakuasa atas segala sesuatu. Ya Allah! Tidak ada yang mampu menghalangi apa yang Engkau beri dan tidak ada yang dapat memberi siapa yang Engkau halangi. Tidak berguna kekayaan dan kemuliaan itu bagi pemiliknya untuk menghindar dari siksa-Mu).",
+   "grade": "Sahih",
+   "attribution": "Muttafaq 'alaih"
+  },
+  "65772": {
+   "arabic": "عَنْ أُمِّ سَلَمَةَ أُمِّ المؤْمنينَ رَضيَ اللهُ عنها أَنَّهَا قَالَتْ: سَمِعْتُ رَسُولَ اللهِ صلى الله عليه وسلم يَقُولُ: «مَا مِنْ مُسْلِمٍ تُصِيبُهُ مُصِيبَةٌ فَيَقُولُ مَا أَمَرَهُ اللهُ: {إِنَّا لِلهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ} [البقرة: 156]، اللَّهُمَّ أْجُرْنِي فِي مُصِيبَتِي، وَأَخْلِفْ لِي خَيْرًا مِنْهَا، إِلَّا أَخْلَفَ اللهُ لَهُ خَيْرًا مِنْهَا»، قَالَتْ: فَلَمَّا مَاتَ أَبُو سَلَمَةَ قُلْتُ: أَيُّ الْمُسْلِمِينَ خَيْرٌ مِنْ أَبِي سَلَمَةَ؟ أَوَّلُ بَيْتٍ هَاجَرَ إِلَى رَسُولِ اللهِ صلى الله عليه وسلم، ثُمَّ إِنِّي قُلْتُهَا، فَأَخْلَفَ اللهُ لِي رَسُولَ اللهِ صلى الله عليه وسلم.",
+   "translation": "Ummul Mukminin Ummu Salamah -raḍiyallāhu 'anhā- meriwayatkan, Aku pernah mendengar Rasulullah ﷺ bersabda, \"Tidaklah seorang muslim ditimpa suatu musibah lalu ia mengucapkan apa yang diperintahkan Allah: Innā lillāhi wa innā ilaihi rāji'ūn, allāhumma-`jurnī fī muṣībatī wa akhlif lī khairan minhā (Sesungguhnya kami milik Allah dan sungguh kepada-Nyalah kami akan kembali; ya Allah, berilah aku pahala pada musibahku dan berilah aku penggantinya yang lebih baik), kecuali Allah akan memberinya pengganti yang lebih baik.\" Ummu Salamah berkata, \"Ketika Abu Salamah meninggal dunia, aku bertanya, 'Muslim mana yang lebih baik dari Abu Salamah?! Keluarganya adalah yang pertama kali berhijrah kepada Rasulullah ﷺ.' Tetapi kemudian aku tetap membacanya, maka Allah menjadikan Rasulullah ﷺ sebagai ganti bagiku.\"",
+   "grade": "Sahih",
+   "attribution": "HR. Muslim"
+  },
+  "65905": {
+   "arabic": "عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللَّهُ عَنْهُ أَنَّ رَسُولَ اللَّهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ، قَالَ: «مَنْ قَالَ: لاَ إِلَهَ إِلَّا اللَّهُ، وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ المُلْكُ وَلَهُ الحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، فِي يَوْمٍ مِائَةَ مَرَّةٍ، كَانَتْ لَهُ عَدْلَ عَشْرِ رِقَابٍ، وَكُتِبَتْ لَهُ مِائَةُ حَسَنَةٍ، وَمُحِيَتْ عَنْهُ مِائَةُ سَيِّئَةٍ، وَكَانَتْ لَهُ حِرْزًا مِنَ الشَّيْطَانِ يَوْمَهُ ذَلِكَ حَتَّى يُمْسِيَ، وَلَمْ يَأْتِ أَحَدٌ بِأَفْضَلَ مِمَّا جَاءَ بِهِ إِلَّا أَحَدٌ عَمِلَ أَكْثَرَ مِنْ ذَلِكَ».",
+   "translation": "Abu Hurairah -raḍiyallāhu 'anhu- meriwayatkan bahwa Rasulullah ﷺ bersabda, \"Siapa yang membaca: 'Lā ilāha illallāh waḥdahū lā syarīka lah, lahul-mulku walahul-ḥamdu, wahuwa 'alā kulli syai`in qadīr' dalam sehari seratus kali, hal itu baginya setara dengan memerdekakan 10 budak, dituliskan baginya 100 kebaikan, dihapus darinya 100 keburukan, dan itu menjadi tameng baginya hari itu dari setan hingga sore. Tidak ada yang datang dengan membawa sesuatu yang lebih utama daripada apa yang ia bawa kecuali seseorang yang mengamalkan lebih banyak dari itu.\"",
+   "grade": "Sahih",
+   "attribution": "Muttafaq 'alaih"
+  },
+  "8956": {
+   "arabic": "عن عائشة رضي الله عنها ، قالت: كان النبي صلى الله عليه وسلم إذا عَصَفَت الرِّيح قال: «اللَّهُمَّ إنِّي أسْأَلُك خَيرها وخير ما فيها وخَير ما أُرسِلت به، وأعوذ بك من شرِّها وشرِّ ما فيها وشرِّ ما أُرسِلت به».",
+   "translation": "Dari Aisyah -raḍiyallāhu 'anhā-, ia berkata, \"Apabila angin bertiup, Nabi -ṣallallāhu 'alaihi wa sallam- mengucapkan, 'Ya Allah! Sesungguhnya aku meminta kepada-Mu kebaikannya, kebaikan yang terkandung di dalamnya, dan kebaikan tujuan dikirimkannya angin tersebut. Aku berlindung kepada-Mu dari keburukannya, keburukan yang terkandung di dalamnya, dan keburukan tujuan dikirimkannya angin tersebut'.\"",
+   "grade": "Hadis sahih",
+   "attribution": "Diriwayatkan oleh Muslim"
+  }
+ }
+}
