@@ -39,7 +39,7 @@ dependencies:
   shared_preferences: ^2.5.6
   path_provider: ^2.1.6
   flutter_secure_storage: ^11.2.0
-
+  geolocator: ^14.2.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -80,6 +80,7 @@ flutter:
   # example:
   assets:
     - assets/images/
+    - assets/data/
     - assets/fonts/quran/qcf_v2/
     - assets/fonts/quran/uthmanic_hafs/
 

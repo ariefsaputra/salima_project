@@ -1,5 +1,8 @@
 class PrayerSchedule {
   final String city;
+
+  /// Zona waktu semua jam di jadwal ini: 7 WIB, 8 WITA, 9 WIT.
+  final int utcOffset;
   final String province;
   final String date;
   final String dateLabel;
@@ -26,9 +29,13 @@ class PrayerSchedule {
     required this.ashar,
     required this.maghrib,
     required this.isya,
+    this.utcOffset = 7,
   });
 
-  factory PrayerSchedule.fromJson(Map<String, dynamic> json) {
+  factory PrayerSchedule.fromJson(
+    Map<String, dynamic> json, {
+    int utcOffset = 7,
+  }) {
     if (json['status'] != true) {
       throw const FormatException('API gagal mengambil jadwal sholat.');
     }
@@ -47,6 +54,7 @@ class PrayerSchedule {
     String readTime(String key) => schedule[key]?.toString() ?? '--:--';
 
     return PrayerSchedule(
+      utcOffset: utcOffset,
       city: data['kabko']?.toString() ?? '',
       province: data['prov']?.toString() ?? '',
       date: entry.key.toString(),

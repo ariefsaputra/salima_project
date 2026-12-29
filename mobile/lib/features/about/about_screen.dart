@@ -36,6 +36,14 @@ class AboutScreen extends StatelessWidget {
           'Kementerian Agama.',
     ),
     (
+      Icons.map_outlined,
+      'Batas wilayah kabupaten/kota',
+      'geoBoundaries (geoboundaries.org), dari data BPS, World Food '
+          'Programme, dan OCHA. Lisensi CC BY 3.0 IGO, bentuknya '
+          'disederhanakan. Lokasi Anda dicocokkan di HP dan tidak dikirim '
+          'ke mana pun.',
+    ),
+    (
       Icons.text_fields_rounded,
       'Font antarmuka',
       'Inter, Plus Jakarta Sans, dan Noto Naskh Arabic, '

@@ -25,6 +25,7 @@ class PrayerTimeSection extends ConsumerWidget {
           error: (_, _) => const PrayerUnavailable(),
           data: (schedule) => PrayerTimeCard(
             city: schedule.city,
+            utcOffset: schedule.utcOffset,
             schedule: PrayerTimeEntry.of(schedule),
             onTap: () =>
                 ref.read(mainTabProvider.notifier).open(MainTab.prayer),

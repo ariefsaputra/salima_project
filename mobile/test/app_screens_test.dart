@@ -8,9 +8,12 @@ import 'package:salima/core/storage/secure_store.dart';
 import 'package:salima/core/theme/app_theme.dart';
 import 'package:salima/features/home/presentation/home_screen.dart';
 import 'package:salima/features/home/presentation/widgets/prayer_time_card.dart';
+import 'package:salima/features/prayer/data/models/prayer_city.dart';
 import 'package:salima/features/prayer/data/models/prayer_schedule.dart';
 import 'package:salima/features/prayer/data/models/prayer_time_entry.dart';
+import 'package:salima/features/prayer/data/repositories/prayer_city_finder.dart';
 import 'package:salima/features/prayer/presentation/providers/hijri_date_provider.dart';
+import 'package:salima/features/prayer/presentation/providers/prayer_location_provider.dart';
 import 'package:salima/features/prayer/presentation/providers/prayer_provider.dart';
 import 'package:salima/features/quran/data/repositories/last_read_repository.dart';
 import 'package:salima/features/quran/presentation/providers/quran_provider.dart';
@@ -71,6 +74,10 @@ void main() {
           jsonCacheProvider.overrideWithValue(MemoryCache()),
           secureStoreProvider.overrideWithValue(MemorySecureStore()),
           mushafFontLoaderProvider.overrideWithValue(BundledFontsOnly()),
+          deviceLocationProvider.overrideWithValue(
+            FakeDeviceLocation()..at = (latitude: -7.8166, longitude: 112.0118),
+          ),
+          prayerCityFinderProvider.overrideWithValue(_KediriFinder()),
           todayPrayerScheduleProvider.overrideWith((ref) async => _schedule),
           hijriDateProvider.overrideWith((ref) async => '20 Rajab 1448 H'),
         ],
@@ -415,4 +422,9 @@ void main() {
       expect(tester.takeException(), isNull, reason: tab);
     }
   });
+}
+
+class _KediriFinder extends PrayerCityFinder {
+  @override
+  Future<PrayerCity?> find(Coordinates at) async => PrayerCity.fallback;
 }

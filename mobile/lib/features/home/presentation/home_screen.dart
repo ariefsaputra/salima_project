@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../prayer/presentation/widgets/prayer_location_notice.dart';
 import 'widgets/home_header.dart';
 import 'widgets/last_read_card.dart';
 import 'widgets/prayer_time_section.dart';
@@ -38,6 +39,10 @@ class HomeScreen extends StatelessWidget {
                     ],
                   ),
                 ],
+              ),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: PrayerLocationNotice(),
               ),
               SizedBox(height: 24),
               Padding(

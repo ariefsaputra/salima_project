@@ -5,6 +5,8 @@ import 'package:dio/dio.dart';
 import 'package:salima/core/network/api_client.dart';
 import 'package:salima/core/storage/json_cache.dart';
 import 'package:salima/core/storage/secure_store.dart';
+import 'package:salima/features/prayer/data/repositories/device_location.dart';
+import 'package:salima/features/prayer/data/repositories/prayer_city_finder.dart';
 import 'package:salima/features/quran/data/repositories/mushaf_font_loader.dart';
 
 Object? readFixture(String name) =>
@@ -208,4 +210,28 @@ class BundledFontsOnly extends MushafFontLoader {
     requested[page] = url;
     return super.load(page, null);
   }
+}
+
+/// Lokasi HP tiruan. Bawaannya izin ditolak.
+class FakeDeviceLocation extends DeviceLocation {
+  Coordinates? at;
+  LocationIssue? issue;
+  final asked = <bool>[];
+  int settingsOpened = 0;
+
+  @override
+  Future<Coordinates> current({required bool ask}) async {
+    asked.add(ask);
+    final at = this.at;
+    if (issue != null || at == null) {
+      throw LocationException(issue ?? LocationIssue.denied);
+    }
+    return at;
+  }
+
+  @override
+  Future<void> openAppSettings() async => settingsOpened++;
+
+  @override
+  Future<void> openLocationSettings() async => settingsOpened++;
 }
