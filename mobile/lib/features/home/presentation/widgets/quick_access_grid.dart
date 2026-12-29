@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../quran/presentation/providers/bookmark_provider.dart';
 import '../../../quran/presentation/providers/last_read_provider.dart';
+import '../../../quran/presentation/screens/bookmark_list_screen.dart';
 import '../../../quran/presentation/screens/quran_reader_screen.dart';
 import '../../../quran/presentation/screens/surah_list_screen.dart';
 
@@ -14,6 +16,8 @@ class QuickAccessGrid extends ConsumerWidget {
     void open(Widget screen) {
       Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
     }
+
+    final bookmarks = ref.watch(bookmarksProvider).value?.items.length ?? 0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,6 +49,26 @@ class QuickAccessGrid extends ConsumerWidget {
                 ),
               ),
             ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Card(
+          clipBehavior: Clip.antiAlias,
+          child: ListTile(
+            leading: const Icon(
+              Icons.bookmark_border_rounded,
+              color: AppColors.forestGreen,
+            ),
+            title: Text(
+              'Bookmark',
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
+            subtitle: Text(
+              bookmarks == 0 ? 'Belum ada ayat tersimpan' : '$bookmarks ayat',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+            onTap: () => open(const BookmarkListScreen()),
           ),
         ),
       ],

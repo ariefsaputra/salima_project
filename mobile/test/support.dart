@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:salima/core/network/api_client.dart';
 import 'package:salima/core/storage/json_cache.dart';
+import 'package:salima/core/storage/secure_store.dart';
 import 'package:salima/features/quran/data/repositories/mushaf_font_loader.dart';
 
 Object? readFixture(String name) =>
@@ -20,6 +21,19 @@ class MemoryCache implements JsonCache {
       entries[key] = CachedJson(data, DateTime.now());
 }
 
+class MemorySecureStore implements SecureStore {
+  final values = <String, String>{};
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String value) async => values[key] = value;
+
+  @override
+  Future<void> delete(String key) async => values.remove(key);
+}
+
 /// Backend Salima tiruan dengan data asli dari provider.
 class FakeBackend implements HttpClientAdapter {
   final chapters = readFixture('chapters');
@@ -30,6 +44,18 @@ class FakeBackend implements HttpClientAdapter {
   bool offline = false;
   bool sendsFonts = true;
   final failing = <String, (int, Object)>{};
+
+  /// Bookmark per token, termasuk yang sudah dihapus.
+  final accounts = <String, Map<String, Map<String, dynamic>>>{};
+  int _accountsCreated = 0;
+
+  /// Dipanggil setelah permintaan sinkronisasi diterima, sebelum dijawab.
+  Future<void> Function()? beforeSyncReply;
+
+  Set<String> bookmarksOf(String token) => {
+    for (final MapEntry(:key, :value) in accounts[token]!.entries)
+      if (value['deleted'] != true) key,
+  };
 
   late final client = ApiClient(
     dio: Dio(BaseOptions(baseUrl: 'http://salima.test/api/v1'))
@@ -54,6 +80,7 @@ class FakeBackend implements HttpClientAdapter {
 
     final (status, body) =
         failing[path] ??
+        await _accountReply(options) ??
         (
           200,
           {
@@ -77,6 +104,49 @@ class FakeBackend implements HttpClientAdapter {
         'content-type': ['application/json'],
       },
     );
+  }
+
+  Future<(int, Object)?> _accountReply(RequestOptions options) async {
+    if (options.path == '/auth/guest') {
+      final token = 'token-${++_accountsCreated}';
+      accounts[token] = {};
+      return (
+        201,
+        {
+          'success': true,
+          'data': {'token': token},
+        },
+      );
+    }
+    if (options.path != '/me/quran/bookmarks/sync') return null;
+
+    final header = options.headers['Authorization'] as String? ?? '';
+    final bookmarks = accounts[header.replaceFirst('Bearer ', '')];
+    if (bookmarks == null) {
+      return (
+        401,
+        {'success': false, 'message': 'Token tidak ada atau tidak berlaku.'},
+      );
+    }
+
+    final changes = (options.data as Map)['changes'] as List;
+    if (changes.length > 500) return (422, {'success': false});
+
+    for (final change in changes.cast<Map<String, dynamic>>()) {
+      final key = change['verse_key'] as String;
+      final time = change['updated_at'] as String;
+      final known = bookmarks[key]?['updated_at'] as String?;
+      // Yang terbaru menang, seperti di backend.
+      if (known == null || time.compareTo(known) >= 0) bookmarks[key] = change;
+    }
+
+    final reply = [
+      for (final MapEntry(:key, :value) in bookmarks.entries)
+        if (value['deleted'] != true)
+          {'verse_key': key, 'updated_at': value['updated_at']},
+    ];
+    await beforeSyncReply?.call();
+    return (200, {'success': true, 'data': reply});
   }
 
   Object? _data(RequestOptions options) {

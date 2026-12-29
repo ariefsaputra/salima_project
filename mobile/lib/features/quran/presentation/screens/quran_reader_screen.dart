@@ -8,10 +8,13 @@ import '../../../../core/theme/app_colors.dart';
 import '../../data/models/last_read.dart';
 import '../../data/models/quran_page.dart';
 import '../../data/models/surah.dart';
+import '../providers/bookmark_provider.dart';
 import '../providers/last_read_provider.dart';
 import '../providers/quran_provider.dart';
 import '../widgets/mushaf_page_view.dart';
 import '../widgets/quran_message.dart';
+
+enum _VerseAction { markLastRead, addBookmark, removeBookmark }
 
 class QuranReaderScreen extends ConsumerStatefulWidget {
   const QuranReaderScreen({super.key, required this.initialPage, this.start});
@@ -106,7 +109,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
     setState(() => _selectedVerse = word.verseKey);
 
     final surahs = ref.read(surahListProvider).value ?? const [];
-    final marked = await showModalBottomSheet<bool>(
+    final action = await showModalBottomSheet<_VerseAction>(
       context: context,
       backgroundColor: AppColors.warmIvory,
       showDragHandle: true,
@@ -120,14 +123,31 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
     if (!mounted) return;
 
     setState(() => _selectedVerse = null);
-    if (marked != true) return;
+    if (action == null) return;
 
-    await _save(word);
+    final bookmarks = ref.read(bookmarksProvider.notifier);
+    final String message;
+
+    switch (action) {
+      case _VerseAction.markLastRead:
+        await _save(word);
+        message = 'Ditandai sebagai terakhir dibaca.';
+      case _VerseAction.addBookmark:
+        await bookmarks.add(
+          word.surahNumber,
+          word.ayahNumber,
+          pageNumber: word.pageNumber,
+        );
+        message = 'Ayat disimpan ke bookmark.';
+      case _VerseAction.removeBookmark:
+        await bookmarks.remove(word.surahNumber, word.ayahNumber);
+        message = 'Bookmark dihapus.';
+    }
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Ditandai sebagai terakhir dibaca.')),
-    );
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -245,6 +265,9 @@ class _ReaderPage extends ConsumerWidget {
                       page: page,
                       font: font,
                       selectedVerse: selectedVerse,
+                      bookmarkedVerses:
+                          ref.watch(bookmarksProvider).value?.verseKeys ??
+                          const {},
                       onVerseTap: onVerseTap,
                     ),
                   ),
@@ -287,6 +310,13 @@ class _VerseSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
+    final isBookmarked =
+        ref
+            .watch(bookmarksProvider)
+            .value
+            ?.verseKeys
+            .contains('${verse.$1}:${verse.$2}') ??
+        false;
 
     return SafeArea(
       child: Column(
@@ -320,12 +350,27 @@ class _VerseSheet extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           ListTile(
+            leading: Icon(
+              isBookmarked
+                  ? Icons.bookmark_remove_outlined
+                  : Icons.bookmark_add_outlined,
+              color: AppColors.forestGreen,
+            ),
+            title: Text(isBookmarked ? 'Hapus bookmark' : 'Simpan bookmark'),
+            onTap: () => Navigator.pop(
+              context,
+              isBookmarked
+                  ? _VerseAction.removeBookmark
+                  : _VerseAction.addBookmark,
+            ),
+          ),
+          ListTile(
             leading: const Icon(
-              Icons.bookmark_added_outlined,
+              Icons.flag_outlined,
               color: AppColors.forestGreen,
             ),
             title: const Text('Tandai terakhir dibaca'),
-            onTap: () => Navigator.pop(context, true),
+            onTap: () => Navigator.pop(context, _VerseAction.markLastRead),
           ),
           const SizedBox(height: 12),
         ],

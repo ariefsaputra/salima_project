@@ -31,6 +31,7 @@ class MushafPageView extends StatelessWidget {
     required this.page,
     required this.font,
     this.selectedVerse,
+    this.bookmarkedVerses = const {},
     this.onVerseTap,
   });
 
@@ -46,6 +47,7 @@ class MushafPageView extends StatelessWidget {
   final MushafPage page;
   final MushafFont font;
   final String? selectedVerse;
+  final Set<String> bookmarkedVerses;
   final ValueChanged<MushafWord>? onVerseTap;
 
   @override
@@ -88,6 +90,7 @@ class MushafPageView extends StatelessWidget {
                             widths[index] >= widest * _justifyFrom,
                         gap: font.isQcf ? 0 : fontSize * _wordGap,
                         selectedVerse: selectedVerse,
+                        bookmarkedVerses: bookmarkedVerses,
                         onVerseTap: onVerseTap,
                       ),
                       SurahHeaderLine(:final surah) => _SurahHeader(
@@ -158,6 +161,7 @@ class _WordsRow extends StatelessWidget {
     required this.justify,
     required this.gap,
     required this.selectedVerse,
+    required this.bookmarkedVerses,
     required this.onVerseTap,
   });
 
@@ -167,6 +171,7 @@ class _WordsRow extends StatelessWidget {
   final bool justify;
   final double gap;
   final String? selectedVerse;
+  final Set<String> bookmarkedVerses;
   final ValueChanged<MushafWord>? onVerseTap;
 
   @override
@@ -190,6 +195,8 @@ class _WordsRow extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: word.verseKey == selectedVerse
                       ? AppColors.softGold.withValues(alpha: 0.45)
+                      : bookmarkedVerses.contains(word.verseKey)
+                      ? AppColors.sage.withValues(alpha: 0.3)
                       : null,
                 ),
                 child: _line(font.textOf(word), font.family, fontSize),
