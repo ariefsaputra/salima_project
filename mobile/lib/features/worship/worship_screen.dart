@@ -6,6 +6,7 @@ import '../../core/widgets/menu_card.dart';
 import '../prayer/data/models/prayer_time_entry.dart';
 import '../prayer/presentation/providers/prayer_provider.dart';
 import '../prayer/presentation/screens/prayer_schedule_screen.dart';
+import '../qibla/qibla_screen.dart';
 
 class WorshipScreen extends ConsumerWidget {
   const WorshipScreen({super.key});
@@ -30,17 +31,21 @@ class WorshipScreen extends ConsumerWidget {
               MaterialPageRoute(builder: (_) => const PrayerScheduleScreen()),
             ),
           ),
+          MenuCard(
+            icon: AppIcons.compass,
+            title: 'Kiblat',
+            subtitle: 'Arah kiblat dari lokasi Anda',
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const QiblaScreen()),
+            ),
+          ),
           const SizedBox(height: 10),
           Text(
             'Belum tersedia',
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 10),
-          const MenuCard(
-            icon: AppIcons.compass,
-            title: 'Kiblat',
-            subtitle: 'Arah kiblat dari lokasi Anda',
-          ),
           const MenuCard(
             icon: AppIcons.handsPraying,
             title: 'Dzikir & Doa',

@@ -29,6 +29,8 @@ abstract final class AppIcons {
   static const handsPraying = IconData(0xecc8, fontFamily: _regular);
   static const house = IconData(0xe2c2, fontFamily: _regular);
   static const info = IconData(0xe2ce, fontFamily: _regular);
+  static const infinity = IconData(0xe634, fontFamily: _regular);
+  static const magnet = IconData(0xe680, fontFamily: _regular);
   static const magnifyingGlass = IconData(0xe30c, fontFamily: _regular);
   static const mapPin = IconData(0xe316, fontFamily: _regular);
   static const mapTrifold = IconData(0xe31a, fontFamily: _regular);
@@ -39,10 +41,12 @@ abstract final class AppIcons {
   static const translate = IconData(0xe4a2, fontFamily: _regular);
   static const trash = IconData(0xe4a6, fontFamily: _regular);
   static const userCircle = IconData(0xe4c4, fontFamily: _regular);
+  static const warning = IconData(0xe4e0, fontFamily: _regular);
   static const x = IconData(0xe4f6, fontFamily: _regular);
 
   static const bookOpenFill = IconData(0xe0e6, fontFamily: _fill);
   static const bookmarkSimpleFill = IconData(0xe0ea, fontFamily: _fill);
+  static const checkCircleFill = IconData(0xe184, fontFamily: _fill);
   static const cloudSunFill = IconData(0xe540, fontFamily: _fill);
   static const graduationCapFill = IconData(0xe62c, fontFamily: _fill);
   static const houseFill = IconData(0xe2c2, fontFamily: _fill);

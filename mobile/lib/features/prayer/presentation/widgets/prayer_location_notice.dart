@@ -7,7 +7,7 @@ import '../../data/models/prayer_time_entry.dart';
 import '../../data/repositories/device_location.dart';
 import '../providers/prayer_location_provider.dart';
 
-String _explain(LocationIssue issue) => switch (issue) {
+String explainLocationIssue(LocationIssue issue) => switch (issue) {
   LocationIssue.denied ||
   LocationIssue.deniedForever => 'Izin lokasi belum diberikan.',
   LocationIssue.serviceOff => 'Lokasi HP sedang mati.',
@@ -16,7 +16,7 @@ String _explain(LocationIssue issue) => switch (issue) {
     'Jadwal salat baru tersedia untuk wilayah Indonesia.',
 };
 
-String _action(LocationIssue issue) => switch (issue) {
+String locationIssueAction(LocationIssue issue) => switch (issue) {
   LocationIssue.denied => 'Gunakan lokasi saya',
   LocationIssue.deniedForever => 'Buka pengaturan izin',
   LocationIssue.serviceOff => 'Nyalakan lokasi',
@@ -66,11 +66,11 @@ class PrayerLocationNotice extends ConsumerWidget {
                 style: text.labelLarge,
               ),
               const SizedBox(height: 4),
-              Text(_explain(issue), style: text.bodySmall),
+              Text(explainLocationIssue(issue), style: text.bodySmall),
               TextButton.icon(
                 onPressed: () => _resolve(ref, issue),
                 icon: const Icon(AppIcons.gpsFix, size: 18),
-                label: Text(_action(issue)),
+                label: Text(locationIssueAction(issue)),
               ),
             ],
           ),
@@ -108,7 +108,7 @@ class _RefreshLocationButtonState extends ConsumerState<RefreshLocationButton> {
           content: Text(
             issue == null
                 ? 'Jadwal mengikuti ${cityLabel(location.city.name)}.'
-                : _explain(issue),
+                : explainLocationIssue(issue),
           ),
           action: switch (issue) {
             LocationIssue.deniedForever ||
