@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\Quran\AudioController;
 use App\Http\Controllers\Api\V1\Quran\ChapterController;
 use App\Http\Controllers\Api\V1\Quran\PageController;
 use App\Http\Controllers\Api\V1\Quran\ResourceController;
+use App\Http\Controllers\Api\V1\Quran\SearchController;
 use App\Http\Controllers\Api\V1\Quran\MushafCatalogController;
 use App\Http\Controllers\Api\V1\Quran\VerseController;
 use App\Http\Controllers\Api\V1\Quran\NavigationController;
@@ -25,6 +26,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::prefix('quran')->name('quran.')->middleware('throttle:quran')->group(function () {
         Route::get('/chapters', [ChapterController::class, 'index'])
             ->name('chapters.index');
+
+        Route::get('/search', [SearchController::class, 'index'])
+            ->name('search');
 
         Route::get('/pages/{page}', [PageController::class, 'show'])
             ->where('page', '[0-9]{1,9}')
