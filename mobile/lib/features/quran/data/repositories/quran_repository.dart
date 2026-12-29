@@ -5,12 +5,13 @@ import '../models/quran_ayah.dart';
 import '../models/quran_page.dart';
 import '../models/surah.dart';
 import '../models/surah_recitation.dart';
+import '../models/verse_search.dart';
 
 class QuranRepository {
   QuranRepository(this._api, this._cache);
 
   /// Terjemahan Indonesia dari Kementerian Agama.
-  static const _translationId = 33;
+  static const translationId = 33;
 
   /// Jumlah ayat per permintaan, yaitu batas maksimum backend.
   static const ayahsPerChunk = 50;
@@ -66,10 +67,10 @@ class QuranRepository {
   /// Bagian ke-[chunk] (mulai dari 1) dari ayat sebuah surah.
   Future<List<QuranAyah>> getAyahs(int surahNumber, int chunk) {
     return _load(
-      key: 'surah_${surahNumber}_${_translationId}_$chunk',
+      key: 'surah_${surahNumber}_${translationId}_$chunk',
       path: '/quran/verses/by-chapter/$surahNumber',
       query: {
-        'translations': '$_translationId',
+        'translations': '$translationId',
         'page': chunk,
         'per_page': ayahsPerChunk,
       },
@@ -91,6 +92,27 @@ class QuranRepository {
       parse: (json) => SurahRecitation.fromJson(_data(json)),
       isEmpty: (recitation) => recitation.ayahs.isEmpty,
     );
+  }
+
+  /// Mencari ayat lewat server. Tidak disimpan di HP, karena hasil lama bisa
+  /// menyesatkan setelah isi indeks di server bertambah.
+  Future<VerseSearchResult> searchVerses(VerseSearchRequest request) async {
+    final json = await _api.get(
+      '/quran/search',
+      queryParameters: {
+        'q': request.query,
+        'translation': request.translationId,
+        'chapter': ?request.surahNumber,
+        'page': request.page,
+        'per_page': VerseSearchResult.perPage,
+      },
+    );
+
+    try {
+      return VerseSearchResult.fromJson(_data(json));
+    } catch (_) {
+      throw const ApiException('Hasil pencarian dari server tidak sesuai.');
+    }
   }
 
   Future<MushafPageData> _pageData(int page) {

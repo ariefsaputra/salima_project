@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/number_badge.dart';
 import '../../data/models/surah.dart';
@@ -49,9 +48,9 @@ class SurahListItem extends StatelessWidget {
             Text(
               surah.nameArabic,
               textDirection: TextDirection.rtl,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 22,
-                color: AppColors.textPrimary,
+                color: Theme.of(context).colorScheme.onSurface,
                 fontFamily: AppTypography.arabicFont,
               ),
             ),

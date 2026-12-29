@@ -28,6 +28,7 @@ abstract final class AppIcons {
   static const code = IconData(0xe1bc, fontFamily: _regular);
   static const compass = IconData(0xe1c8, fontFamily: _regular);
   static const flag = IconData(0xe244, fontFamily: _regular);
+  static const funnel = IconData(0xe266, fontFamily: _regular);
   static const gpsFix = IconData(0xedd6, fontFamily: _regular);
   static const graduationCap = IconData(0xe62c, fontFamily: _regular);
   static const handTap = IconData(0xec90, fontFamily: _regular);
@@ -35,6 +36,7 @@ abstract final class AppIcons {
   static const house = IconData(0xe2c2, fontFamily: _regular);
   static const info = IconData(0xe2ce, fontFamily: _regular);
   static const infinity = IconData(0xe634, fontFamily: _regular);
+  static const listBullets = IconData(0xe2f2, fontFamily: _regular);
   static const magnet = IconData(0xe680, fontFamily: _regular);
   static const magnifyingGlass = IconData(0xe30c, fontFamily: _regular);
   static const mapPin = IconData(0xe316, fontFamily: _regular);

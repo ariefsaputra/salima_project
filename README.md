@@ -12,6 +12,7 @@
 - Daftar surah dan juz, dengan pencarian nama atau nomor surah.
 - Detail surah dengan terjemahan Kementerian Agama RI.
 - Murottal per ayat oleh Mishari Rashid al-Afasy: putar berurutan, ulangi ayat, dan sorotan pada ayat yang dibaca.
+- Pencarian ayat menurut kata dalam terjemahan, teks Arab, atau nomor ayat, serta pencarian surah.
 - Bookmark dan terakhir dibaca. Keduanya tersimpan di HP, lalu disinkronkan ke server tanpa perlu login.
 - Surah dan halaman yang pernah dibuka tetap bisa dibaca saat offline.
 
@@ -71,7 +72,7 @@ Untuk HP fisik, MySQL, dan data lengkap 114 surah, lihat [README backend](web/RE
 
 ## Belum tersedia
 
-- Pencarian isi ayat di aplikasi. API-nya sudah ada, tetapi layarnya belum.
+- Tampilan gelap dan pilihannya di Pengaturan. Warnanya sudah ada (`AppTheme.dark`), tetapi baru layar Pencarian Ayat yang mengikutinya.
 - Login Google, kalender hijriah, dan menu Ilmu.
 - Pilihan kota secara manual dan jadwal salat saat offline.
 - Pilihan qari, audio offline, dan murottal di latar belakang.

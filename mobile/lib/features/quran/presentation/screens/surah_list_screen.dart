@@ -13,6 +13,7 @@ import '../widgets/surah_list_item.dart';
 import 'bookmark_list_screen.dart';
 import 'quran_reader_screen.dart';
 import 'surah_detail_screen.dart';
+import 'verse_search_screen.dart';
 
 class SurahListScreen extends ConsumerStatefulWidget {
   const SurahListScreen({super.key});
@@ -26,26 +27,7 @@ class _SurahListScreenState extends ConsumerState<SurahListScreen> {
   static const _surahs = 1;
   static const _juz = 2;
 
-  final TextEditingController _searchController = TextEditingController();
   int _view = _surahs;
-  bool _isSearching = false;
-  String _query = '';
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
-  void _toggleSearch() {
-    setState(() {
-      _isSearching = !_isSearching;
-      _view = _surahs;
-      _searchController.clear();
-      _query = '';
-    });
-  }
-
   void _select(int view) {
     if (view == _mushaf) {
       _push(
@@ -56,15 +38,7 @@ class _SurahListScreenState extends ConsumerState<SurahListScreen> {
       return;
     }
 
-    setState(() {
-      _view = view;
-      // Pencarian hanya untuk daftar surah.
-      if (view == _juz) {
-        _isSearching = false;
-        _searchController.clear();
-        _query = '';
-      }
-    });
+    setState(() => _view = view);
   }
 
   void _push(Widget screen) {
@@ -78,9 +52,9 @@ class _SurahListScreenState extends ConsumerState<SurahListScreen> {
         title: const Text('Al-Qur\'an'),
         actions: [
           IconButton(
-            tooltip: _isSearching ? 'Tutup pencarian' : 'Cari surah',
-            icon: Icon(_isSearching ? AppIcons.x : AppIcons.magnifyingGlass),
-            onPressed: _toggleSearch,
+            tooltip: 'Cari ayat atau surah',
+            icon: const Icon(AppIcons.magnifyingGlass),
+            onPressed: () => _push(const VerseSearchScreen()),
           ),
           IconButton(
             tooltip: 'Buka bookmark',
@@ -100,7 +74,6 @@ class _SurahListScreenState extends ConsumerState<SurahListScreen> {
               onSelected: _select,
             ),
           ),
-          if (_isSearching) _buildSearchField(),
           Expanded(
             child: ref
                 .watch(surahListProvider)
@@ -119,83 +92,16 @@ class _SurahListScreenState extends ConsumerState<SurahListScreen> {
   }
 
   Widget _buildSurahs(List<Surah> surahs) {
-    final found = surahs.where((surah) => surah.matches(_query)).toList();
-    if (found.isEmpty) return _buildEmptySearch();
-
     return RefreshIndicator(
       onRefresh: ref.read(surahListProvider.notifier).refresh,
       child: ListView.separated(
         padding: const EdgeInsets.only(bottom: 24),
-        itemCount: found.length,
+        itemCount: surahs.length,
         separatorBuilder: (_, _) =>
             const Divider(height: 1, indent: 16, endIndent: 16),
         itemBuilder: (context, index) => SurahListItem(
-          surah: found[index],
-          onTap: () => _push(SurahDetailScreen(surah: found[index])),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSearchField() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      child: TextField(
-        controller: _searchController,
-        autofocus: true,
-        onChanged: (value) => setState(() => _query = value),
-        decoration: InputDecoration(
-          hintText: 'Cari nama atau nomor surah...',
-          hintStyle: const TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 13,
-          ),
-          prefixIcon: const Icon(
-            AppIcons.magnifyingGlass,
-            color: AppColors.textSecondary,
-          ),
-          suffixIcon: _query.isEmpty
-              ? null
-              : IconButton(
-                  tooltip: 'Hapus kata pencarian',
-                  onPressed: () {
-                    _searchController.clear();
-                    setState(() => _query = '');
-                  },
-                  icon: const Icon(AppIcons.x),
-                ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEmptySearch() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              AppIcons.magnifyingGlass,
-              size: 42,
-              color: AppColors.textSecondary,
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              'Surah tidak ditemukan',
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Coba gunakan nama atau nomor surah.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
-            ),
-          ],
+          surah: surahs[index],
+          onTap: () => _push(SurahDetailScreen(surah: surahs[index])),
         ),
       ),
     );

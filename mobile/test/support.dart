@@ -45,6 +45,9 @@ class FakeBackend implements HttpClientAdapter {
   final chapterVerses = readFixture('chapter_verses')! as Map<String, dynamic>;
   final requests = <String>[];
 
+  /// Parameter setiap permintaan ke `/quran/search`.
+  final searches = <Map<String, dynamic>>[];
+
   bool offline = false;
   bool sendsFonts = true;
   final failing = <String, (int, Object)>{};
@@ -196,11 +199,86 @@ class FakeBackend implements HttpClientAdapter {
       return recitationJson(int.parse(options.path.split('/')[5]));
     }
 
+    if (options.path == '/quran/search') return _search(options);
+
     // /quran/verses/by-chapter/{id}, dengan paginasi seperti backend.
     final verses = chapterVerses[id] as List? ?? [];
     final perPage = options.queryParameters['per_page'] as int;
     final page = options.queryParameters['page'] as int;
     return {'verses': verses.skip((page - 1) * perPage).take(perPage).toList()};
+  }
+
+  /// Pencarian sederhana di fixture, dalam bentuk jawaban backend. Seperti di
+  /// PRELIVE, indeksnya hanya memuat surah 1 dan 2.
+  Map<String, dynamic> _search(RequestOptions options) {
+    final params = options.queryParameters;
+    final query = params['q'] as String;
+    searches.add(params);
+    final isArabic = RegExp(
+      r'\p{Script=Arabic}',
+      unicode: true,
+    ).hasMatch(query);
+    final isKey = RegExp(r'^\d+:\d+$').hasMatch(query);
+
+    final found = [
+      for (final verse in chapterVerses.values.expand((v) => v as List))
+        if (_searchRow(verse as Map<String, dynamic>) case final row
+            when (params['chapter'] ?? row['chapter_id']) ==
+                    row['chapter_id'] &&
+                (isKey
+                    ? row['verse_key'] == query
+                    : isArabic
+                    ? (row['text_qpc_hafs'] as String).contains(query)
+                    : ((row['translation'] as Map)['text'] as String)
+                          .toLowerCase()
+                          .contains(query.toLowerCase())))
+          row,
+    ];
+    final page = params['page'] as int;
+    final perPage = params['per_page'] as int;
+
+    return {
+      'query': query,
+      'match_type': isKey
+          ? 'verse_key'
+          : isArabic
+          ? 'arabic'
+          : 'translation',
+      'chapters': <Object>[],
+      'verses': found.skip((page - 1) * perPage).take(perPage).toList(),
+      'pagination': {
+        'per_page': perPage,
+        'current_page': page,
+        'next_page': page * perPage < found.length ? page + 1 : null,
+        'total_pages': found.isEmpty ? 1 : (found.length / perPage).ceil(),
+        'total_records': found.length,
+      },
+      'index': {
+        'sync_status': 'partial',
+        'chapters_count': 114,
+        'synced_chapters_count': 2,
+        'synced_verses_count': 293,
+      },
+    };
+  }
+
+  static Map<String, dynamic> _searchRow(Map<String, dynamic> verse) {
+    final key = verse['verse_key'] as String;
+    final [chapter, number] = key.split(':').map(int.parse).toList();
+    final words = (verse['words'] as List).cast<Map<String, dynamic>>();
+    final html = ((verse['translations'] as List).first as Map)['text'];
+
+    return {
+      'verse_key': key,
+      'chapter_id': chapter,
+      'verse_number': number,
+      'page_number': words.first['v2_page'],
+      'text_qpc_hafs': words.map((word) => word['text_qpc_hafs']).join(' '),
+      'translation': {
+        'resource_id': 33,
+        'text': (html as String).replaceAll(RegExp('<sup.*?</sup>'), ''),
+      },
+    };
   }
 
   @override
