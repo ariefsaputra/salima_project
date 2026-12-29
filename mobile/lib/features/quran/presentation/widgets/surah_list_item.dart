@@ -1,24 +1,27 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/number_badge.dart';
 import '../../data/models/surah.dart';
 
 class SurahListItem extends StatelessWidget {
+  const SurahListItem({super.key, required this.surah, this.onTap});
+
   final Surah surah;
   final VoidCallback? onTap;
 
-  const SurahListItem({super.key, required this.surah, this.onTap});
-
   @override
   Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           children: [
-            _buildNumber(),
+            NumberBadge(surah.number),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -26,30 +29,18 @@ class SurahListItem extends StatelessWidget {
                 children: [
                   Text(
                     surah.nameLatin,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.forestGreen,
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    [
-                      if (surah.translation.isNotEmpty) surah.translation,
-                      '${surah.numberOfAyahs} Ayat',
-                    ].join(' · '),
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
-                    ),
+                    style: text.titleMedium?.copyWith(fontSize: 15),
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    surah.revelation,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textSecondary,
-                    ),
+                    [
+                      '${surah.numberOfAyahs} Ayat',
+                      if (surah.revelation.isNotEmpty) surah.revelation,
+                      if (surah.translation.isNotEmpty) surah.translation,
+                    ].join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.bodySmall,
                   ),
                 ],
               ),
@@ -58,34 +49,13 @@ class SurahListItem extends StatelessWidget {
             Text(
               surah.nameArabic,
               textDirection: TextDirection.rtl,
-              textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 22,
-                color: AppColors.forestGreen,
-                fontFamily: 'NotoNaskhArabic',
+                color: AppColors.textPrimary,
+                fontFamily: AppTypography.arabicFont,
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNumber() {
-    return Container(
-      width: 40,
-      height: 40,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: AppColors.sage.withValues(alpha: 0.25),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        surah.number.toString(),
-        style: const TextStyle(
-          color: AppColors.forestGreen,
-          fontWeight: FontWeight.w700,
-          fontSize: 13,
         ),
       ),
     );

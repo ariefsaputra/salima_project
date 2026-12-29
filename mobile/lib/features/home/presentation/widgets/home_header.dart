@@ -1,140 +1,129 @@
-
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/date_labels.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../about/about_screen.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/mosque_scene.dart';
+import '../../../prayer/presentation/providers/hijri_date_provider.dart';
 
-class HomeHeader extends StatelessWidget {
+class HomeHeader extends ConsumerWidget {
   const HomeHeader({super.key});
 
-  String _getGreeting() {
-    final hour = DateTime.now().hour;
-
-    if (hour >= 3 && hour < 11) {
-      return 'Selamat pagi';
-    } else if (hour >= 11 && hour < 15) {
-      return 'Selamat siang';
-    } else if (hour >= 15 && hour < 18) {
-      return 'Selamat sore';
-    } else {
-      return 'Selamat malam';
-    }
-  }
-
-  String _getFormattedDate() {
-    final now = DateTime.now();
-
-    const days = [
-      'Senin',
-      'Selasa',
-      'Rabu',
-      'Kamis',
-      'Jumat',
-      'Sabtu',
-      'Minggu',
-    ];
-
-    const months = [
-      'Januari',
-      'Februari',
-      'Maret',
-      'April',
-      'Mei',
-      'Juni',
-      'Juli',
-      'Agustus',
-      'September',
-      'Oktober',
-      'November',
-      'Desember',
-    ];
-
-    final day = days[now.weekday - 1];
-    final month = months[now.month - 1];
-
-    return '$day, ${now.day} $month ${now.year}';
-  }
+  static String _greeting(int hour) => switch (hour) {
+    >= 3 && < 11 => 'Selamat pagi',
+    >= 11 && < 15 => 'Selamat siang',
+    >= 15 && < 18 => 'Selamat sore',
+    _ => 'Selamat malam',
+  };
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Brand header
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Text(
-              'salima',
-              style: TextStyle(
-                fontFamily: 'PlusJakartaSans',
-                fontSize: 26,
-                fontWeight: FontWeight.w700,
-                color: AppColors.forestGreen,
-                letterSpacing: -1,
-              ),
-            ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final now = DateTime.now();
+    final hijri = ref.watch(hijriDateProvider).value;
+    const small = TextStyle(color: Colors.white, fontSize: 13, height: 1.5);
 
-            IconButton.outlined(
-              tooltip: 'Tentang Aplikasi',
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const AboutScreen()),
-              ),
-              style: IconButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: AppColors.forestGreen,
-                side: const BorderSide(color: AppColors.border),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  padding: const EdgeInsets.all(8),
+                  decoration: const BoxDecoration(
+                    color: AppColors.warmIvory,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Image.asset(
+                    'assets/images/salima_symbol.png',
+                    excludeFromSemantics: true,
+                  ),
                 ),
-              ),
-              icon: const Icon(Icons.info_outline_rounded, size: 21),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(_greeting(now.hour), style: small),
+                      const Text(
+                        'Assalamu\'alaikum',
+                        style: TextStyle(
+                          fontFamily: AppTypography.headingFont,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            Text(
+              [
+                '${dayName(now)}, ${hijri ?? dateLabel(now)}',
+                // Tinggi header tetap saat tanggal hijriah belum ada.
+                hijri == null ? '' : dateLabel(now),
+              ].join('\n'),
+              style: small.copyWith(fontWeight: FontWeight.w500),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
 
-        const SizedBox(height: 32),
+class HomeHeaderBackground extends StatelessWidget {
+  const HomeHeaderBackground({super.key});
 
-        // Date
-        Text(
-          _getFormattedDate().toUpperCase(),
-          style: const TextStyle(
-            fontFamily: 'Inter',
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textSecondary,
-            letterSpacing: 1,
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  AppColors.forestGreen,
+                  Color(0xFF2F6F5B),
+                  Color(0xFFD9C48A),
+                ],
+                stops: [0, 0.55, 1],
+              ),
+            ),
           ),
-        ),
-
-        const SizedBox(height: 12),
-
-        // Greeting
-        const Text(
-          'Assalamu\'alaikum',
-          style: TextStyle(
-            fontFamily: 'PlusJakartaSans',
-            fontSize: 26,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-            letterSpacing: -0.7,
+          const Padding(
+            padding: EdgeInsets.only(top: 44, bottom: 40),
+            child: MosqueScene(alignment: 0.8, scale: 0.86),
           ),
-        ),
-
-        const SizedBox(height: 6),
-
-        Text(
-          '${_getGreeting()}. Semoga hari ini penuh keberkahan.',
-          style: const TextStyle(
-            fontFamily: 'Inter',
-            fontSize: 13,
-            fontWeight: FontWeight.w400,
-            color: AppColors.textSecondary,
-            height: 1.5,
+          // Menjaga teks putih di kiri tetap terbaca di atas gambar.
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  AppColors.forestGreen,
+                  AppColors.forestGreen.withValues(alpha: 0.92),
+                  AppColors.forestGreen.withValues(alpha: 0),
+                ],
+                stops: const [0, 0.42, 0.78],
+              ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

@@ -1,55 +1,56 @@
-
 import 'package:flutter/material.dart';
-
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_spacing.dart';
+import 'package:flutter/services.dart';
 
 import 'widgets/home_header.dart';
-import 'widgets/prayer_time_section.dart';
 import 'widgets/last_read_card.dart';
+import 'widgets/prayer_time_section.dart';
 import 'widgets/quick_access_grid.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
+  /// Bagian kartu salat yang menindih header.
+  static const _overlap = 44.0;
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.warmIvory,
-
-      body: SafeArea(
-        child: CustomScrollView(
-          physics: const BouncingScrollPhysics(),
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
-                vertical: AppSpacing.xl,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // Header hijau sampai ke balik status bar.
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        body: const SingleChildScrollView(
+          padding: EdgeInsets.only(bottom: 24),
+          child: Column(
+            children: [
+              Stack(
+                children: [
+                  Positioned.fill(
+                    bottom: _overlap,
+                    child: HomeHeaderBackground(),
+                  ),
+                  Column(
+                    children: [
+                      HomeHeader(),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16),
+                        child: PrayerTimeSection(),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-              sliver: SliverList(
-                delegate: SliverChildListDelegate([
-                  // Header
-                  const HomeHeader(),
-
-                  const SizedBox(height: 32),
-
-                  // Prayer time section
-                  const PrayerTimeSection(),
-
-                  const SizedBox(height: 24),
-
-                  // Last read section
-                  const LastReadCard(),
-
-                  const SizedBox(height: 24),
-
-                  const QuickAccessGrid(),
-
-                  const SizedBox(height: 32),
-                ]),
+              SizedBox(height: 24),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: QuickAccessGrid(),
               ),
-            ),
-          ],
+              SizedBox(height: 24),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: LastReadCard(),
+              ),
+            ],
+          ),
         ),
       ),
     );

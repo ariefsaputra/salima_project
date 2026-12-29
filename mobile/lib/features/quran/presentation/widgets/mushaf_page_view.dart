@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/ornament_frame.dart';
 import '../../data/models/quran_page.dart';
 import '../../data/models/surah.dart';
 
@@ -216,20 +217,19 @@ class _SurahHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 3),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: AppColors.sage.withValues(alpha: 0.22),
-        border: Border.all(color: AppColors.softGold, width: 1.5),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: FittedBox(
-        child: _line(
-          'سورة ${surah.nameArabic}',
-          AppTypography.arabicFont,
-          fontSize * 0.85,
-          color: AppColors.forestGreen,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: OrnamentFrame(
+        corner: fontSize * 0.6,
+        child: Center(
+          child: FittedBox(
+            child: _line(
+              'سورة ${surah.nameArabic}',
+              AppTypography.arabicFont,
+              fontSize * 0.85,
+              color: AppColors.forestGreen,
+            ),
+          ),
         ),
       ),
     );

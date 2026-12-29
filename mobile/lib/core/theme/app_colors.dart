@@ -9,9 +9,12 @@ class AppColors {
   static const softGold = Color(0xFFDCCB91);
   static const sage = Color(0xFFA8C6B3);
 
+  /// Emas yang sangat muda, untuk latar kartu sorotan.
+  static const cream = Color(0xFFF8EFD6);
+
   // Text
   static const textPrimary = Color(0xFF24352E);
-  static const textSecondary = Color(0xFF78847C);
+  static const textSecondary = Color(0xFF66736B);
 
   // UI
   static const surface = Color(0xFFFFFFFF);

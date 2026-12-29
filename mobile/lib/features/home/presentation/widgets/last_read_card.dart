@@ -1,9 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../quran/data/models/last_read.dart';
+import '../../../../core/widgets/icon_tile.dart';
 import '../../../quran/presentation/providers/last_read_provider.dart';
 import '../../../quran/presentation/screens/quran_reader_screen.dart';
 
@@ -12,171 +11,98 @@ class LastReadCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final lastReadAsync = ref.watch(lastReadProvider);
-
     return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: AppColors.border),
+      clipBehavior: Clip.antiAlias,
+      child: ref
+          .watch(lastReadProvider)
+          .when(
+            loading: () => const SizedBox(
+              height: 80,
+              child: Center(child: CircularProgressIndicator()),
+            ),
+            error: (_, _) => ListTile(
+              title: const Text('Tidak dapat membaca progres bacaan.'),
+              trailing: IconButton(
+                tooltip: 'Coba lagi',
+                onPressed: () => ref.invalidate(lastReadProvider),
+                icon: const Icon(Icons.refresh),
+              ),
+            ),
+            data: (lastRead) => lastRead == null
+                ? const _Content(
+                    title: 'Mulai Baca dari Awal',
+                    detail: 'Mulai tilawahmu dari Surah Al-Fatihah.',
+                    page: 1,
+                  )
+                : _Content(
+                    caption: 'Terakhir Dibaca',
+                    title: lastRead.surahName,
+                    detail:
+                        'Ayat ${lastRead.ayahNumber} • '
+                        'Halaman ${lastRead.pageNumber}',
+                    page: lastRead.pageNumber,
+                  ),
+          ),
+    );
+  }
+}
+
+class _Content extends StatelessWidget {
+  const _Content({
+    this.caption,
+    required this.title,
+    required this.detail,
+    required this.page,
+  });
+
+  final String? caption;
+  final String title;
+  final String detail;
+  final int page;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+
+    return InkWell(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => QuranReaderScreen(initialPage: page)),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: lastReadAsync.when(
-          loading: () => const SizedBox(
-            height: 70,
-            child: Center(
-              child: CircularProgressIndicator(),
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            const IconTile(
+              Icons.menu_book_rounded,
+              color: AppColors.softGold,
+              background: AppColors.forestGreen,
             ),
-          ),
-          error: (error, stackTrace) => _buildError(ref),
-          data: (lastRead) {
-            if (lastRead == null) {
-              return _buildEmpty(context);
-            }
-
-            return _buildLastRead(context, lastRead);
-          },
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (caption case final caption?)
+                    Text(caption, style: text.bodySmall),
+                  Text(title, style: text.titleMedium),
+                  const SizedBox(height: 2),
+                  Text(detail, style: text.bodySmall),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            const CircleAvatar(
+              radius: 18,
+              backgroundColor: AppColors.forestGreen,
+              child: Icon(
+                Icons.arrow_forward_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
+            ),
+          ],
         ),
-      ),
-    );
-  }
-
-  // Belum ada riwayat bacaan
-  Widget _buildEmpty(BuildContext context) {
-    return InkWell(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => const QuranReaderScreen(initialPage: 1),
-          ),
-        );
-      },
-      borderRadius: BorderRadius.circular(16),
-      child: Row(
-        children: [
-          _buildIcon(context),
-          const SizedBox(width: 14),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Mulai Baca dari Awal',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                SizedBox(height: 5),
-                Text(
-                  'Mulai perjalanan tilawahmu dari Surah Al-Fatihah.',
-                  style: TextStyle(
-                    fontSize: 12,
-                    height: 1.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const Icon(
-            Icons.arrow_forward_ios_rounded,
-            size: 16,
-          ),
-        ],
-      ),
-    );
-  }
-
-  // Sudah ada riwayat bacaan
-  Widget _buildLastRead(
-      BuildContext context,
-      LastRead lastRead,
-      ) {
-    return InkWell(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => QuranReaderScreen(
-              initialPage: lastRead.pageNumber,
-            ),
-          ),
-        );
-      },
-      borderRadius: BorderRadius.circular(16),
-      child: Row(
-        children: [
-          _buildIcon(context),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Terakhir Dibaca',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  lastRead.surahName,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Ayat ${lastRead.ayahNumber} • '
-                      'Halaman ${lastRead.pageNumber}',
-                  style: const TextStyle(fontSize: 12),
-                ),
-              ],
-            ),
-          ),
-          const Icon(
-            Icons.arrow_forward_ios_rounded,
-            size: 16,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildError(WidgetRef ref) {
-    return Row(
-      children: [
-        const Expanded(
-          child: Text('Tidak dapat membaca progres bacaan.'),
-        ),
-        IconButton(
-          onPressed: () {
-            ref.invalidate(lastReadProvider);
-          },
-          icon: const Icon(Icons.refresh),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildIcon(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
-
-    return Container(
-      width: 52,
-      height: 52,
-      decoration: BoxDecoration(
-        color: primary.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Icon(
-        Icons.menu_book_rounded,
-        color: primary,
-        size: 26,
       ),
     );
   }

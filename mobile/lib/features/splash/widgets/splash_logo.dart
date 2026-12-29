@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_typography.dart';
 
 class SplashLogo extends StatelessWidget {
   const SplashLogo({super.key});
@@ -11,35 +13,29 @@ class SplashLogo extends StatelessWidget {
       children: [
         Image.asset(
           'assets/images/salima_symbol.png',
-          width: 116,
-          height: 116,
-          fit: BoxFit.contain,
+          height: 112,
+          excludeFromSemantics: true,
         ),
-
-        const SizedBox(height: 8),
-
+        const SizedBox(height: 14),
         const Text(
-          'salima',
+          'Salima',
           style: TextStyle(
-            fontFamily: 'PlusJakartaSans',
-            fontSize: 42,
+            fontFamily: AppTypography.headingFont,
+            fontSize: 44,
+            height: 1.1,
             fontWeight: FontWeight.w700,
             color: AppColors.forestGreen,
-            letterSpacing: -1.5,
+            letterSpacing: -1,
           ),
         ),
-
-        const SizedBox(height: 8),
-
+        const SizedBox(height: 6),
         const Text(
-          'TEMAN BAIK DALAM KEHIDUPAN MUSLIM',
+          'Teman Baik dalam Kehidupan Muslim',
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontFamily: 'Inter',
-            fontSize: 10,
+            fontSize: 14,
             fontWeight: FontWeight.w500,
-            letterSpacing: 2,
-            color: AppColors.textSecondary,
+            color: AppColors.textPrimary,
           ),
         ),
       ],

@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/number_badge.dart';
+import '../../../../core/widgets/ornament_frame.dart';
 import '../../data/models/quran_ayah.dart';
 import '../../data/models/surah.dart';
 import '../providers/quran_provider.dart';
@@ -40,6 +42,7 @@ class SurahDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        centerTitle: true,
         title: Text(surah.nameLatin),
         actions: [
           IconButton(
@@ -65,7 +68,7 @@ class SurahDetailScreen extends ConsumerWidget {
                     'Teks surah ini belum ada di server Salima.',
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
                     itemCount: surah.numberOfAyahs + 1,
                     separatorBuilder: (_, index) => index == 0
                         ? const SizedBox(height: 8)
@@ -93,55 +96,58 @@ class _SurahIntro extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const light = TextStyle(color: AppColors.sage, fontSize: 12);
+    final text = Theme.of(context).textTheme;
 
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.forestGreen,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        children: [
-          Text(
-            surah.nameArabic,
+    return Column(
+      children: [
+        OrnamentFrame(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(28, 16, 28, 18),
+            child: Column(
+              children: [
+                Text(
+                  surah.nameArabic,
+                  textDirection: TextDirection.rtl,
+                  style: const TextStyle(
+                    fontFamily: AppTypography.arabicFont,
+                    fontSize: 30,
+                    color: AppColors.forestGreen,
+                  ),
+                ),
+                if (surah.translation.isNotEmpty)
+                  Text(surah.translation, style: text.titleMedium),
+                const SizedBox(height: 4),
+                SizedBox(
+                  width: double.infinity,
+                  child: Text(
+                    [
+                      if (surah.revelation.isNotEmpty) surah.revelation,
+                      '${surah.numberOfAyahs} Ayat',
+                    ].join(' · '),
+                    textAlign: TextAlign.center,
+                    style: text.bodyMedium,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        // Basmalah Al-Fatihah adalah ayat 1, dan At-Taubah tanpa basmalah.
+        if (surah.number != 1 && surah.number != 9) ...[
+          const SizedBox(height: 20),
+          const Text(
+            MushafPageView.basmalah,
             textDirection: TextDirection.rtl,
-            style: const TextStyle(
-              fontFamily: AppTypography.arabicFont,
-              fontSize: 30,
-              color: Colors.white,
+            style: TextStyle(
+              fontFamily: MushafFont.uthmani,
+              fontSize: 26,
+              color: AppColors.textPrimary,
             ),
           ),
-          if (surah.translation.isNotEmpty)
-            Text(
-              surah.translation,
-              style: const TextStyle(color: AppColors.softGold),
-            ),
-          const SizedBox(height: 6),
-          Text(
-            [
-              if (surah.revelation.isNotEmpty) surah.revelation,
-              '${surah.numberOfAyahs} Ayat',
-            ].join(' · '),
-            style: light,
-          ),
-          // Basmalah Al-Fatihah adalah ayat 1, dan At-Taubah tanpa basmalah.
-          if (surah.number != 1 && surah.number != 9) ...[
-            const SizedBox(height: 14),
-            const Text(
-              MushafPageView.basmalah,
-              textDirection: TextDirection.rtl,
-              style: TextStyle(
-                fontFamily: MushafFont.uthmani,
-                fontSize: 24,
-                color: Colors.white,
-              ),
-            ),
-          ],
-          const SizedBox(height: 14),
-          const Text('Terjemahan: Kementerian Agama RI', style: light),
         ],
-      ),
+        const SizedBox(height: 12),
+        Text('Terjemahan: Kementerian Agama RI', style: text.bodySmall),
+      ],
     );
   }
 }
@@ -169,7 +175,11 @@ class _AyahItem extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Text('Ayat $ayahNumber', style: text.bodySmall),
+              Semantics(
+                label: 'Ayat $ayahNumber',
+                excludeSemantics: true,
+                child: NumberBadge(ayahNumber, color: AppColors.softGold),
+              ),
               const Spacer(),
               if (ayah.value case final value?) ...[
                 BookmarkButton(
