@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -8,6 +9,7 @@ import 'package:salima/core/storage/secure_store.dart';
 import 'package:salima/features/prayer/data/repositories/device_location.dart';
 import 'package:salima/features/prayer/data/repositories/prayer_city_finder.dart';
 import 'package:salima/features/quran/data/repositories/mushaf_font_loader.dart';
+import 'package:salima/features/quran/data/repositories/quran_audio_engine.dart';
 
 Object? readFixture(String name) =>
     jsonDecode(File('test/fixtures/$name.json').readAsStringSync());
@@ -190,6 +192,10 @@ class FakeBackend implements HttpClientAdapter {
       return {'verses': pages[id] ?? []};
     }
 
+    if (options.path.startsWith('/quran/recitations/')) {
+      return recitationJson(int.parse(options.path.split('/')[5]));
+    }
+
     // /quran/verses/by-chapter/{id}, dengan paginasi seperti backend.
     final verses = chapterVerses[id] as List? ?? [];
     final perPage = options.queryParameters['per_page'] as int;
@@ -210,6 +216,106 @@ class BundledFontsOnly extends MushafFontLoader {
     requested[page] = url;
     return super.load(page, null);
   }
+}
+
+/// Bentuk jawaban `/quran/recitations/7/chapters/{surah}/verses`.
+Map<String, dynamic> recitationJson(int surah) {
+  String pad(int number) => '$number'.padLeft(3, '0');
+  final count = switch (surah) {
+    1 => 7,
+    112 => 4,
+    _ => 12,
+  };
+
+  return {
+    'reciter': {'id': 7, 'name': 'Mishari Rashid al-`Afasy', 'style': null},
+    'chapter': surah,
+    'verses': [
+      for (var ayah = 1; ayah <= count; ayah++)
+        {
+          'verse_key': '$surah:$ayah',
+          'audio_url':
+              'https://audio.test/Alafasy/mp3/${pad(surah)}${pad(ayah)}.mp3',
+          'format': 'mp3',
+          'duration_ms': 6000,
+          'segments': <Object>[],
+        },
+    ],
+  };
+}
+
+/// Pemutar tiruan: audio hanya berpindah jika pengujian memintanya.
+class FakeAudioEngine implements QuranAudioEngine {
+  final _controller = StreamController<AudioSnapshot>.broadcast(sync: true);
+
+  List<String> urls = const [];
+  int index = 0;
+  bool playing = false;
+  bool repeatOne = false;
+  int opened = 0;
+  Object? openError;
+  Completer<void>? opening;
+
+  /// Nama berkas yang sedang diputar, misalnya `002001`.
+  String get current => urls[index].split('/').last.replaceFirst('.mp3', '');
+
+  void _emit({bool completed = false, bool failed = false}) => _controller.add(
+    AudioSnapshot(
+      index: index,
+      playing: playing,
+      completed: completed,
+      failed: failed,
+    ),
+  );
+
+  void finishAyah() {
+    if (repeatOne) return _emit();
+    if (index == urls.length - 1) return _emit(completed: true);
+    index++;
+    _emit();
+  }
+
+  void breakConnection() => _emit(failed: true);
+
+  @override
+  Stream<AudioSnapshot> get snapshots => _controller.stream;
+
+  @override
+  Future<void> open(List<String> urls, {required int index}) async {
+    opened++;
+    await opening?.future;
+    if (openError case final error?) throw error;
+    this.urls = urls;
+    this.index = index;
+    _emit();
+  }
+
+  @override
+  Future<void> play() async {
+    playing = true;
+    _emit();
+  }
+
+  @override
+  Future<void> pause() async {
+    playing = false;
+    _emit();
+  }
+
+  @override
+  Future<void> seekTo(int index) async {
+    this.index = index;
+    _emit();
+  }
+
+  @override
+  Future<void> setRepeatOne(bool enabled) async => repeatOne = enabled;
+
+  @override
+  Future<void> stop() async => playing = false;
+
+  @override
+  Future<void> dispose() => _controller.close();
 }
 
 /// Lokasi HP tiruan. Bawaannya izin ditolak.

@@ -33,6 +33,9 @@ abstract final class AppIcons {
   static const mapPin = IconData(0xe316, fontFamily: _regular);
   static const mapTrifold = IconData(0xe31a, fontFamily: _regular);
   static const mosque = IconData(0xecee, fontFamily: _regular);
+  static const play = IconData(0xe3d0, fontFamily: _regular);
+  static const repeat = IconData(0xe3f6, fontFamily: _regular);
+  static const repeatOnce = IconData(0xe3f8, fontFamily: _regular);
   static const sun = IconData(0xe472, fontFamily: _regular);
   static const textAa = IconData(0xe6ee, fontFamily: _regular);
   static const textT = IconData(0xe48a, fontFamily: _regular);
@@ -49,6 +52,10 @@ abstract final class AppIcons {
   static const mapPinFill = IconData(0xe316, fontFamily: _fill);
   static const moonFill = IconData(0xe330, fontFamily: _fill);
   static const mosqueFill = IconData(0xecee, fontFamily: _fill);
+  static const pauseFill = IconData(0xe39e, fontFamily: _fill);
+  static const playFill = IconData(0xe3d0, fontFamily: _fill);
+  static const skipBackFill = IconData(0xe5a4, fontFamily: _fill);
+  static const skipForwardFill = IconData(0xe5a6, fontFamily: _fill);
   static const sunFill = IconData(0xe472, fontFamily: _fill);
   static const sunHorizonFill = IconData(0xe5b6, fontFamily: _fill);
   static const userCircleFill = IconData(0xe4c4, fontFamily: _fill);

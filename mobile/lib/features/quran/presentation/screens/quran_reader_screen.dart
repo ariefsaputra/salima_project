@@ -11,13 +11,15 @@ import '../../data/models/quran_page.dart';
 import '../../data/models/surah.dart';
 import '../providers/bookmark_provider.dart';
 import '../providers/last_read_provider.dart';
+import '../providers/quran_audio_provider.dart';
 import '../providers/quran_provider.dart';
 import '../widgets/mushaf_page_view.dart';
+import '../widgets/quran_audio_bar.dart';
 import '../widgets/quran_message.dart';
 import 'bookmark_list_screen.dart';
 import 'surah_detail_screen.dart';
 
-enum _VerseAction { markLastRead, addBookmark, removeBookmark }
+enum _VerseAction { play, markLastRead, addBookmark, removeBookmark }
 
 class QuranReaderScreen extends ConsumerStatefulWidget {
   const QuranReaderScreen({super.key, required this.initialPage, this.start});
@@ -127,11 +129,14 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
 
     setState(() => _selectedVerse = null);
     if (action == null) return;
+    if (action == _VerseAction.play) return _play(word);
 
     final bookmarks = ref.read(bookmarksProvider.notifier);
     final String message;
 
     switch (action) {
+      case _VerseAction.play:
+        return;
       case _VerseAction.markLastRead:
         await _save(word);
         message = 'Ditandai sebagai terakhir dibaca.';
@@ -152,6 +157,51 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
   }
+
+  void _play(MushafWord word) {
+    final surah = ref
+        .read(surahListProvider)
+        .value
+        ?.where((surah) => surah.number == word.surahNumber)
+        .firstOrNull;
+    if (surah == null) return;
+
+    unawaited(
+      ref.read(quranAudioProvider.notifier).playFrom(surah, word.ayahNumber),
+    );
+  }
+
+  /// Mulai dari ayat pertama yang berawal di halaman ini, bukan dari sambungan
+  /// ayat halaman sebelumnya.
+  void _playPage(MushafPage page) => _play(
+    page.words.where((word) => word.position == 1).firstOrNull ??
+        page.words.first,
+  );
+
+  /// Membalik halaman saat bacaan berpindah ke halaman sebelah. Pengguna yang
+  /// sedang melihat halaman lain dibiarkan di sana.
+  void _followAudio(QuranAudio? previous, QuranAudio? next) {
+    if (previous == null || next == null) return;
+    if (previous.verseKey == next.verseKey) return;
+    if (!_hasVerse(_page, previous.verseKey) ||
+        _hasVerse(_page, next.verseKey)) {
+      return;
+    }
+
+    for (final step in [1, -1]) {
+      if (_hasVerse(_page + step, next.verseKey)) return _turnPage(step);
+    }
+  }
+
+  bool _hasVerse(int page, String verseKey) =>
+      page >= 1 &&
+      page <= MushafPage.totalPages &&
+      (ref
+              .read(mushafPageProvider(page))
+              .value
+              ?.words
+              .any((word) => word.verseKey == verseKey) ??
+          false);
 
   /// [step] 1 untuk halaman berikutnya, -1 untuk halaman sebelumnya.
   void _turnPage(int step) {
@@ -176,6 +226,14 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       if (page != null && !next.isLoading) unawaited(_rememberPage(page));
     });
 
+    ref.listen(
+      quranAudioProvider,
+      (previous, next) => _followAudio(previous, next),
+    );
+    final playing = ref.watch(
+      quranAudioProvider.select((audio) => audio?.verseKey),
+    );
+
     final first = current?.words.firstOrNull;
     final surah = surahs
         .where((surah) => surah.number == first?.surahNumber)
@@ -186,6 +244,13 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       appBar: AppBar(
         centerTitle: true,
         actions: [
+          IconButton(
+            tooltip: 'Baca dengan terjemahan',
+            icon: const Icon(AppIcons.translate),
+            onPressed: surah == null
+                ? null
+                : () => _push(SurahDetailScreen(surah: surah)),
+          ),
           IconButton(
             tooltip: 'Buka bookmark',
             icon: const Icon(AppIcons.bookmarkSimple),
@@ -213,13 +278,14 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: _ReaderBar(
-        onNext: _page < MushafPage.totalPages ? () => _turnPage(1) : null,
-        onPrevious: _page > 1 ? () => _turnPage(-1) : null,
-        onTranslation: surah == null
-            ? null
-            : () => _push(SurahDetailScreen(surah: surah)),
-      ),
+      // Selama murottal diputar, halaman tetap bisa digeser.
+      bottomNavigationBar: playing != null
+          ? const QuranAudioBar()
+          : _ReaderBar(
+              onNext: _page < MushafPage.totalPages ? () => _turnPage(1) : null,
+              onPrevious: _page > 1 ? () => _turnPage(-1) : null,
+              onPlay: first == null ? null : () => _playPage(current!),
+            ),
       body: SafeArea(
         // Mushaf dibuka dari kanan ke kiri.
         child: Directionality(
@@ -232,7 +298,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
             onPageChanged: _onPageChanged,
             itemBuilder: (context, index) => _ReaderPage(
               number: index + 1,
-              selectedVerse: _selectedVerse,
+              selectedVerse: _selectedVerse ?? playing,
               onVerseTap: _onVerseTap,
             ),
           ),
@@ -247,12 +313,12 @@ class _ReaderBar extends StatelessWidget {
   const _ReaderBar({
     required this.onNext,
     required this.onPrevious,
-    required this.onTranslation,
+    required this.onPlay,
   });
 
   final VoidCallback? onNext;
   final VoidCallback? onPrevious;
-  final VoidCallback? onTranslation;
+  final VoidCallback? onPlay;
 
   @override
   Widget build(BuildContext context) {
@@ -276,10 +342,10 @@ class _ReaderBar extends StatelessWidget {
                   onPressed: onNext,
                 ),
                 IconButton.filled(
-                  tooltip: 'Baca dengan terjemahan',
-                  iconSize: 24,
-                  icon: const Icon(AppIcons.translate, color: Colors.white),
-                  onPressed: onTranslation,
+                  tooltip: 'Putar murottal halaman ini',
+                  iconSize: 26,
+                  icon: const Icon(AppIcons.playFill, color: Colors.white),
+                  onPressed: onPlay,
                 ),
                 IconButton(
                   tooltip: 'Halaman sebelumnya',
@@ -437,6 +503,11 @@ class _VerseSheet extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 8),
+          ListTile(
+            leading: const Icon(AppIcons.play, color: AppColors.forestGreen),
+            title: const Text('Putar dari ayat ini'),
+            onTap: () => Navigator.pop(context, _VerseAction.play),
+          ),
           ListTile(
             leading: Icon(
               isBookmarked ? AppIcons.trash : AppIcons.bookmarkSimple,

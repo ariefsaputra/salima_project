@@ -9,9 +9,11 @@ import '../../../../core/widgets/number_badge.dart';
 import '../../../../core/widgets/ornament_frame.dart';
 import '../../data/models/quran_ayah.dart';
 import '../../data/models/surah.dart';
+import '../providers/quran_audio_provider.dart';
 import '../providers/quran_provider.dart';
 import '../widgets/bookmark_button.dart';
 import '../widgets/mushaf_page_view.dart';
+import '../widgets/quran_audio_bar.dart';
 import '../widgets/quran_message.dart';
 import 'quran_reader_screen.dart';
 
@@ -53,6 +55,7 @@ class SurahDetailScreen extends ConsumerWidget {
           ),
         ],
       ),
+      bottomNavigationBar: const QuranAudioBar(),
       body: ref
           .watch(firstChunk)
           .when(
@@ -77,7 +80,7 @@ class SurahDetailScreen extends ConsumerWidget {
                     itemBuilder: (context, index) => index == 0
                         ? _SurahIntro(surah: surah)
                         : _AyahItem(
-                            surahNumber: surah.number,
+                            surah: surah,
                             ayahNumber: index,
                             onOpenMushaf: (ayah) => openMushaf(
                               page: ayah.pageNumber,
@@ -146,6 +149,15 @@ class _SurahIntro extends StatelessWidget {
             ),
           ),
         ],
+        const SizedBox(height: 16),
+        Consumer(
+          builder: (context, ref, _) => FilledButton.icon(
+            onPressed: () =>
+                ref.read(quranAudioProvider.notifier).playFrom(surah, 1),
+            icon: const Icon(AppIcons.playFill, size: 18),
+            label: const Text('Putar surah'),
+          ),
+        ),
         const SizedBox(height: 12),
         Text('Terjemahan: Kementerian Agama RI', style: text.bodySmall),
       ],
@@ -153,24 +165,53 @@ class _SurahIntro extends StatelessWidget {
   }
 }
 
-class _AyahItem extends ConsumerWidget {
+class _AyahItem extends ConsumerStatefulWidget {
   const _AyahItem({
-    required this.surahNumber,
+    required this.surah,
     required this.ayahNumber,
     required this.onOpenMushaf,
   });
 
-  final int surahNumber;
+  final Surah surah;
   final int ayahNumber;
   final ValueChanged<QuranAyah> onOpenMushaf;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_AyahItem> createState() => _AyahItemState();
+}
+
+class _AyahItemState extends ConsumerState<_AyahItem> {
+  /// Daftar mengikuti bacaan selama ayatnya masih di sekitar layar. Ayat yang
+  /// jauh belum dibangun, jadi pengguna yang menggulir pergi tidak ditarik
+  /// kembali.
+  void _scrollHere() {
+    Scrollable.ensureVisible(
+      context,
+      alignment: 0.1,
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final surahNumber = widget.surah.number;
+    final ayahNumber = widget.ayahNumber;
     final text = Theme.of(context).textTheme;
     final ayah = ref.watch(ayahProvider((surahNumber, ayahNumber)));
+    final isCurrent = quranAudioProvider.select(
+      (audio) => audio?.verseKey == '$surahNumber:$ayahNumber',
+    );
+    ref.listen(isCurrent, (_, current) {
+      if (current) _scrollHere();
+    });
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16),
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+      decoration: BoxDecoration(
+        color: ref.watch(isCurrent) ? AppColors.cream : null,
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -182,6 +223,13 @@ class _AyahItem extends ConsumerWidget {
                 child: NumberBadge(ayahNumber, color: AppColors.softGold),
               ),
               const Spacer(),
+              IconButton(
+                tooltip: 'Putar dari ayat $ayahNumber',
+                icon: const Icon(AppIcons.play, size: 20),
+                onPressed: () => ref
+                    .read(quranAudioProvider.notifier)
+                    .playFrom(widget.surah, ayahNumber),
+              ),
               if (ayah.value case final value?) ...[
                 BookmarkButton(
                   surahNumber: surahNumber,
@@ -191,7 +239,7 @@ class _AyahItem extends ConsumerWidget {
                 IconButton(
                   tooltip: 'Buka ayat $ayahNumber di mushaf',
                   icon: const Icon(AppIcons.bookOpenText, size: 20),
-                  onPressed: () => onOpenMushaf(value),
+                  onPressed: () => widget.onOpenMushaf(value),
                 ),
               ],
             ],
