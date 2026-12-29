@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,7 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // API tidak punya halaman login; jawab 401 tanpa redirect.
+        $middleware->redirectGuestsTo(fn () => null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
@@ -35,6 +37,13 @@ return Application::configure(basePath: dirname(__DIR__))
                     'message' => $error->getMessage(),
                     'errors' => $error->errors(),
                 ], $error->status);
+            }
+
+            if ($error instanceof AuthenticationException) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Token tidak ada atau tidak berlaku.',
+                ], 401);
             }
 
             if ($error instanceof HttpExceptionInterface) {

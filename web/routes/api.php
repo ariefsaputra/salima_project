@@ -1,14 +1,17 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\V1\Auth\GuestController;
+use App\Http\Controllers\Api\V1\Me\BookmarkController;
+use App\Http\Controllers\Api\V1\Me\LastReadController;
 use App\Http\Controllers\Api\V1\Quran\AudioController;
 use App\Http\Controllers\Api\V1\Quran\ChapterController;
+use App\Http\Controllers\Api\V1\Quran\MushafCatalogController;
+use App\Http\Controllers\Api\V1\Quran\NavigationController;
 use App\Http\Controllers\Api\V1\Quran\PageController;
 use App\Http\Controllers\Api\V1\Quran\ResourceController;
 use App\Http\Controllers\Api\V1\Quran\SearchController;
-use App\Http\Controllers\Api\V1\Quran\MushafCatalogController;
 use App\Http\Controllers\Api\V1\Quran\VerseController;
-use App\Http\Controllers\Api\V1\Quran\NavigationController;
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('api.v1.')->group(function () {
 
@@ -21,6 +24,21 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             'status' => 'healthy',
         ]);
     })->name('health');
+
+    Route::post('/auth/guest', [GuestController::class, 'store'])
+        ->middleware('throttle:guest')
+        ->name('auth.guest');
+
+    // Data milik pengguna
+    Route::prefix('me/quran')->name('me.quran.')->middleware(['auth:sanctum', 'throttle:me'])->group(function () {
+        Route::get('/bookmarks', [BookmarkController::class, 'index'])->name('bookmarks.index');
+        Route::post('/bookmarks/sync', [BookmarkController::class, 'sync'])->name('bookmarks.sync');
+        Route::put('/bookmarks/{verseKey}', [BookmarkController::class, 'update'])->name('bookmarks.update');
+        Route::delete('/bookmarks/{verseKey}', [BookmarkController::class, 'destroy'])->name('bookmarks.destroy');
+
+        Route::get('/last-read', [LastReadController::class, 'show'])->name('last-read.show');
+        Route::put('/last-read', [LastReadController::class, 'update'])->name('last-read.update');
+    });
 
     // Quran
     Route::prefix('quran')->name('quran.')->middleware('throttle:quran')->group(function () {
@@ -62,25 +80,25 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
             Route::get('/', [
                 MushafCatalogController::class,
-                'index'
+                'index',
             ])->name('index');
 
             Route::get('/{id}/pages/{page}', [
                 MushafCatalogController::class,
-                'page'
+                'page',
             ])->where('id', '[0-9]{1,9}')
                 ->where('page', '[0-9]{1,9}')
                 ->name('page');
 
             Route::get('/{id}/pages', [
                 MushafCatalogController::class,
-                'pages'
+                'pages',
             ])->where('id', '[0-9]{1,9}')
                 ->name('pages');
 
             Route::get('/{id}', [
                 MushafCatalogController::class,
-                'show'
+                'show',
             ])->where('id', '[0-9]{1,9}')
                 ->name('show');
         });
@@ -89,18 +107,18 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
             Route::get('/by-chapter/{chapter}', [
                 VerseController::class,
-                'byChapter'
+                'byChapter',
             ])->where('chapter', '[0-9]{1,9}')->name('by-chapter');
 
             Route::get('/by-key/{verseKey}', [
                 VerseController::class,
-                'byKey'
+                'byKey',
             ])->where('verseKey', '[0-9]+:[0-9]+')
                 ->name('by-key');
 
             Route::get('/by-page/{page}', [
                 VerseController::class,
-                'byPage'
+                'byPage',
             ])->where('page', '[0-9]{1,9}')->name('by-page');
         });
 
