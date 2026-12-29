@@ -1,22 +1,28 @@
 class LastRead {
-  final int surahNumber;
-  final int ayahNumber;
-  final String surahName;
-  final DateTime updatedAt;
-
   const LastRead({
     required this.surahNumber,
     required this.ayahNumber,
     required this.surahName,
+    required this.pageNumber,
     required this.updatedAt,
   });
+
+  final int surahNumber;
+  final int ayahNumber;
+  final String surahName;
+
+  /// Halaman mushaf 604.
+  final int pageNumber;
+  final DateTime updatedAt;
 
   Map<String, dynamic> toJson() {
     return {
       'surahNumber': surahNumber,
       'ayahNumber': ayahNumber,
       'surahName': surahName,
-      'updatedAt': updatedAt.toIso8601String(),
+      'pageNumber': pageNumber,
+      // UTC, karena backend menolak waktu tanpa zona.
+      'updatedAt': updatedAt.toUtc().toIso8601String(),
     };
   }
 
@@ -25,6 +31,7 @@ class LastRead {
       surahNumber: json['surahNumber'] as int,
       ayahNumber: json['ayahNumber'] as int,
       surahName: json['surahName'] as String,
+      pageNumber: json['pageNumber'] as int,
       updatedAt: DateTime.parse(json['updatedAt'] as String),
     );
   }

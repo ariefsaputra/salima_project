@@ -18,10 +18,18 @@ class PrayerTimeCard extends StatefulWidget {
   final List<PrayerTimeEntry> schedule;
   final bool isPreview;
 
+  /// Kota yang jadwalnya ditampilkan.
+  final String city;
+
+  /// Dipanggil saat tanggal berganti, karena [schedule] hanya untuk satu hari.
+  final VoidCallback? onDayChanged;
+
   const PrayerTimeCard({
     super.key,
     required this.schedule,
     this.isPreview = false,
+    this.city = '',
+    this.onDayChanged,
   });
 
   @override
@@ -40,9 +48,11 @@ class _PrayerTimeCardState extends State<PrayerTimeCard> {
       const Duration(seconds: 1),
           (_) {
         if (mounted) {
+          final previousDay = _now.day;
           setState(() {
             _now = DateTime.now();
           });
+          if (_now.day != previousDay) widget.onDayChanged?.call();
         }
       },
     );
@@ -196,7 +206,10 @@ class _PrayerTimeCardState extends State<PrayerTimeCard> {
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      'Pukul ${_getNextPrayerSchedule()}',
+                      [
+                        'Pukul ${_getNextPrayerSchedule()}',
+                        if (widget.city.isNotEmpty) widget.city,
+                      ].join(' · '),
                       style: const TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 12,

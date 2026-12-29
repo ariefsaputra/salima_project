@@ -26,10 +26,7 @@ class LastReadRepository {
   Future<void> saveLastRead(LastRead lastRead) async {
     final prefs = await SharedPreferences.getInstance();
 
-    await prefs.setString(
-      _storageKey,
-      jsonEncode(lastRead.toJson()),
-    );
+    await prefs.setString(_storageKey, jsonEncode(lastRead.toJson()));
   }
 
   Future<void> clearLastRead() async {

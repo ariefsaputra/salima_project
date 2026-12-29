@@ -1,124 +1,121 @@
-
-import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
-
+import '../../../../core/network/api_client.dart';
+import '../../../../core/network/api_exception.dart';
+import '../../../../core/storage/json_cache.dart';
+import '../models/quran_page.dart';
 import '../models/surah.dart';
 
 class QuranRepository {
-  final Dio dio;
+  QuranRepository(this._api, this._cache);
 
-  QuranRepository(this.dio);
+  static const _surahsMaxAge = Duration(days: 7);
+  static const _pagesMaxAge = Duration(days: 30);
+  static const _pagesInMemory = 12;
 
-  /// Mengambil seluruh daftar surah dari MyQuran API V3.
-  /// Endpoint: GET /quran
-  Future<List<Surah>> getSurahs() async {
+  final ApiClient _api;
+  final JsonCache _cache;
+
+  /// Halaman yang baru dipakai, termasuk yang masih diunduh.
+  final _recentPages = <int, Future<List<MushafWord>>>{};
+
+  Future<List<Surah>> getSurahs({bool forceRefresh = false}) {
+    return _load(
+      key: 'chapters',
+      path: '/quran/chapters',
+      maxAge: forceRefresh ? Duration.zero : _surahsMaxAge,
+      parse: (data) => [
+        for (final item in data['chapters'] as List)
+          Surah.fromJson(item as Map<String, dynamic>),
+      ],
+    );
+  }
+
+  /// Provider mengelompokkan ayat menurut batas halaman cetakan lama, sehingga
+  /// sebagian ayat halaman ini bisa terkirim bersama halaman sebelum atau
+  /// sesudahnya (misalnya 68:16 di halaman 564). Karena itu halaman tetangga
+  /// selalu ikut dibaca, dan kegagalannya tidak boleh diabaikan: halaman bisa
+  /// tampil utuh padahal kehilangan ayat.
+  Future<MushafPage> getPage(int page, List<Surah> surahs) async {
+    final words = await Future.wait([
+      for (var number = page - 1; number <= page + 1; number++)
+        if (number >= 1 && number <= MushafPage.totalPages) _pageWords(number),
+    ]);
+
+    return MushafPage.build(page, words.expand((part) => part), surahs);
+  }
+
+  Future<List<MushafWord>> _pageWords(int page) {
+    // Dihapus lalu disisipkan lagi supaya urutannya menurut pemakaian.
+    final words = _recentPages.remove(page) ?? _fetchPageWords(page);
+    _recentPages[page] = words;
+    words.ignore();
+    words.then((value) {
+      // Halaman kosong berarti belum tersedia, jadi dicoba lagi nanti.
+      if (value.isEmpty) _forget(page, words);
+    }, onError: (_) => _forget(page, words));
+
+    if (_recentPages.length > _pagesInMemory) {
+      _recentPages.remove(_recentPages.keys.first);
+    }
+
+    return words;
+  }
+
+  void _forget(int page, Future<List<MushafWord>> words) {
+    if (identical(_recentPages[page], words)) _recentPages.remove(page);
+  }
+
+  Future<List<MushafWord>> _fetchPageWords(int page) async {
     try {
-      final response = await dio.get('/quran');
-
-      if (response.data is! Map) {
-        throw const FormatException(
-          'Format respons API tidak valid.',
-        );
-      }
-
-      final json = Map<String, dynamic>.from(
-        response.data as Map,
+      return await _load(
+        key: 'page_$page',
+        path: '/quran/pages/$page',
+        maxAge: _pagesMaxAge,
+        parse: (data) => [
+          for (final verse in data['verses'] as List)
+            ...MushafWord.listFromVerse(verse as Map<String, dynamic>),
+        ],
       );
-
-      if (json['status'] != true) {
-        throw Exception(
-          json['message']?.toString() ??
-              'Gagal mengambil daftar surah.',
-        );
-      }
-
-      if (json['data'] is! List) {
-        throw const FormatException(
-          'Data daftar surah tidak ditemukan.',
-        );
-      }
-
-      final data = json['data'] as List;
-
-      if (data.isNotEmpty) {
-        debugPrint('========== RAW SURAH API ==========');
-        debugPrint(data.first.toString());
-        debugPrint('===================================');
-      }
-
-      final surahs = data.map((item) {
-        if (item is! Map) {
-          throw const FormatException(
-            'Format item surah tidak valid.',
-          );
-        }
-
-        return Surah.fromJson(
-          Map<String, dynamic>.from(item),
-        );
-      }).toList();
-
-      if (surahs.isEmpty) {
-        throw Exception('Daftar surah kosong.');
-      }
-
-      debugPrint('========== MYQURAN API ==========');
-      debugPrint('Total surah : ${surahs.length}');
-      debugPrint('Nama Arab   : ${surahs.first.name}');
-      debugPrint('Nama Latin  : ${surahs.first.nameLatin}');
-      debugPrint('=================================');
-
-      return surahs;
-    } on DioException catch (error) {
-      debugPrint('Dio Error: ${error.message}');
-      debugPrint('Response: ${error.response?.data}');
-
-      throw Exception(
-        error.response?.data is Map
-            ? (error.response?.data['message']?.toString() ??
-            'Server MyQuran tidak dapat diakses.')
-            : (error.message ??
-            'Tidak dapat terhubung ke server MyQuran.'),
-      );
-    } on FormatException catch (error) {
-      throw Exception(
-        'Format data MyQuran tidak sesuai: ${error.message}',
-      );
+    } on ApiException catch (error) {
+      if (error.statusCode == 404) return const [];
+      rethrow;
     }
   }
 
-  /// Pengujian endpoint detail surah.
-  /// Endpoint: GET /quran/1
-  Future<void> testSurahDetail() async {
+  /// Memakai cache yang masih baru, lalu server, lalu cache lama jika server
+  /// tidak dapat menjawab. Hasil kosong tidak disimpan, karena PRELIVE belum
+  /// memuat seluruh Quran.
+  Future<List<T>> _load<T>({
+    required String key,
+    required String path,
+    required Duration maxAge,
+    required List<T> Function(Map<String, dynamic> data) parse,
+  }) async {
+    final cached = await _cache.read(key);
+    List<T>? stale;
+
+    if (cached != null) {
+      try {
+        stale = parse(cached.data);
+      } catch (_) {
+        // Format lama atau rusak: ambil ulang dari server.
+      }
+    }
+    if (stale != null && !cached!.isOlderThan(maxAge)) return stale;
+
     try {
-      final response = await dio.get('/quran/1');
+      final data = await _api.get(path);
+      final List<T> items;
 
-      if (response.data is! Map) {
-        throw const FormatException(
-          'Format respons detail surah tidak valid.',
-        );
+      try {
+        items = parse(data);
+      } catch (_) {
+        throw const ApiException('Data Quran dari server tidak sesuai.');
       }
 
-      final json = Map<String, dynamic>.from(
-        response.data as Map,
-      );
-
-      debugPrint('======= DETAIL SURAH API =======');
-      debugPrint('Status     : ${json['status']}');
-
-      if (json['data'] is Map) {
-        final data = Map<String, dynamic>.from(
-          json['data'] as Map,
-        );
-
-        debugPrint('Name       : ${data['name']}');
-        debugPrint('Name Latin : ${data['name_latin']}');
-        debugPrint('================================');
-      } else {
-        debugPrint('Data detail tidak ditemukan.');
-      }
-    } catch (error) {
-      debugPrint('Gagal test detail surah: $error');
+      if (items.isNotEmpty) await _cache.write(key, data);
+      return items;
+    } on ApiException {
+      if (stale != null) return stale;
       rethrow;
     }
   }

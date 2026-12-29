@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../data/models/surah.dart';
 import '../providers/quran_provider.dart';
 import '../widgets/surah_list_item.dart';
+import 'quran_reader_screen.dart';
 
 class SurahListScreen extends ConsumerStatefulWidget {
   const SurahListScreen({super.key});
@@ -21,34 +22,6 @@ class _SurahListScreenState extends ConsumerState<SurahListScreen> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
-  }
-
-  List<Surah> _filterSurahs(List<Surah> surahs) {
-    final query = _query.trim().toLowerCase();
-
-    if (query.isEmpty) return surahs;
-
-    return surahs.where((surah) {
-      return surah.nameLatin.toLowerCase().contains(query) ||
-          surah.name.toLowerCase().contains(query) ||
-          surah.number.toString() == query;
-    }).toList();
-  }
-
-
-  @override
-  void initState() {
-    super.initState();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      try {
-        await ref
-            .read(quranRepositoryProvider)
-            .testSurahDetail();
-      } catch (error) {
-        debugPrint('Test API gagal: $error');
-      }
-    });
   }
 
   @override
@@ -74,9 +47,11 @@ class _SurahListScreenState extends ConsumerState<SurahListScreen> {
             color: AppColors.forestGreen,
           ),
         ),
-        error: (error, stackTrace) => _buildError(),
+        error: (error, stackTrace) => _buildError(error),
         data: (surahs) {
-          final filteredSurahs = _filterSurahs(surahs);
+          final filteredSurahs = surahs
+              .where((surah) => surah.matches(_query))
+              .toList();
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -88,10 +63,8 @@ class _SurahListScreenState extends ConsumerState<SurahListScreen> {
                     ? _buildEmptySearch()
                     : RefreshIndicator(
                   color: AppColors.forestGreen,
-                  onRefresh: () async {
-                    ref.invalidate(surahListProvider);
-                    await ref.read(surahListProvider.future);
-                  },
+                  onRefresh: () =>
+                      ref.read(surahListProvider.notifier).refresh(),
                   child: ListView.separated(
                     padding: const EdgeInsets.only(
                       top: 8,
@@ -110,11 +83,12 @@ class _SurahListScreenState extends ConsumerState<SurahListScreen> {
                       return SurahListItem(
                         surah: surah,
                         onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                '${surah.nameLatin} dipilih. '
-                                    'Halaman detail surah akan kita buat berikutnya.',
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => QuranReaderScreen(
+                                initialPage: surah.startPage,
+                                surah: surah,
                               ),
                             ),
                           );
@@ -249,7 +223,7 @@ class _SurahListScreenState extends ConsumerState<SurahListScreen> {
     );
   }
 
-  Widget _buildError() {
+  Widget _buildError(Object error) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -269,6 +243,17 @@ class _SurahListScreenState extends ConsumerState<SurahListScreen> {
                 fontWeight: FontWeight.w600,
               ),
             ),
+            if (error is ApiException) ...[
+              const SizedBox(height: 6),
+              Text(
+                error.message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             FilledButton.icon(
               onPressed: () => ref.invalidate(surahListProvider),
