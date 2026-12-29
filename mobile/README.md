@@ -1,32 +1,65 @@
-# salima
+# Salima: Aplikasi Flutter
 
-A new Flutter project.
+Aplikasi Android Salima. Daftar fitur dan gambaran proyek ada di [README utama](../README.md).
 
-## Getting Started
+Proyek ini memakai Flutter 3.50.1. Kompas kiblat hanya berjalan di Android.
 
-This project is a starting point for a Flutter application.
+## Menjalankan
 
-A few resources to get you started if this is your first Flutter project:
+Jalankan [backend](../web/README.md) lebih dulu. Alamat bawaan aplikasi adalah `http://10.0.2.2:8000/api/v1`, yaitu `php artisan serve` di laptop jika dilihat dari emulator Android.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+**Emulator**
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter pub get
+flutter run
+```
 
-## Menjalankan dengan backend Salima
+**HP lewat kabel USB**
 
-Aplikasi mengambil data Quran dari backend di folder `web/`. Alamat bawaannya
-`http://10.0.2.2:8000/api/v1`, yaitu `php artisan serve` di laptop jika dilihat
-dari emulator Android.
+```bash
+adb reverse tcp:8000 tcp:8000
+flutter run --dart-define=SALIMA_API_URL=http://127.0.0.1:8000/api/v1
+```
 
-Untuk HP fisik di Wi-Fi yang sama, jalankan backend dengan
-`php artisan serve --host=0.0.0.0`, lalu:
+**HP di Wi-Fi yang sama.** Jalankan backend dengan `php artisan serve --host=0.0.0.0`, lalu:
 
 ```bash
 flutter run --dart-define=SALIMA_API_URL=http://<IP laptop>:8000/api/v1
 ```
 
-Versi rilis wajib diberi alamat server HTTPS dengan cara yang sama.
+**Versi rilis** wajib diberi alamat server HTTPS:
+
+```bash
+flutter build apk --release --dart-define=SALIMA_API_URL=https://<server>/api/v1
+```
+
+Build rilis masih ditandatangani dengan kunci debug, jadi belum bisa diunggah ke Play Store.
+
+Jika hanya surah 1 dan 2 yang muncul, backend masih memakai data PRELIVE. Setelah backend dipindah ke PRODUCTION, tarik daftar surah ke bawah untuk memuat ulang, karena aplikasi menyimpannya sampai 7 hari.
+
+## Struktur
+
+| Folder | Isi |
+| --- | --- |
+| `lib/core/` | Tema, ikon, jaringan, penyimpanan, akun tamu, dan widget bersama |
+| `lib/features/` | Satu folder per fitur: `quran`, `prayer`, `qibla`, `dzikir`, `home`, dan lainnya |
+| `assets/data/` | Data dzikir dan batas wilayah, dibuat oleh skrip di `tool/` |
+| `test/` | Tes unit dan tes layar |
+
+State dikelola dengan Riverpod dan permintaan jaringan dengan Dio.
+
+## Aturan data
+
+- **Dzikir dan doa** hanya dari hadis sahih riwayat Bukhari atau Muslim. Jangan mengubah `assets/data/dzikir.json` dengan tangan. Ubah `tool/build_dzikir.py`, lalu jalankan `python3 tool/build_dzikir.py`.
+- **Batas wilayah** dibuat oleh `tool/build_prayer_regions.py`, yang memerlukan `pip install 'shapely>=2.1'`.
+- **Font mushaf** berbeda untuk setiap halaman. Aplikasi mengunduhnya sekali per halaman, lalu menyimpannya di HP.
+- **Lokasi** hanya dipakai di HP untuk mencari kota dan arah kiblat. Koordinatnya tidak dikirim ke server mana pun.
+- **Kredit sumber data** ada di layar Tentang Aplikasi. Perbarui layar itu jika menambah sumber baru.
+
+## Tes
+
+```bash
+flutter analyze
+flutter test
+```

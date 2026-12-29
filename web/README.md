@@ -1,58 +1,142 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Salima: Backend
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API Laravel 13 untuk aplikasi Salima. Backend mengambil data dari Quran Foundation, menyimpannya di cache, dan mengelola bookmark serta posisi terakhir dibaca. Gambaran proyek ada di [README utama](../README.md).
 
-## About Laravel
+## Memasang
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Butuh PHP 8.4.1 atau lebih baru, Composer, dan Node.js.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer run setup
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Perintah ini memasang dependensi, membuat `.env`, menjalankan migrasi, dan membangun aset halaman landing. Setelah itu, isi kredensial di `.env` dan jalankan server:
 
-## Contributing
+```bash
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Konfigurasi `.env`
 
-## Code of Conduct
+| Kunci | Keterangan |
+| --- | --- |
+| `QF_ENV` | `prelive` (bawaan) atau `production` |
+| `QF_CLIENT_ID`, `QF_CLIENT_SECRET` | Kredensial Quran Foundation. PRELIVE dan PRODUCTION memakai pasangan yang berbeda. |
+| `QF_RATE_LIMIT` | Batas permintaan `/quran` per menit per IP, bawaannya 120 |
+| `DB_*` | Bawaannya SQLite |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Jangan pernah memasukkan `.env` ke Git.
 
-## Security Vulnerabilities
+Untuk MySQL, buat databasenya lebih dulu, ubah `.env`, lalu jalankan `php artisan migrate`:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=salima-backbone
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-## License
+### Mengisi data
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan quran:mushaf-sync
+php artisan quran:search-sync
+```
+
+Yang pertama mengisi `/quran/mushafs`, yang kedua membuat indeks untuk `/quran/search`. Endpoint lain berjalan tanpa keduanya.
+
+**PRELIVE hanya memuat surah 1 dan 2.** Data lengkap 114 surah memerlukan `QF_ENV=production`. Setiap kali `QF_ENV` berubah, mulai ulang server lalu jalankan lagi kedua perintah di atas, karena isi database tidak dipisah per environment.
+
+## Endpoint
+
+Semua alamat diawali `/api/v1`.
+
+### Sistem dan akun
+
+| Metode | Alamat | Fungsi |
+| --- | --- | --- |
+| GET | `/health` | Status server |
+| POST | `/auth/guest` | Membuat akun tamu dan tokennya. Token hanya dikirim sekali. |
+
+### Al-Qur'an
+
+Semuanya `GET` dan tidak memerlukan token.
+
+| Alamat | Fungsi |
+| --- | --- |
+| `/quran/chapters` | Daftar surah. `language`: `id` (bawaan), `en`, `ar`, `ms` |
+| `/quran/pages/{page}` | Halaman mushaf 1 sampai 604, beserta URL font-nya |
+| `/quran/verses/by-chapter/{chapter}` | Ayat per surah. `page`, `per_page` (maksimum 50) |
+| `/quran/verses/by-key/{verseKey}` | Satu ayat, misalnya `2:255` |
+| `/quran/verses/by-page/{page}` | Ayat per halaman |
+| `/quran/search` | Pencarian ayat. `q` (wajib), `translation`, `chapter`, `page`, `per_page` |
+| `/quran/navigation` | Semua jenis navigasi |
+| `/quran/navigation/{type}` | `juzs`, `hizbs`, `rub-el-hizbs`, `manzils`, atau `rukus` |
+| `/quran/navigation/{type}/{number}/verses` | Ayat dalam satu bagian. `page`, `per_page`, `words` |
+| `/quran/mushafs` | Daftar mushaf dan status sinkronisasinya |
+| `/quran/mushafs/{id}` | Detail mushaf |
+| `/quran/mushafs/{id}/pages` | Pemetaan halaman |
+| `/quran/mushafs/{id}/pages/{page}` | Pemetaan satu halaman |
+| `/quran/resources/translations` | Katalog terjemahan. `language` |
+| `/quran/resources/tafsirs` | Katalog tafsir. `language` |
+| `/quran/resources/recitations` | Katalog qari untuk audio per ayat |
+| `/quran/resources/chapter-reciters` | Katalog qari untuk audio satu surah penuh |
+| `/quran/resources/languages` | Katalog bahasa |
+| `/quran/recitations/{id}/verses/{verseKey}` | Audio satu ayat |
+| `/quran/recitations/{id}/chapters/{chapter}/verses` | Audio semua ayat dalam satu surah, berurutan |
+| `/quran/chapter-reciters/{id}/chapters/{chapter}` | Audio satu surah penuh |
+
+Ketiga endpoint `verses/by-*` menerima `translations` dan `tafsirs` berisi ID yang dipisahkan koma, misalnya `?translations=33,85&tafsirs=169`.
+
+ID dari `recitations` dan `chapter-reciters` **tidak dapat dipertukarkan**, karena berasal dari dua katalog yang berbeda.
+
+### Data pengguna
+
+Memerlukan header `Authorization: Bearer <token>` dari `/auth/guest`.
+
+| Metode | Alamat | Fungsi |
+| --- | --- | --- |
+| GET | `/me/quran/bookmarks` | Daftar bookmark |
+| PUT | `/me/quran/bookmarks/{verseKey}` | Menyimpan bookmark |
+| DELETE | `/me/quran/bookmarks/{verseKey}` | Menghapus bookmark |
+| POST | `/me/quran/bookmarks/sync` | Mengirim perubahan yang dibuat saat offline (`changes`, maksimum 500) |
+| GET | `/me/quran/last-read` | Posisi terakhir dibaca, atau `null` |
+| PUT | `/me/quran/last-read` | Menyimpan posisi (`verse_key`, `page_number`, `updated_at`) |
+
+Jika ada dua perubahan, `updated_at` yang terbaru menang. Waktunya wajib ISO 8601 dengan zona waktu, misalnya `2026-12-29T04:24:05Z`.
+
+### Bentuk respons
+
+Endpoint dari Quran Foundation juga menyertakan `provider`.
+
+```json
+{ "success": true, "provider": "quran_foundation", "data": {} }
+```
+
+```json
+{ "success": false, "message": "Nomor surah harus antara 1 sampai 114." }
+```
+
+| Status | Arti |
+| --- | --- |
+| 401 | Token tidak ada atau tidak berlaku |
+| 404 | Data, qari, atau audio tidak ditemukan |
+| 422 | Input tidak valid. Rinciannya bisa ada di `errors`. |
+| 429 | Terlalu banyak permintaan |
+| 502 | Quran Foundation gagal menjawab |
+| 503 | Indeks pencarian belum dibuat |
+
+## Tes
+
+```bash
+composer test
+```
+
+Tes memakai SQLite di memori dan tidak memerlukan kredensial. Tes halaman landing memerlukan aset dari `npm run build`.
+
+## Sebelum produksi
+
+- Atur trusted proxies jika server berada di balik proxy atau CDN, karena batas permintaan dihitung per IP.
+- Setel `APP_ENV=production` dan `APP_DEBUG=false`.
