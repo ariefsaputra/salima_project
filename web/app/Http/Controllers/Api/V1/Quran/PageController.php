@@ -48,6 +48,7 @@ class PageController extends Controller
                     'id' => 1,
                     'name' => 'QCF V2 Madinah',
                     'page' => $page,
+                    'font' => $this->font($page),
                 ],
                 'data' => $data,
             ]);
@@ -59,5 +60,21 @@ class PageController extends Controller
                 'message' => 'Gagal mengambil halaman mushaf.',
             ], 502);
         }
+    }
+
+    /**
+     * Font QCF V2 berbeda untuk setiap halaman. Aplikasi mengunduhnya langsung
+     * dari CDN provider: lisensinya melarang berkas font ditawarkan terpisah
+     * lewat API sendiri, jadi backend hanya memberi URL-nya. TTF dipakai karena
+     * Flutter tidak dapat memuat WOFF/WOFF2.
+     */
+    private function font(int $page): array
+    {
+        return [
+            'format' => 'ttf',
+            'url' => rtrim(config('services.quran_foundation.font_base_url'), '/')
+                . "/quran/hafs/v2/ttf/p{$page}.ttf",
+            'attribution' => 'Quran fonts provided by Quran Foundation.',
+        ];
     }
 }

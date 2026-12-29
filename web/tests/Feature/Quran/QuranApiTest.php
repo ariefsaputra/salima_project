@@ -240,6 +240,45 @@ class QuranApiTest extends TestCase
         Http::assertSentCount(2);
     }
 
+    public function test_page_gives_the_font_of_that_page(): void
+    {
+        $this->fakeProvider(3);
+
+        $this->getJson('/api/v1/quran/pages/604')
+            ->assertOk()
+            ->assertJsonPath('mushaf.page', 604)
+            ->assertJsonPath('mushaf.font', [
+                'format' => 'ttf',
+                'url' => 'https://verses.quran.foundation/fonts/quran/hafs/v2/ttf/p604.ttf',
+                'attribution' => 'Quran fonts provided by Quran Foundation.',
+            ]);
+    }
+
+    public function test_chapter_meanings_follow_the_language(): void
+    {
+        Http::preventStrayRequests();
+        Http::fake([
+            'auth.test/*' => Http::response(['access_token' => 'token', 'expires_in' => 3600]),
+            'api.test/*language=id*' => Http::response(['chapters' => [
+                ['id' => 62, 'translated_name' => ['language_name' => 'indonesian', 'name' => "Hari Jum\\'at"]],
+            ]]),
+            'api.test/*language=ar*' => Http::response(['chapters' => [
+                ['id' => 62, 'translated_name' => ['language_name' => 'arabic', 'name' => 'سورة الجمعة']],
+            ]]),
+        ]);
+
+        $this->getJson('/api/v1/quran/chapters')
+            ->assertOk()
+            ->assertJsonPath('data.chapters.0.translated_name.language_name', 'indonesian')
+            ->assertJsonPath('data.chapters.0.translated_name.name', "Hari Jum'at");
+        $this->getJson('/api/v1/quran/chapters?language=ar')
+            ->assertOk()
+            ->assertJsonPath('data.chapters.0.translated_name.name', 'سورة الجمعة');
+        $this->getJson('/api/v1/quran/chapters?language=fr')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('language');
+    }
+
     public function test_navigation_accepts_textual_booleans(): void
     {
         $this->fakeProvider(3);
