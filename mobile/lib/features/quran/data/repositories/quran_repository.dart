@@ -22,17 +22,18 @@ class QuranRepository {
   final JsonCache _cache;
 
   /// Halaman yang baru dipakai, termasuk yang masih diunduh.
-  final _recentPages = <int, Future<List<MushafWord>>>{};
+  final _recentPages = <int, Future<MushafPageData>>{};
 
   Future<List<Surah>> getSurahs({bool forceRefresh = false}) {
     return _load(
       key: 'chapters',
       path: '/quran/chapters',
       maxAge: forceRefresh ? Duration.zero : _surahsMaxAge,
-      parse: (data) => [
-        for (final item in data['chapters'] as List)
+      parse: (json) => [
+        for (final item in _data(json)['chapters'] as List)
           Surah.fromJson(item as Map<String, dynamic>),
       ],
+      isEmpty: (items) => items.isEmpty,
     );
   }
 
@@ -42,12 +43,18 @@ class QuranRepository {
   /// selalu ikut dibaca, dan kegagalannya tidak boleh diabaikan: halaman bisa
   /// tampil utuh padahal kehilangan ayat.
   Future<MushafPage> getPage(int page, List<Surah> surahs) async {
-    final words = await Future.wait([
+    final parts = await Future.wait([
       for (var number = page - 1; number <= page + 1; number++)
-        if (number >= 1 && number <= MushafPage.totalPages) _pageWords(number),
+        if (number >= 1 && number <= MushafPage.totalPages) _pageData(number),
     ]);
 
-    return MushafPage.build(page, words.expand((part) => part), surahs);
+    return MushafPage.build(
+      page,
+      parts.expand((part) => part.words),
+      surahs,
+      // Glyph halaman ini hanya cocok dengan font halaman ini.
+      font: parts[page == 1 ? 0 : 1].font,
+    );
   }
 
   /// Bagian ke-[chunk] (mulai dari 1) dari ayat sebuah surah.
@@ -61,21 +68,22 @@ class QuranRepository {
         'per_page': ayahsPerChunk,
       },
       maxAge: _pagesMaxAge,
-      parse: (data) => [
-        for (final verse in data['verses'] as List)
+      parse: (json) => [
+        for (final verse in _data(json)['verses'] as List)
           QuranAyah.fromJson(verse as Map<String, dynamic>),
       ],
+      isEmpty: (items) => items.isEmpty,
     );
   }
 
-  Future<List<MushafWord>> _pageWords(int page) {
+  Future<MushafPageData> _pageData(int page) {
     // Dihapus lalu disisipkan lagi supaya urutannya menurut pemakaian.
-    final words = _recentPages.remove(page) ?? _fetchPageWords(page);
+    final words = _recentPages.remove(page) ?? _fetchPageData(page);
     _recentPages[page] = words;
     words.ignore();
     words.then((value) {
       // Halaman kosong berarti belum tersedia, jadi dicoba lagi nanti.
-      if (value.isEmpty) _forget(page, words);
+      if (value.words.isEmpty) _forget(page, words);
     }, onError: (_) => _forget(page, words));
 
     if (_recentPages.length > _pagesInMemory) {
@@ -85,39 +93,47 @@ class QuranRepository {
     return words;
   }
 
-  void _forget(int page, Future<List<MushafWord>> words) {
+  void _forget(int page, Future<MushafPageData> words) {
     if (identical(_recentPages[page], words)) _recentPages.remove(page);
   }
 
-  Future<List<MushafWord>> _fetchPageWords(int page) async {
+  Future<MushafPageData> _fetchPageData(int page) async {
     try {
       return await _load(
         key: 'page_$page',
         path: '/quran/pages/$page',
         maxAge: _pagesMaxAge,
-        parse: (data) => [
-          for (final verse in data['verses'] as List)
+        parse: (json) => MushafPageData([
+          for (final verse in _data(json)['verses'] as List)
             ...MushafWord.listFromVerse(verse as Map<String, dynamic>),
-        ],
+        ], font: MushafFontSource.fromJson((json['mushaf'] as Map?)?['font'])),
+        isEmpty: (page) => page.words.isEmpty,
+        // Tersimpan sebelum backend mengirim font mushaf.
+        isOutdated: (page) => page.font == null,
       );
     } on ApiException catch (error) {
-      if (error.statusCode == 404) return const [];
+      if (error.statusCode == 404) return const MushafPageData([]);
       rethrow;
     }
   }
 
+  static Map<String, dynamic> _data(Map<String, dynamic> json) =>
+      json['data'] as Map<String, dynamic>;
+
   /// Memakai cache yang masih baru, lalu server, lalu cache lama jika server
   /// tidak dapat menjawab. Hasil kosong tidak disimpan, karena PRELIVE belum
   /// memuat seluruh Quran.
-  Future<List<T>> _load<T>({
+  Future<T> _load<T>({
     required String key,
     required String path,
     required Duration maxAge,
-    required List<T> Function(Map<String, dynamic> data) parse,
+    required T Function(Map<String, dynamic> json) parse,
+    required bool Function(T value) isEmpty,
+    bool Function(T value)? isOutdated,
     Map<String, dynamic>? query,
   }) async {
     final cached = await _cache.read(key);
-    List<T>? stale;
+    T? stale;
 
     if (cached != null) {
       try {
@@ -126,20 +142,24 @@ class QuranRepository {
         // Format lama atau rusak: ambil ulang dari server.
       }
     }
-    if (stale != null && !cached!.isOlderThan(maxAge)) return stale;
+    if (stale != null &&
+        !cached!.isOlderThan(maxAge) &&
+        !(isOutdated?.call(stale) ?? false)) {
+      return stale;
+    }
 
     try {
-      final data = await _api.get(path, queryParameters: query);
-      final List<T> items;
+      final json = await _api.get(path, queryParameters: query);
+      final T value;
 
       try {
-        items = parse(data);
+        value = parse(json);
       } catch (_) {
         throw const ApiException('Data Quran dari server tidak sesuai.');
       }
 
-      if (items.isNotEmpty) await _cache.write(key, data);
-      return items;
+      if (!isEmpty(value)) await _cache.write(key, json);
+      return value;
     } on ApiException {
       if (stale != null) return stale;
       rethrow;

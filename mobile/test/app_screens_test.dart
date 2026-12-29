@@ -10,6 +10,7 @@ import 'package:salima/features/home/presentation/widgets/prayer_time_card.dart'
 import 'package:salima/features/prayer/data/models/prayer_schedule.dart';
 import 'package:salima/features/prayer/presentation/providers/prayer_provider.dart';
 import 'package:salima/features/quran/data/repositories/last_read_repository.dart';
+import 'package:salima/features/quran/presentation/providers/quran_provider.dart';
 import 'package:salima/features/quran/presentation/widgets/mushaf_page_view.dart';
 import 'package:salima/features/splash/splash_screen.dart';
 import 'package:salima/main.dart';
@@ -61,6 +62,7 @@ void main() {
         overrides: [
           apiClientProvider.overrideWithValue(backend.client),
           jsonCacheProvider.overrideWithValue(MemoryCache()),
+          mushafFontLoaderProvider.overrideWithValue(BundledFontsOnly()),
           todayPrayerScheduleProvider.overrideWith((ref) async => _schedule),
         ],
         child: home == null
@@ -132,6 +134,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Al-Baqarah · Ayat 2'), findsOneWidget);
     expect(textContaining('tidak ada keraguan padanya'), findsOneWidget);
+    expect(textContaining('provided by Quran Foundation'), findsOneWidget);
     await tester.tap(find.text('Tandai terakhir dibaca'));
     await tester.pumpAndSettle();
 

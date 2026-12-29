@@ -9,15 +9,13 @@ import '../../data/models/surah.dart';
 
 /// Font yang dipakai untuk satu halaman mushaf.
 class MushafFont {
-  const MushafFont._(this.family, {required this.isQcf});
+  /// [family] harus font QCF V2 milik halaman yang ditampilkan: glyph yang sama
+  /// menghasilkan kata lain di font halaman lain.
+  const MushafFont.qcf(this.family) : isQcf = true;
 
-  /// Glyph QCF V2 berbeda untuk setiap halaman, dan baru halaman 1 yang
-  /// disertakan. Halaman lain memakai teks Uthmani Hafs dengan susunan baris
-  /// yang sama, karena glyph dengan font halaman lain menampilkan kata yang
-  /// salah.
-  factory MushafFont.forPage(int page) => page == 1
-      ? const MushafFont._('QcfPage1', isQcf: true)
-      : const MushafFont._(uthmani, isQcf: false);
+  /// Teks Uthmani Hafs dengan susunan baris yang sama, selama font halamannya
+  /// belum ada.
+  const MushafFont.fallback() : family = uthmani, isQcf = false;
 
   static const uthmani = 'UthmanicHafs';
 
@@ -31,6 +29,7 @@ class MushafPageView extends StatelessWidget {
   const MushafPageView({
     super.key,
     required this.page,
+    required this.font,
     this.selectedVerse,
     this.onVerseTap,
   });
@@ -45,12 +44,12 @@ class MushafPageView extends StatelessWidget {
   static const _justifyFrom = 0.7;
 
   final MushafPage page;
+  final MushafFont font;
   final String? selectedVerse;
   final ValueChanged<MushafWord>? onVerseTap;
 
   @override
   Widget build(BuildContext context) {
-    final font = MushafFont.forPage(page.number);
     final widths = [
       for (final line in page.lines)
         line is WordsLine ? _measure(line.words, font) : 0.0,

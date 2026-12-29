@@ -22,7 +22,7 @@ class ApiClient {
 
   final Dio dio;
 
-  /// Mengembalikan isi `data` dari respons.
+  /// Mengembalikan seluruh amplop, dengan `data` yang pasti berupa objek.
   Future<Map<String, dynamic>> get(
     String path, {
     Map<String, dynamic>? queryParameters,
@@ -59,7 +59,7 @@ class ApiClient {
     if (body is Map<String, dynamic> &&
         body['success'] == true &&
         body['data'] is Map<String, dynamic>) {
-      return body['data'] as Map<String, dynamic>;
+      return body;
     }
 
     throw const ApiException('Respons server Salima tidak sesuai.');

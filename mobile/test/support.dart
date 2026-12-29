@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:salima/core/network/api_client.dart';
 import 'package:salima/core/storage/json_cache.dart';
+import 'package:salima/features/quran/data/repositories/mushaf_font_loader.dart';
 
 Object? readFixture(String name) =>
     jsonDecode(File('test/fixtures/$name.json').readAsStringSync());
@@ -27,6 +28,7 @@ class FakeBackend implements HttpClientAdapter {
   final requests = <String>[];
 
   bool offline = false;
+  bool sendsFonts = true;
   final failing = <String, (int, Object)>{};
 
   late final client = ApiClient(
@@ -51,7 +53,22 @@ class FakeBackend implements HttpClientAdapter {
     requests.add(path);
 
     final (status, body) =
-        failing[path] ?? (200, {'success': true, 'data': _data(options)});
+        failing[path] ??
+        (
+          200,
+          {
+            'success': true,
+            'data': _data(options),
+            if (sendsFonts && path.startsWith('/quran/pages/'))
+              'mushaf': {
+                'font': {
+                  'format': 'ttf',
+                  'url': 'https://cdn.test/p${path.split('/').last}.ttf',
+                  'attribution': 'Quran fonts provided by Quran Foundation.',
+                },
+              },
+          },
+        );
 
     return ResponseBody.fromString(
       jsonEncode(body),
@@ -79,4 +96,15 @@ class FakeBackend implements HttpClientAdapter {
 
   @override
   void close({bool force = false}) {}
+}
+
+/// Tanpa unduhan: hanya font halaman 1 yang ada, sisanya memakai cadangan.
+class BundledFontsOnly extends MushafFontLoader {
+  final requested = <int, String?>{};
+
+  @override
+  Future<String?> load(int page, String? url) {
+    requested[page] = url;
+    return super.load(page, null);
+  }
 }

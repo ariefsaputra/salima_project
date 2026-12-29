@@ -146,6 +146,27 @@ void main() {
     ]);
   });
 
+  test('halaman memakai font miliknya, bukan font tetangganya', () async {
+    for (final number in [1, 2, 564, 604]) {
+      final page = await repository().getPage(number, surahs);
+      expect(page.font!.url, 'https://cdn.test/p$number.ttf');
+    }
+  });
+
+  test('halaman tersimpan tanpa font diperbarui, tetapi tetap terbuka '
+      'saat offline', () async {
+    backend.sendsFonts = false;
+    await repository().getPage(2, surahs);
+
+    backend.offline = true;
+    expect((await repository().getPage(2, surahs)).font, isNull);
+
+    backend
+      ..offline = false
+      ..sendsFonts = true;
+    expect((await repository().getPage(2, surahs)).font, isNotNull);
+  });
+
   test('ayat dan terjemahan tanpa catatan kaki', () async {
     final ayahs = await repository().getAyahs(2, 1);
 

@@ -5,7 +5,9 @@ import '../../../../core/storage/json_cache.dart';
 import '../../data/models/quran_ayah.dart';
 import '../../data/models/quran_page.dart';
 import '../../data/models/surah.dart';
+import '../../data/repositories/mushaf_font_loader.dart';
 import '../../data/repositories/quran_repository.dart';
+import '../widgets/mushaf_page_view.dart';
 
 final quranRepositoryProvider = Provider<QuranRepository>((ref) {
   return QuranRepository(
@@ -37,6 +39,25 @@ final mushafPageProvider = FutureProvider.autoDispose.family<MushafPage, int>((
   final repository = ref.watch(quranRepositoryProvider);
   final surahs = await ref.watch(surahListProvider.future);
   return repository.getPage(page, surahs);
+});
+
+final mushafFontLoaderProvider = Provider<MushafFontLoader>(
+  (ref) => MushafFontLoader(),
+);
+
+/// Font untuk halaman yang sudah termuat. Bacaan tidak menunggu unduhan yang
+/// lambat: unduhannya tetap berjalan dan dipakai saat halaman dibuka lagi.
+final mushafFontProvider = FutureProvider.autoDispose.family<MushafFont, int>((
+  ref,
+  number,
+) async {
+  final loader = ref.watch(mushafFontLoaderProvider);
+  final page = await ref.watch(mushafPageProvider(number).future);
+  final family = await loader
+      .load(number, page.font?.url)
+      .timeout(const Duration(seconds: 5), onTimeout: () => null);
+
+  return family == null ? const MushafFont.fallback() : MushafFont.qcf(family);
 });
 
 /// Ayat suatu surah per 50 ayat. Kuncinya `(surah, bagian)`.

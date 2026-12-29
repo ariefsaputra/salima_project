@@ -47,6 +47,33 @@ class MushafWord {
   }
 }
 
+/// Berkas font QCF V2 untuk satu halaman.
+class MushafFontSource {
+  const MushafFontSource({required this.url, required this.attribution});
+
+  final String url;
+  final String attribution;
+
+  static MushafFontSource? fromJson(Object? json) {
+    if (json is! Map || json['format'] != 'ttf') return null;
+    final url = json['url'];
+    if (url is! String || !url.startsWith('https://')) return null;
+
+    return MushafFontSource(
+      url: url,
+      attribution: json['attribution']?.toString() ?? '',
+    );
+  }
+}
+
+/// Isi satu respons halaman. Sebagian katanya bisa milik halaman tetangga.
+class MushafPageData {
+  const MushafPageData(this.words, {this.font});
+
+  final List<MushafWord> words;
+  final MushafFontSource? font;
+}
+
 sealed class MushafLine {
   const MushafLine();
 }
@@ -73,12 +100,15 @@ class MissingLine extends MushafLine {
 }
 
 class MushafPage {
-  const MushafPage({required this.number, required this.lines});
+  const MushafPage({required this.number, required this.lines, this.font});
 
   static const int totalPages = 604;
 
   final int number;
   final List<MushafLine> lines;
+
+  /// Null jika backend belum mengirimnya.
+  final MushafFontSource? font;
 
   /// Halaman 1 dan 2 hanya berisi 8 baris, selebihnya 15.
   static int lineCount(int page) => page <= 2 ? 8 : 15;
@@ -98,8 +128,9 @@ class MushafPage {
   factory MushafPage.build(
     int number,
     Iterable<MushafWord> words,
-    List<Surah> surahs,
-  ) {
+    List<Surah> surahs, {
+    MushafFontSource? font,
+  }) {
     final sorted = words.where((word) => word.pageNumber == number).toList()
       ..sort((a, b) {
         if (a.surahNumber != b.surahNumber) {
@@ -153,6 +184,7 @@ class MushafPage {
 
     return MushafPage(
       number: number,
+      font: font,
       lines: [
         for (var line = 1; line <= count; line++)
           slots[line] ?? const MissingLine(),
