@@ -7,6 +7,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../data/models/quran_ayah.dart';
 import '../../data/models/surah.dart';
 import '../providers/quran_provider.dart';
+import '../widgets/bookmark_button.dart';
 import '../widgets/mushaf_page_view.dart';
 import '../widgets/quran_message.dart';
 import 'quran_reader_screen.dart';
@@ -170,12 +171,18 @@ class _AyahItem extends ConsumerWidget {
             children: [
               Text('Ayat $ayahNumber', style: text.bodySmall),
               const Spacer(),
-              if (ayah.value case final value?)
+              if (ayah.value case final value?) ...[
+                BookmarkButton(
+                  surahNumber: surahNumber,
+                  ayahNumber: ayahNumber,
+                  pageNumber: value.pageNumber,
+                ),
                 IconButton(
                   tooltip: 'Buka ayat $ayahNumber di mushaf',
                   icon: const Icon(Icons.auto_stories_outlined, size: 20),
                   onPressed: () => onOpenMushaf(value),
                 ),
+              ],
             ],
           ),
           ...ayah.when(

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:salima/core/network/api_client.dart';
 import 'package:salima/core/storage/json_cache.dart';
+import 'package:salima/core/storage/secure_store.dart';
 import 'package:salima/core/theme/app_theme.dart';
 import 'package:salima/features/home/presentation/home_screen.dart';
 import 'package:salima/features/home/presentation/widgets/prayer_time_card.dart';
@@ -62,6 +63,7 @@ void main() {
         overrides: [
           apiClientProvider.overrideWithValue(backend.client),
           jsonCacheProvider.overrideWithValue(MemoryCache()),
+          secureStoreProvider.overrideWithValue(MemorySecureStore()),
           mushafFontLoaderProvider.overrideWithValue(BundledFontsOnly()),
           todayPrayerScheduleProvider.overrideWith((ref) async => _schedule),
         ],
@@ -146,6 +148,91 @@ void main() {
     await tester.pumpAndSettle();
     await openFromHome(tester, 'Ayat 2 • Halaman 2');
     expect((await LastReadRepository().getLastRead())!.ayahNumber, 2);
+  });
+
+  testWidgets('bookmark disimpan, dibuka, dihapus, dan diurungkan', (
+    tester,
+  ) async {
+    await pumpApp(tester, home: const HomeScreen());
+    expect(find.text('Belum ada ayat tersimpan'), findsOneWidget);
+    // Membaca saja tidak membuat akun di server.
+    expect(backend.accounts, isEmpty);
+
+    await openFromHome(tester, 'Mulai Baca dari Awal');
+    await tester.fling(find.byType(PageView), const Offset(300, 0), 1000);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('هُدٗى').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Simpan bookmark'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ayat disimpan ke bookmark.'), findsOneWidget);
+    expect(
+      tester
+          .widget<MushafPageView>(find.byType(MushafPageView))
+          .bookmarkedVerses,
+      {'2:2'},
+    );
+    expect(backend.bookmarksOf('token-1'), {'2:2'});
+
+    Navigator.of(tester.element(find.byType(PageView))).pop();
+    await tester.pumpAndSettle();
+    expect(find.text('1 ayat'), findsOneWidget);
+
+    await openFromHome(tester, 'Bookmark');
+    expect(find.text('Al-Baqarah · Ayat 2'), findsOneWidget);
+    expect(find.text('Halaman 2'), findsOneWidget);
+    expect(textContaining('tidak ada keraguan padanya'), findsOneWidget);
+
+    await tester.tap(find.text('Al-Baqarah · Ayat 2'));
+    await tester.pumpAndSettle();
+    expect(find.text('Juz 1 · Halaman 2'), findsOneWidget);
+    await tester.tap(find.text('هُدٗى').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Hapus bookmark'), findsOneWidget);
+    Navigator.of(tester.element(find.text('Hapus bookmark'))).pop();
+    await tester.pumpAndSettle();
+    Navigator.of(tester.element(find.byType(PageView))).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Hapus bookmark Al-Baqarah · Ayat 2'));
+    await tester.pumpAndSettle();
+    expect(find.text('Belum ada bookmark'), findsOneWidget);
+    expect(backend.bookmarksOf('token-1'), isEmpty);
+
+    await tester.tap(find.text('Urungkan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Al-Baqarah · Ayat 2'), findsOneWidget);
+    expect(backend.bookmarksOf('token-1'), {'2:2'});
+  });
+
+  testWidgets('bookmark dari detail surah saat server mati', (tester) async {
+    backend.failing['/auth/guest'] = (503, {'success': false});
+    await pumpApp(tester, home: const HomeScreen());
+    await openFromHome(tester, 'Daftar Surah');
+    await tester.tap(find.text('Al-Baqarah'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Simpan bookmark ayat 1'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Hapus bookmark ayat 1'), findsOneWidget);
+
+    Navigator.of(
+      tester.element(find.text('Madaniyah · 286 Ayat')),
+    ).popUntil((route) => route.isFirst);
+    await tester.pumpAndSettle();
+    await openFromHome(tester, 'Bookmark');
+    expect(textContaining('tersimpan di HP'), findsOneWidget);
+
+    // Tarik untuk mencoba lagi.
+    backend.failing.clear();
+    await tester.fling(
+      find.text('Al-Baqarah · Ayat 1'),
+      const Offset(0, 400),
+      1000,
+    );
+    await tester.pumpAndSettle();
+    expect(textContaining('tersimpan di HP'), findsNothing);
+    expect(backend.bookmarksOf('token-1'), {'2:1'});
   });
 
   testWidgets('detail surah menampilkan terjemahan', (tester) async {

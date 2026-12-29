@@ -26,15 +26,39 @@ class ApiClient {
   Future<Map<String, dynamic>> get(
     String path, {
     Map<String, dynamic>? queryParameters,
+  }) => _send<Map<String, dynamic>>(
+    path,
+    method: 'GET',
+    queryParameters: queryParameters,
+  );
+
+  /// Mengembalikan seluruh amplop. `data` bisa berupa objek atau daftar.
+  Future<Map<String, dynamic>> post(
+    String path, {
+    Map<String, dynamic>? body,
+    String? token,
+  }) => _send<Object>(path, method: 'POST', body: body, token: token);
+
+  Future<Map<String, dynamic>> _send<T extends Object>(
+    String path, {
+    required String method,
+    Map<String, dynamic>? queryParameters,
+    Map<String, dynamic>? body,
+    String? token,
   }) async {
-    final Object? body;
+    final Object? result;
 
     try {
-      final response = await dio.get<Object?>(
+      final response = await dio.request<Object?>(
         path,
+        data: body,
         queryParameters: queryParameters,
+        options: Options(
+          method: method,
+          headers: {if (token != null) 'Authorization': 'Bearer $token'},
+        ),
       );
-      body = response.data;
+      result = response.data;
     } on DioException catch (error) {
       final response = error.response;
 
@@ -56,10 +80,10 @@ class ApiClient {
       );
     }
 
-    if (body is Map<String, dynamic> &&
-        body['success'] == true &&
-        body['data'] is Map<String, dynamic>) {
-      return body;
+    if (result is Map<String, dynamic> &&
+        result['success'] == true &&
+        result['data'] is T) {
+      return result;
     }
 
     throw const ApiException('Respons server Salima tidak sesuai.');
