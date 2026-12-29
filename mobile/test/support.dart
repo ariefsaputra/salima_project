@@ -49,7 +49,13 @@ class FakeBackend implements HttpClientAdapter {
   final accounts = <String, Map<String, Map<String, dynamic>>>{};
   int _accountsCreated = 0;
 
-  /// Dipanggil setelah permintaan sinkronisasi diterima, sebelum dijawab.
+  /// Posisi baca per token.
+  final lastReads = <String, Map<String, dynamic>>{};
+
+  /// Jam server. Waktu dari HP yang lebih maju dibatasi ke sini.
+  String serverTime = '2100-01-01T00:00:00.000Z';
+
+  /// Dipanggil setelah data pengguna diterima, sebelum dijawab.
   Future<void> Function()? beforeSyncReply;
 
   Set<String> bookmarksOf(String token) => {
@@ -118,15 +124,23 @@ class FakeBackend implements HttpClientAdapter {
         },
       );
     }
-    if (options.path != '/me/quran/bookmarks/sync') return null;
+    if (!options.path.startsWith('/me/')) return null;
 
     final header = options.headers['Authorization'] as String? ?? '';
-    final bookmarks = accounts[header.replaceFirst('Bearer ', '')];
+    final token = header.replaceFirst('Bearer ', '');
+    final bookmarks = accounts[token];
     if (bookmarks == null) {
       return (
         401,
         {'success': false, 'message': 'Token tidak ada atau tidak berlaku.'},
       );
+    }
+
+    if (options.path == '/me/quran/last-read') {
+      if (options.method == 'PUT') _saveLastRead(token, options.data as Map);
+      final reply = lastReads[token];
+      await beforeSyncReply?.call();
+      return (200, {'success': true, 'data': reply});
     }
 
     final changes = (options.data as Map)['changes'] as List;
@@ -147,6 +161,23 @@ class FakeBackend implements HttpClientAdapter {
     ];
     await beforeSyncReply?.call();
     return (200, {'success': true, 'data': reply});
+  }
+
+  void _saveLastRead(String token, Map<dynamic, dynamic> change) {
+    var time = change['updated_at'] as String;
+    if (time.compareTo(serverTime) > 0) time = serverTime;
+    final known = lastReads[token]?['updated_at'] as String?;
+    if (known != null && time.compareTo(known) < 0) return;
+
+    final key = change['verse_key'] as String;
+    final [chapter, verse] = key.split(':').map(int.parse).toList();
+    lastReads[token] = {
+      'verse_key': key,
+      'chapter_id': chapter,
+      'verse_number': verse,
+      'page_number': change['page_number'],
+      'updated_at': time,
+    };
   }
 
   Object? _data(RequestOptions options) {

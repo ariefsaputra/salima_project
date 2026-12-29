@@ -139,15 +139,21 @@ void main() {
     await tester.tap(find.text('Tandai terakhir dibaca'));
     await tester.pumpAndSettle();
 
-    final saved = await LastReadRepository().getLastRead();
+    final saved = await LastReadRepository(backend.client).getLastRead();
     expect((saved!.surahNumber, saved.ayahNumber, saved.pageNumber), (2, 2, 2));
     expect(saved.updatedAt.isUtc, isTrue);
+    expect(backend.accounts, hasLength(1));
+    expect(backend.lastReads['token-1']!['verse_key'], '2:2');
+    expect(backend.lastReads['token-1']!['page_number'], 2);
 
     // Membuka lagi halaman yang sama tidak menimpa ayat yang ditandai.
     Navigator.of(tester.element(find.byType(PageView))).pop();
     await tester.pumpAndSettle();
     await openFromHome(tester, 'Ayat 2 • Halaman 2');
-    expect((await LastReadRepository().getLastRead())!.ayahNumber, 2);
+    expect(
+      (await LastReadRepository(backend.client).getLastRead())!.ayahNumber,
+      2,
+    );
   });
 
   testWidgets('bookmark disimpan, dibuka, dihapus, dan diurungkan', (
@@ -155,7 +161,7 @@ void main() {
   ) async {
     await pumpApp(tester, home: const HomeScreen());
     expect(find.text('Belum ada ayat tersimpan'), findsOneWidget);
-    // Membaca saja tidak membuat akun di server.
+    // Membuka aplikasi saja tidak membuat akun di server.
     expect(backend.accounts, isEmpty);
 
     await openFromHome(tester, 'Mulai Baca dari Awal');
@@ -257,7 +263,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Juz 1 · Halaman 3'), findsOneWidget);
-    expect((await LastReadRepository().getLastRead())!.ayahNumber, 6);
+    expect(
+      (await LastReadRepository(backend.client).getLastRead())!.ayahNumber,
+      6,
+    );
   });
 
   testWidgets('juz membuka mushaf di awal juz', (tester) async {
@@ -290,7 +299,7 @@ void main() {
     await openFromHome(tester, 'Buka Mushaf');
 
     expect(find.text('Halaman 1 belum tersedia'), findsOneWidget);
-    expect(await LastReadRepository().getLastRead(), isNull);
+    expect(await LastReadRepository(backend.client).getLastRead(), isNull);
   });
 
   testWidgets('mushaf dapat digulir saat layar lanskap', (tester) async {

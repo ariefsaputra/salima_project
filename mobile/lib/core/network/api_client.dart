@@ -32,6 +32,22 @@ class ApiClient {
     queryParameters: queryParameters,
   );
 
+  /// Seperti [get], untuk data milik pengguna yang mungkin belum ada (null).
+  Future<Map<String, dynamic>> getOwned(String path, {required String token}) =>
+      _send<Map<String, dynamic>?>(path, method: 'GET', token: token);
+
+  /// Mengembalikan seluruh amplop, dengan `data` yang pasti berupa objek.
+  Future<Map<String, dynamic>> put(
+    String path, {
+    Map<String, dynamic>? body,
+    String? token,
+  }) => _send<Map<String, dynamic>>(
+    path,
+    method: 'PUT',
+    body: body,
+    token: token,
+  );
+
   /// Mengembalikan seluruh amplop. `data` bisa berupa objek atau daftar.
   Future<Map<String, dynamic>> post(
     String path, {
@@ -39,7 +55,7 @@ class ApiClient {
     String? token,
   }) => _send<Object>(path, method: 'POST', body: body, token: token);
 
-  Future<Map<String, dynamic>> _send<T extends Object>(
+  Future<Map<String, dynamic>> _send<T extends Object?>(
     String path, {
     required String method,
     Map<String, dynamic>? queryParameters,

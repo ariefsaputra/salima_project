@@ -91,7 +91,7 @@ class BookmarksNotifier extends AsyncNotifier<BookmarkCollection> {
     if (account == null) {
       // Pembaca yang tidak punya bookmark tidak memerlukan akun.
       if (state.requireValue.items.isEmpty) return false;
-      account = await accounts.createGuest();
+      account = await accounts.currentOrGuest();
     }
     if (!ref.mounted) return false;
 
@@ -113,7 +113,7 @@ class BookmarksNotifier extends AsyncNotifier<BookmarkCollection> {
       if (error.statusCode != 401 || !mayRenewAccount) rethrow;
 
       // Token tidak berlaku lagi. Isi HP dikirim ulang ke akun tamu baru.
-      await accounts.forget();
+      await accounts.forget(account);
       return ref.mounted && await _syncOnce(mayRenewAccount: false);
     }
     if (!ref.mounted) return false;

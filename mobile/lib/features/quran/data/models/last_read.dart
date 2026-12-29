@@ -15,6 +15,16 @@ class LastRead {
   final int pageNumber;
   final DateTime updatedAt;
 
+  String get verseKey => '$surahNumber:$ayahNumber';
+
+  LastRead copyWith({DateTime? updatedAt}) => LastRead(
+    surahNumber: surahNumber,
+    ayahNumber: ayahNumber,
+    surahName: surahName,
+    pageNumber: pageNumber,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+
   Map<String, dynamic> toJson() {
     return {
       'surahNumber': surahNumber,
