@@ -1,0 +1,255 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:salima/core/network/api_client.dart';
+import 'package:salima/core/storage/json_cache.dart';
+import 'package:salima/core/theme/app_theme.dart';
+import 'package:salima/features/home/presentation/home_screen.dart';
+import 'package:salima/features/home/presentation/widgets/prayer_time_card.dart';
+import 'package:salima/features/prayer/data/models/prayer_schedule.dart';
+import 'package:salima/features/prayer/presentation/providers/prayer_provider.dart';
+import 'package:salima/features/quran/data/repositories/last_read_repository.dart';
+import 'package:salima/features/quran/presentation/providers/quran_provider.dart';
+import 'package:salima/features/quran/presentation/widgets/mushaf_page_view.dart';
+import 'package:salima/features/splash/splash_screen.dart';
+import 'package:salima/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support.dart';
+
+const _schedule = PrayerSchedule(
+  city: 'KOTA KEDIRI',
+  province: 'JAWA TIMUR',
+  date: '2026-12-29',
+  dateLabel: '',
+  imsak: '03:40',
+  subuh: '03:50',
+  terbit: '05:15',
+  dhuha: '05:45',
+  dzuhur: '11:40',
+  ashar: '15:05',
+  maghrib: '17:55',
+  isya: '19:10',
+);
+
+void main() {
+  late FakeBackend backend;
+
+  setUpAll(() async {
+    for (final (family, asset) in [
+      ('QcfPage1', 'quran/qcf_v2/p1.ttf'),
+      ('UthmanicHafs', 'quran/uthmanic_hafs/Uthmanic_hafs.ttf'),
+    ]) {
+      final loader = FontLoader(family)
+        ..addFont(rootBundle.load('assets/fonts/$asset'));
+      await loader.load();
+    }
+  });
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    backend = FakeBackend();
+  });
+
+  Future<void> pumpApp(WidgetTester tester, {Widget? home}) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          apiClientProvider.overrideWithValue(backend.client),
+          jsonCacheProvider.overrideWithValue(MemoryCache()),
+          mushafFontLoaderProvider.overrideWithValue(BundledFontsOnly()),
+          todayPrayerScheduleProvider.overrideWith((ref) async => _schedule),
+        ],
+        child: home == null
+            ? const SalimaApp()
+            : MaterialApp(theme: AppTheme.light, home: home),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openFromHome(WidgetTester tester, String label) async {
+    await tester.ensureVisible(find.text(label));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(label));
+    await tester.pumpAndSettle();
+  }
+
+  Finder textContaining(String text) => find.textContaining(text);
+
+  testWidgets('aplikasi terbuka dari splash ke Home', (tester) async {
+    await pumpApp(tester);
+    expect(find.byType(SplashScreen), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(textContaining('KOTA KEDIRI'), findsOneWidget);
+  });
+
+  testWidgets('surah dibuka dari daftar lalu tercatat di Home', (tester) async {
+    await pumpApp(tester, home: const HomeScreen());
+    await openFromHome(tester, 'Daftar Surah');
+    expect(find.text('114 Surah'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'an nas');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('An-Nas'));
+    await tester.pumpAndSettle();
+    expect(find.text('Surah belum tersedia'), findsOneWidget);
+    await tester.tap(find.byTooltip('Buka di mushaf'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Al-Ikhlas – An-Nas'), findsOneWidget);
+    expect(find.text('Juz 30 · Halaman 604'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    Navigator.of(
+      tester.element(find.byType(MushafPageView)),
+    ).popUntil((route) => route.isFirst);
+    await tester.pumpAndSettle();
+
+    // Yang tercatat adalah surah yang dipilih, bukan awal halamannya.
+    expect(find.text('An-Nas'), findsOneWidget);
+    expect(find.text('Ayat 1 • Halaman 604'), findsOneWidget);
+  });
+
+  testWidgets('geser halaman dan tandai ayat', (tester) async {
+    await pumpApp(tester, home: const HomeScreen());
+    await openFromHome(tester, 'Mulai Baca dari Awal');
+    expect(find.text('Al-Fatihah'), findsOneWidget);
+
+    // Mushaf maju dengan menggeser ke kanan.
+    await tester.fling(find.byType(PageView), const Offset(300, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('Juz 1 · Halaman 2'), findsOneWidget);
+
+    await tester.tap(find.text('هُدٗى').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Al-Baqarah · Ayat 2'), findsOneWidget);
+    expect(textContaining('tidak ada keraguan padanya'), findsOneWidget);
+    await tester.tap(find.text('Tandai terakhir dibaca'));
+    await tester.pumpAndSettle();
+
+    final saved = await LastReadRepository().getLastRead();
+    expect((saved!.surahNumber, saved.ayahNumber, saved.pageNumber), (2, 2, 2));
+    expect(saved.updatedAt.isUtc, isTrue);
+
+    // Membuka lagi halaman yang sama tidak menimpa ayat yang ditandai.
+    Navigator.of(tester.element(find.byType(PageView))).pop();
+    await tester.pumpAndSettle();
+    await openFromHome(tester, 'Ayat 2 • Halaman 2');
+    expect((await LastReadRepository().getLastRead())!.ayahNumber, 2);
+  });
+
+  testWidgets('detail surah menampilkan terjemahan', (tester) async {
+    await pumpApp(tester, home: const HomeScreen());
+    await openFromHome(tester, 'Daftar Surah');
+    await tester.tap(find.text('Al-Baqarah'));
+    await tester.pumpAndSettle();
+    expect(find.text('Madaniyah · 286 Ayat'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      textContaining('tidak ada keraguan padanya'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.scrollUntilVisible(
+      find.byTooltip('Buka ayat 6 di mushaf'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Buka ayat 6 di mushaf'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Juz 1 · Halaman 3'), findsOneWidget);
+    expect((await LastReadRepository().getLastRead())!.ayahNumber, 6);
+  });
+
+  testWidgets('juz membuka mushaf di awal juz', (tester) async {
+    await pumpApp(tester, home: const HomeScreen());
+    await openFromHome(tester, 'Daftar Surah');
+    await tester.tap(find.text('Juz'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mulai Al-Baqarah ayat 142'), findsOneWidget);
+
+    await tester.tap(find.text('Juz 1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Juz 1 · Halaman 1'), findsOneWidget);
+  });
+
+  testWidgets('halaman gagal dimuat dapat dicoba lagi', (tester) async {
+    backend.offline = true;
+    await pumpApp(tester, home: const HomeScreen());
+    await openFromHome(tester, 'Buka Mushaf');
+    expect(textContaining('Tidak dapat terhubung'), findsOneWidget);
+
+    backend.offline = false;
+    await tester.tap(find.text('Coba lagi'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MushafPageView), findsOneWidget);
+  });
+
+  testWidgets('halaman yang belum ada di server dijelaskan', (tester) async {
+    backend.pages.clear();
+    await pumpApp(tester, home: const HomeScreen());
+    await openFromHome(tester, 'Buka Mushaf');
+
+    expect(find.text('Halaman 1 belum tersedia'), findsOneWidget);
+    expect(await LastReadRepository().getLastRead(), isNull);
+  });
+
+  testWidgets('mushaf dapat digulir saat layar lanskap', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'salima_last_read':
+          '{"surahNumber":2,"ayahNumber":6,"surahName":"Al-Baqarah",'
+          '"pageNumber":3,"updatedAt":"2026-12-29T00:00:00Z"}',
+    });
+    await pumpApp(tester, home: const HomeScreen());
+    await openFromHome(tester, 'Buka Mushaf');
+    tester.view.physicalSize = const Size(2340, 1080);
+    await tester.pumpAndSettle();
+
+    final position = tester
+        .state<ScrollableState>(
+          find.descendant(
+            of: find.byType(MushafPageView),
+            matching: find.byType(Scrollable),
+          ),
+        )
+        .position;
+    expect(position.maxScrollExtent, greaterThan(0));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('kredit font mushaf terlihat dari Home', (tester) async {
+    await pumpApp(tester, home: const HomeScreen());
+    await tester.tap(find.byTooltip('Tentang Aplikasi'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sumber & Lisensi'), findsOneWidget);
+    expect(
+      find.text('Quran fonts provided by Quran Foundation.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('kartu salat menampilkan kota', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: PrayerTimeCard(
+          city: 'KOTA KEDIRI',
+          schedule: [PrayerTimeEntry(name: 'Subuh', time: '03:50')],
+        ),
+      ),
+    );
+    expect(textContaining('KOTA KEDIRI'), findsOneWidget);
+  });
+}

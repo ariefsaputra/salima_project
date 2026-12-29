@@ -48,7 +48,8 @@ class PrayerTimeSection extends ConsumerWidget {
       ),
       data: (schedule) {
         return PrayerTimeCard(
-          isPreview: false,
+          city: schedule.city,
+          onDayChanged: () => ref.invalidate(todayPrayerScheduleProvider),
           schedule: [
             PrayerTimeEntry(name: 'Subuh', time: schedule.subuh),
             PrayerTimeEntry(name: 'Dzuhur', time: schedule.dzuhur),

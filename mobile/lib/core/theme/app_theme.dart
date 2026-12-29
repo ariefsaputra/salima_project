@@ -48,10 +48,7 @@ class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          side: const BorderSide(
-            color: AppColors.border,
-            width: 0.5,
-          ),
+          side: const BorderSide(color: AppColors.border, width: 0.5),
         ),
       ),
 
@@ -101,10 +98,7 @@ class AppTheme {
         thickness: 1,
       ),
 
-      iconTheme: const IconThemeData(
-        color: AppColors.textSecondary,
-        size: 24,
-      ),
+      iconTheme: const IconThemeData(color: AppColors.textSecondary, size: 24),
     );
   }
 }

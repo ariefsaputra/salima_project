@@ -2,9 +2,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../quran/data/models/last_read.dart';
 import '../../../quran/presentation/providers/last_read_provider.dart';
-import '../../../quran/presentation/screens/surah_list_screen.dart';
+import '../../../quran/presentation/screens/quran_reader_screen.dart';
 
 class LastReadCard extends ConsumerWidget {
   const LastReadCard({super.key});
@@ -15,12 +16,9 @@ class LastReadCard extends ConsumerWidget {
 
     return Card(
       elevation: 0,
-      color: Theme.of(context).colorScheme.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: BorderSide(
-          color: Theme.of(context).dividerColor.withValues(alpha: 0.5),
-        ),
+        side: const BorderSide(color: AppColors.border),
       ),
       child: Padding(
         padding: const EdgeInsets.all(18),
@@ -51,7 +49,7 @@ class LastReadCard extends ConsumerWidget {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => const SurahListScreen(),
+            builder: (_) => const QuranReaderScreen(initialPage: 1),
           ),
         );
       },
@@ -98,8 +96,14 @@ class LastReadCard extends ConsumerWidget {
       ) {
     return InkWell(
       onTap: () {
-        // Navigasi ke Quran Reader akan dihubungkan
-        // pada tahap implementasi Mushaf Reader.
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => QuranReaderScreen(
+              initialPage: lastRead.pageNumber,
+            ),
+          ),
+        );
       },
       borderRadius: BorderRadius.circular(16),
       child: Row(
@@ -127,8 +131,8 @@ class LastReadCard extends ConsumerWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Surah ${lastRead.surahNumber} • '
-                      'Ayat ${lastRead.ayahNumber}',
+                  'Ayat ${lastRead.ayahNumber} • '
+                      'Halaman ${lastRead.pageNumber}',
                   style: const TextStyle(fontSize: 12),
                 ),
               ],

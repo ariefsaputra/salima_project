@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/theme/app_theme.dart';
 import 'features/splash/splash_screen.dart';
-import 'features/quran/presentation/screens/qcf_test_screen.dart';
 
 void main() {
   runApp(
@@ -21,8 +20,8 @@ class SalimaApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      // home: const SplashScreen(),
-      home: const QcfTestScreen(),
+      title: 'Salima',
+      home: const SplashScreen(),
     );
   }
 }
