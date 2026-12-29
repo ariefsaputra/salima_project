@@ -1,0 +1,91 @@
+# Salima
+
+**Teman Baik dalam Kehidupan Muslim.** Aplikasi Android untuk membaca Al-Qur'an dan menemani ibadah harian, dengan backend API sendiri.
+
+![Beranda, daftar surah, mushaf, detail surah, jadwal salat, kiblat, dzikir, dan tasbih di aplikasi Salima](docs/images/layar-aplikasi.png)
+
+## Fitur
+
+**Al-Qur'an**
+
+- Mushaf Madinah 604 halaman dengan font QCF V2, 15 baris per halaman.
+- Daftar surah dan juz, dengan pencarian nama atau nomor surah.
+- Detail surah dengan terjemahan Kementerian Agama RI.
+- Murottal per ayat oleh Mishari Rashid al-Afasy: putar berurutan, ulangi ayat, dan sorotan pada ayat yang dibaca.
+- Bookmark dan terakhir dibaca. Keduanya tersimpan di HP, lalu disinkronkan ke server tanpa perlu login.
+- Surah dan halaman yang pernah dibuka tetap bisa dibaca saat offline.
+
+**Ibadah**
+
+- Jadwal salat dan tanggal hijriah hari ini, mengikuti kabupaten/kota dari lokasi HP.
+- Kompas kiblat dari utara sejati, dengan keterangan akurasi dan getaran saat HP menghadap kiblat.
+- Dzikir dan doa dari hadis sahih riwayat Bukhari atau Muslim, lengkap dengan sumbernya, serta doa dari Al-Qur'an.
+- Tasbih digital dengan hitungan 33, 100, atau tanpa batas.
+
+## Struktur
+
+| Folder | Isi |
+| --- | --- |
+| [`web/`](web/README.md) | Backend: Laravel 13, PHP 8.4.1 atau lebih baru. Berisi API `/api/v1` dan halaman landing. |
+| [`mobile/`](mobile/README.md) | Aplikasi: Flutter, dengan target utama Android. |
+
+```mermaid
+flowchart LR
+    app[Aplikasi Flutter] -->|teks, terjemahan, URL audio, bookmark| api[API Laravel]
+    api -->|OAuth2| qf[Quran Foundation API]
+    api --> db[(Database)]
+    app -->|berkas font dan audio| cdn[CDN Quran Foundation]
+    app -->|jadwal salat, tanggal hijriah| mq[MyQuran API]
+```
+
+Aplikasi tidak pernah memanggil API Quran Foundation secara langsung, jadi kredensialnya hanya ada di server. Yang diunduh langsung hanya berkas font dan audio, dari URL yang diberikan backend.
+
+## Menjalankan di laptop
+
+Yang dibutuhkan: PHP 8.4.1+, Composer, Node.js, Flutter 3.50.1, dan kredensial [Quran Foundation](https://api-docs.quran.foundation/).
+
+**1. Backend**
+
+```bash
+cd web
+composer run setup
+```
+
+Isi `QF_CLIENT_ID` dan `QF_CLIENT_SECRET` di `web/.env`, lalu:
+
+```bash
+php artisan serve
+```
+
+Buka <http://127.0.0.1:8000/api/v1/quran/chapters>. Jika daftar surah muncul, backend siap dipakai.
+
+**2. Aplikasi**, di terminal lain dengan emulator Android menyala:
+
+```bash
+cd mobile
+flutter pub get
+flutter run
+```
+
+Untuk HP fisik, MySQL, dan data lengkap 114 surah, lihat [README backend](web/README.md) dan [README aplikasi](mobile/README.md).
+
+## Belum tersedia
+
+- Pencarian isi ayat di aplikasi. API-nya sudah ada, tetapi layarnya belum.
+- Login Google, kalender hijriah, dan menu Ilmu.
+- Pilihan kota secara manual dan jadwal salat saat offline.
+- Pilihan qari, audio offline, dan murottal di latar belakang.
+- Kunci penandatanganan rilis. Build rilis masih memakai kunci debug, jadi belum bisa masuk Play Store.
+
+## Sumber data
+
+| Data | Sumber |
+| --- | --- |
+| Teks, terjemahan, dan murottal Al-Qur'an | [Quran Foundation](https://quran.foundation) |
+| Font mushaf | Quran fonts provided by Quran Foundation. |
+| Font Uthmani Hafs | King Fahd Glorious Quran Printing Complex |
+| Jadwal salat dan tanggal hijriah | [MyQuran](https://api.myquran.com) |
+| Dzikir dan doa | [HadeethEnc.com](https://hadeethenc.com), tanpa perubahan |
+| Batas kabupaten/kota | [geoBoundaries](https://www.geoboundaries.org), CC BY 3.0 IGO, bentuknya disederhanakan |
+| Ikon | [Phosphor Icons](https://phosphoricons.com), MIT |
+| Font antarmuka | Inter, Plus Jakarta Sans, dan Noto Naskh Arabic, SIL OFL 1.1 |
