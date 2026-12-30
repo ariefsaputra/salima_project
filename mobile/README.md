@@ -72,6 +72,7 @@ State dikelola dengan Riverpod dan permintaan jaringan dengan Dio.
 
 - **Dzikir dan doa** hanya dari hadis sahih riwayat Bukhari atau Muslim. Jangan mengubah `assets/data/dzikir.json` dengan tangan. Ubah `tool/build_dzikir.py`, lalu jalankan `python3 tool/build_dzikir.py`.
 - **Batas wilayah** dibuat oleh `tool/build_prayer_regions.py`, yang memerlukan `pip install 'shapely>=2.1'`.
+- **Ikon aplikasi** dibuat dari `assets/images/salima_symbol.png` oleh `tool/build_launcher_icons.py`.
 - **Font mushaf** berbeda untuk setiap halaman. Aplikasi mengunduhnya sekali per halaman, lalu menyimpannya di HP.
 - **Lokasi** hanya dipakai di HP untuk mencari kota dan arah kiblat. Koordinatnya tidak dikirim ke server mana pun.
 - **Kredit sumber data** ada di layar Tentang Aplikasi. Perbarui layar itu jika menambah sumber baru.
