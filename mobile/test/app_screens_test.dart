@@ -529,6 +529,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('tafsir dibuka dari menu cepat, bukan dari tab Al-Qur\'an', (
+    tester,
+  ) async {
+    await pumpApp(tester, home: const MainShell());
+    // Kelima menu sebaris di layar ponsel biasa.
+    expect(
+      tester.getTopLeft(find.text('Tafsir')).dy,
+      tester.getTopLeft(find.text('Daftar Surah')).dy,
+    );
+    expect(
+      tester.getTopLeft(find.text('Ayat Tersimpan')).dy,
+      tester.getTopLeft(find.text('Daftar Surah')).dy,
+    );
+
+    await openFromHome(tester, 'Tafsir');
+    expect(find.text('Pilih Kitab Tafsir'), findsOneWidget);
+
+    await openTab(tester, 'Al-Qur\'an');
+    expect(find.text('Al-Fatihah'), findsOneWidget);
+    expect(find.textContaining('Tafsir'), findsNothing);
+  });
+
   testWidgets('Beranda muat di layar kecil dengan huruf besar', (tester) async {
     await pumpApp(tester, home: const MainShell());
     tester.view.physicalSize = const Size(640, 1136);

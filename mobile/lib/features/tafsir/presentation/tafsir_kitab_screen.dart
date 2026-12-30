@@ -75,7 +75,7 @@ class TafsirKitabScreen extends ConsumerWidget {
         ],
       ),
       bottomNavigationBar: MainMenuBar(
-        current: MainTab.quran,
+        current: ref.watch(mainTabProvider),
         onSelected: (tab) {
           ref.read(mainTabProvider.notifier).open(tab);
           Navigator.of(context).popUntil((route) => route.isFirst);
@@ -182,9 +182,9 @@ class _Header extends StatelessWidget {
             child: Stack(
               children: [
                 const Positioned(
-                  right: -18,
+                  right: -8,
                   bottom: 22,
-                  width: 196,
+                  width: 168,
                   child: OrnateBook(),
                 ),
                 Column(

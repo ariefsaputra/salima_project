@@ -12,7 +12,6 @@ import 'package:salima/features/quran/data/models/tafsir.dart';
 import 'package:salima/features/quran/data/repositories/quran_repository.dart';
 import 'package:salima/features/quran/presentation/providers/quran_audio_provider.dart';
 import 'package:salima/features/quran/presentation/providers/quran_provider.dart';
-import 'package:salima/features/quran/presentation/screens/surah_list_screen.dart';
 import 'package:salima/features/tafsir/presentation/tafsir_kitab_screen.dart';
 import 'package:salima/features/tafsir/presentation/tafsir_provider.dart';
 import 'package:salima/features/tafsir/presentation/tafsir_reading_screen.dart';
@@ -84,10 +83,8 @@ void main() {
   String lastTafsir() =>
       backend.requests.lastWhere((path) => path.contains('/verses/'));
 
-  testWidgets('kitab dipilih dari tab Al-Qur\'an lalu diingat', (tester) async {
-    await pump(tester, const SurahListScreen());
-    await tapText(tester, find.text('Tafsir Al-Qur\'an'));
-    expect(find.byType(TafsirKitabScreen), findsOneWidget);
+  testWidgets('kitab dipilih lalu diingat', (tester) async {
+    await pump(tester, const TafsirKitabScreen());
     expect(find.text('Al-Mukhtashar'), findsOneWidget);
 
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
@@ -178,6 +175,20 @@ void main() {
     expect(height(), greaterThan(before * 1.5));
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getDouble('tafsir_text_scale'), TafsirTextScaleNotifier.max);
+  });
+
+  testWidgets('tanpa koneksi, pesannya langsung tampil', (tester) async {
+    await pump(tester, TafsirVerseScreen(surah: surah(2), ayahNumber: 153));
+    backend.offline = true;
+    await tester.tap(find.byTooltip('Ayat sebelumnya'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(
+      find.textContaining('Tidak dapat terhubung ke server'),
+      findsOneWidget,
+    );
+    await tester.pumpAndSettle();
   });
 
   testWidgets('kegagalan server dapat dicoba lagi', (tester) async {
