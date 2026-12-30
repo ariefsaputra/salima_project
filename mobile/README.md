@@ -40,7 +40,7 @@ Jika hanya surah 1 dan 2 yang muncul, backend masih memakai data PRELIVE. Setela
 
 Login Google mengikuti pengaturan di server, jadi aplikasi tidak perlu dibangun ulang. Langkahnya ada di [README backend](../web/README.md#login-google).
 
-**Pengingat salat** menyala sejak awal dan dapat dimatikan di layar Jadwal Salat. Setiap aplikasi dibuka, jadwal 30 hari ke depan dipasang di HP, jadi pengingat berhenti jika aplikasi tidak dibuka selama 30 hari. HP Xiaomi, Oppo, dan Vivo dapat menghentikannya lebih cepat, kecuali "Mulai otomatis" dinyalakan dan penghemat baterai untuk Salima dimatikan.
+**Pengingat salat** menyala sejak awal dan dapat dimatikan di Profil, menu Pengaturan. Setiap aplikasi dibuka, jadwal 30 hari ke depan dipasang di HP, jadi pengingat berhenti jika aplikasi tidak dibuka selama 30 hari. HP Xiaomi, Oppo, dan Vivo dapat menghentikannya lebih cepat, kecuali "Mulai otomatis" dinyalakan dan penghemat baterai untuk Salima dimatikan.
 
 ## Struktur
 

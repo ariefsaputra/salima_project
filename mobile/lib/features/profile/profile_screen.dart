@@ -9,6 +9,7 @@ import '../../core/widgets/menu_card.dart';
 import '../about/about_screen.dart';
 import '../quran/presentation/providers/bookmark_provider.dart';
 import '../quran/presentation/screens/bookmark_list_screen.dart';
+import '../settings/settings_screen.dart';
 import 'account_controller.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -78,6 +79,12 @@ class ProfileScreen extends ConsumerWidget {
                 ? 'Belum ada ayat tersimpan'
                 : '$bookmarks ayat tersimpan',
             onTap: () => push(const BookmarkListScreen()),
+          ),
+          MenuCard(
+            icon: AppIcons.gear,
+            title: 'Pengaturan',
+            subtitle: 'Pengingat salat',
+            onTap: () => push(const SettingsScreen()),
           ),
           MenuCard(
             icon: AppIcons.info,

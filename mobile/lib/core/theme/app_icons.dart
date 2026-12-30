@@ -34,6 +34,7 @@ abstract final class AppIcons {
   static const compass = IconData(0xe1c8, fontFamily: _regular);
   static const flag = IconData(0xe244, fontFamily: _regular);
   static const funnel = IconData(0xe266, fontFamily: _regular);
+  static const gear = IconData(0xe270, fontFamily: _regular);
   static const gpsFix = IconData(0xedd6, fontFamily: _regular);
   static const graduationCap = IconData(0xe62c, fontFamily: _regular);
   static const handTap = IconData(0xec90, fontFamily: _regular);

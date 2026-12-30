@@ -4,7 +4,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:salima/core/network/api_client.dart';
 import 'package:salima/core/storage/json_cache.dart';
+import 'package:salima/core/storage/secure_store.dart';
 import 'package:salima/core/theme/app_theme.dart';
 import 'package:salima/features/prayer/data/models/prayer_city.dart';
 import 'package:salima/features/prayer/data/models/prayer_schedule.dart';
@@ -13,6 +15,7 @@ import 'package:salima/features/prayer/presentation/providers/prayer_location_pr
 import 'package:salima/features/prayer/presentation/providers/prayer_provider.dart';
 import 'package:salima/features/prayer/presentation/providers/prayer_reminder_provider.dart';
 import 'package:salima/features/prayer/presentation/widgets/prayer_reminder_card.dart';
+import 'package:salima/features/profile/profile_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support.dart';
@@ -192,6 +195,29 @@ void main() {
       await tester.pumpAndSettle();
       expect(device.installed, isEmpty);
       expect(find.text('Izinkan alarm'), findsNothing);
+    });
+
+    testWidgets('diatur dari Profil, menu Pengaturan', (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...overrides(),
+            apiClientProvider.overrideWithValue(FakeBackend().client),
+            secureStoreProvider.overrideWithValue(MemorySecureStore()),
+          ].cast(),
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: const ProfileScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Pengaturan'));
+      await tester.pumpAndSettle();
+      expect(device.installed, isNotEmpty);
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      expect(device.installed, isEmpty);
     });
 
     testWidgets('bantuan untuk HP yang menghentikan aplikasi', (tester) async {

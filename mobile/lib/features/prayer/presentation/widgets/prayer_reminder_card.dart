@@ -34,43 +34,40 @@ class PrayerReminderCard extends ConsumerWidget {
       ),
     };
 
-    return Padding(
-      padding: const EdgeInsets.only(top: 16),
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SwitchListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 4,
-              ),
-              secondary: const IconTile.gold(AppIcons.bellRinging),
-              title: Text(
-                'Pengingat salat',
-                style: text.titleMedium?.copyWith(fontSize: 15),
-              ),
-              subtitle: Text(
-                'Notifikasi 10 menit sebelum waktu salat',
-                style: text.bodySmall,
-              ),
-              value: settings.enabled,
-              onChanged: ref.read(prayerReminderProvider.notifier).setEnabled,
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SwitchListTile(
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 4,
             ),
-            if (settings.enabled) ...[
-              if (problem != null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Text(problem, style: text.bodySmall),
-                ),
+            secondary: const IconTile.gold(AppIcons.bellRinging),
+            title: Text(
+              'Pengingat salat',
+              style: text.titleMedium?.copyWith(fontSize: 15),
+            ),
+            subtitle: Text(
+              'Notifikasi 10 menit sebelum waktu salat',
+              style: text.bodySmall,
+            ),
+            value: settings.enabled,
+            onChanged: ref.read(prayerReminderProvider.notifier).setEnabled,
+          ),
+          if (settings.enabled) ...[
+            if (problem != null)
               Padding(
-                padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
-                child: TextButton(onPressed: onAction, child: Text(action)),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(problem, style: text.bodySmall),
               ),
-            ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+              child: TextButton(onPressed: onAction, child: Text(action)),
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
