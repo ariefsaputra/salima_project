@@ -36,7 +36,19 @@ class QuranAyah {
     );
   }
 
+  static final _footnote = RegExp(r'<sup\b[^<>]*>[^<>]*</sup>');
+  static final _strayNumber = RegExp(r'(?<=\p{L})\d+', unicode: true);
+
   /// Nomor catatan kaki dibuang bersama tagnya, karena isinya tidak dikirim.
-  static String _withoutFootnotes(String html) =>
-      html.replaceAll(RegExp(r'<sup[^>]*>.*?</sup>', dotAll: true), '').trim();
+  /// Selain itu teksnya tidak diubah.
+  ///
+  /// Di 1:2 pada terjemahan King Fahad, provider mengirim tag di dalam tag dan
+  /// satu nomor tanpa tag ("Tuhan3"). Karena itu tag dibuang dari yang terdalam.
+  static String _withoutFootnotes(String html) {
+    var text = html;
+    while (_footnote.hasMatch(text)) {
+      text = text.replaceAll(_footnote, '');
+    }
+    return text.replaceAll(_strayNumber, '').trim();
+  }
 }

@@ -1,6 +1,7 @@
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/storage/json_cache.dart';
+import '../models/indonesian_translation.dart';
 import '../models/quran_ayah.dart';
 import '../models/quran_page.dart';
 import '../models/reciter.dart';
@@ -11,9 +12,6 @@ import '../models/verse_search.dart';
 
 class QuranRepository {
   QuranRepository(this._api, this._cache);
-
-  /// Terjemahan Indonesia dari Kementerian Agama.
-  static const translationId = 33;
 
   /// Jumlah ayat per permintaan, yaitu batas maksimum backend.
   static const ayahsPerChunk = 50;
@@ -64,12 +62,16 @@ class QuranRepository {
   }
 
   /// Bagian ke-[chunk] (mulai dari 1) dari ayat sebuah surah.
-  Future<List<QuranAyah>> getAyahs(int surahNumber, int chunk) {
+  Future<List<QuranAyah>> getAyahs(
+    int surahNumber,
+    int chunk,
+    IndonesianTranslation translation,
+  ) {
     return _load(
-      key: 'surah_${surahNumber}_${translationId}_$chunk',
+      key: 'surah_${surahNumber}_${translation.id}_$chunk',
       path: '/quran/verses/by-chapter/$surahNumber',
       query: {
-        'translations': '$translationId',
+        'translations': '${translation.id}',
         'page': chunk,
         'per_page': ayahsPerChunk,
       },

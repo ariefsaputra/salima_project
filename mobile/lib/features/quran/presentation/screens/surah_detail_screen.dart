@@ -17,6 +17,7 @@ import '../widgets/mushaf_page_view.dart';
 import '../widgets/quran_audio_bar.dart';
 import '../widgets/quran_message.dart';
 import '../widgets/recitation_download_button.dart';
+import '../widgets/translation_credit.dart';
 import 'quran_reader_screen.dart';
 
 class SurahDetailScreen extends ConsumerWidget {
@@ -168,7 +169,7 @@ class _SurahIntro extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        Text('Terjemahan: Kementerian Agama RI', style: text.bodySmall),
+        const TranslationCredit(),
       ],
     );
   }

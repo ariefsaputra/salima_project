@@ -161,7 +161,11 @@ void main() {
         QuranAyah.fromJson(verse as Map<String, dynamic>),
     ];
     expect(find.text('${first.text} ${second.text}'), findsOneWidget);
-    expect(find.text(second.translation), findsOneWidget);
+    // Terjemahan bawaan, bukan terjemahan 33 di fixture.
+    expect(
+      find.text('Segala puji bagi Allah, Tuhan semesta alam.'),
+      findsOneWidget,
+    );
     expect(find.text('Al-Qur\'an 1:1-2, 2:1'), findsOneWidget);
   });
 

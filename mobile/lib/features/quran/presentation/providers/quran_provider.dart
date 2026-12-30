@@ -8,6 +8,7 @@ import '../../data/models/surah.dart';
 import '../../data/repositories/mushaf_font_loader.dart';
 import '../../data/repositories/quran_repository.dart';
 import '../widgets/mushaf_page_view.dart';
+import 'translation_provider.dart';
 
 final quranRepositoryProvider = Provider<QuranRepository>((ref) {
   return QuranRepository(
@@ -62,9 +63,11 @@ final mushafFontProvider = FutureProvider.autoDispose.family<MushafFont, int>((
 
 /// Ayat suatu surah per 50 ayat. Kuncinya `(surah, bagian)`.
 final surahChunkProvider = FutureProvider.autoDispose
-    .family<List<QuranAyah>, (int, int)>(
-      (ref, key) => ref.watch(quranRepositoryProvider).getAyahs(key.$1, key.$2),
-    );
+    .family<List<QuranAyah>, (int, int)>((ref, key) async {
+      final repository = ref.watch(quranRepositoryProvider);
+      final translation = await ref.watch(selectedTranslationProvider.future);
+      return repository.getAyahs(key.$1, key.$2, translation);
+    });
 
 int ayahChunk(int ayahNumber) =>
     (ayahNumber - 1) ~/ QuranRepository.ayahsPerChunk + 1;

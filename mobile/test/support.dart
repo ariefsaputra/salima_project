@@ -49,6 +49,7 @@ class FakeBackend implements HttpClientAdapter {
   final pages = readFixture('pages')! as Map<String, dynamic>;
   final chapterVerses = readFixture('chapter_verses')! as Map<String, dynamic>;
   final tafsirs = readFixture('tafsirs')! as Map<String, dynamic>;
+  final kingFahad = readFixture('translation_134')! as Map<String, dynamic>;
   final requests = <String>[];
 
   /// Parameter setiap permintaan ke `/quran/search`.
@@ -291,8 +292,26 @@ class FakeBackend implements HttpClientAdapter {
     final verses = chapterVerses[id] as List? ?? [];
     final perPage = options.queryParameters['per_page'] as int;
     final page = options.queryParameters['page'] as int;
-    return {'verses': verses.skip((page - 1) * perPage).take(perPage).toList()};
+    return {
+      'verses': [
+        for (final verse in verses.skip((page - 1) * perPage).take(perPage))
+          _translated(
+            verse as Map<String, dynamic>,
+            options.queryParameters['translations'] as String,
+          ),
+      ],
+    };
   }
+
+  /// Fixture memuat terjemahan 33. Teks 134 hanya ada untuk sebagian ayat.
+  Map<String, dynamic> _translated(Map<String, dynamic> verse, String id) => {
+    ...verse,
+    if (id == '134')
+      'translations': [
+        if (kingFahad[verse['verse_key']] case final text?)
+          {'resource_id': 134, 'text': text},
+      ],
+  };
 
   /// Pencarian sederhana di fixture, dalam bentuk jawaban backend. Seperti di
   /// PRELIVE, indeksnya hanya memuat surah 1 dan 2.
@@ -361,7 +380,7 @@ class FakeBackend implements HttpClientAdapter {
       'page_number': words.first['v2_page'],
       'text_qpc_hafs': words.map((word) => word['text_qpc_hafs']).join(' '),
       'translation': {
-        'resource_id': 33,
+        'resource_id': 134,
         'text': (html as String).replaceAll(RegExp('<sup.*?</sup>'), ''),
       },
     };

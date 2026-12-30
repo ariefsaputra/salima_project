@@ -10,7 +10,7 @@
 
 - Mushaf Madinah 604 halaman dengan font QCF V2, 15 baris per halaman.
 - Daftar surah dan juz, dengan pencarian nama atau nomor surah.
-- Detail surah dengan terjemahan Kementerian Agama RI.
+- Detail surah dengan terjemahan King Fahad Quran Complex, atau Kementerian Agama RI lewat Pengaturan.
 - Murottal per ayat dengan pilihan qari: putar berurutan, ulangi ayat, dan sorotan pada ayat yang dibaca.
 - Unduhan murottal per surah dan per qari untuk didengar offline, dengan pilihan hanya lewat Wi-Fi.
 - Pencarian ayat menurut kata dalam terjemahan, teks Arab, atau nomor ayat, serta pencarian surah.

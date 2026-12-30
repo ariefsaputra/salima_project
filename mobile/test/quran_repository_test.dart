@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:salima/core/network/api_exception.dart';
 import 'package:salima/core/storage/json_cache.dart';
+import 'package:salima/features/quran/data/models/indonesian_translation.dart';
 import 'package:salima/features/quran/data/models/juz.dart';
 import 'package:salima/features/quran/data/models/quran_page.dart';
 import 'package:salima/features/quran/data/models/surah.dart';
@@ -168,7 +169,11 @@ void main() {
   });
 
   test('ayat dan terjemahan tanpa catatan kaki', () async {
-    final ayahs = await repository().getAyahs(2, 1);
+    final ayahs = await repository().getAyahs(
+      2,
+      1,
+      IndonesianTranslation.kemenag,
+    );
 
     expect(ayahs[1].text, startsWith('ذَٰلِكَ ٱلۡكِتَٰبُ'));
     expect(
@@ -177,6 +182,34 @@ void main() {
       'petunjuk bagi mereka yang bertakwa,',
     );
     expect(ayahs[1].pageNumber, 2);
+  });
+
+  test('catatan kaki yang rusak di terjemahan King Fahad', () async {
+    final ayahs = await repository().getAyahs(
+      1,
+      1,
+      IndonesianTranslation.kingFahad,
+    );
+
+    expect(ayahs[1].translation, 'Segala puji bagi Allah, Tuhan semesta alam.');
+    for (final ayah in ayahs) {
+      expect(ayah.translation, isNot(matches(r'[<>\d]')), reason: ayah.text);
+    }
+  });
+
+  test('tiap terjemahan disimpan terpisah di HP', () async {
+    final repo = repository();
+    final kingFahad = await repo.getAyahs(
+      1,
+      1,
+      IndonesianTranslation.kingFahad,
+    );
+    final kemenag = await repo.getAyahs(1, 1, IndonesianTranslation.kemenag);
+    expect(kemenag[1].translation, isNot(kingFahad[1].translation));
+
+    backend.offline = true;
+    final offline = await repo.getAyahs(1, 1, IndonesianTranslation.kingFahad);
+    expect(offline[1].translation, kingFahad[1].translation);
   });
 
   test('awal juz cocok dengan data halaman', () async {

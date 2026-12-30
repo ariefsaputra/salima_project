@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../quran/data/models/quran_ayah.dart';
 import '../../../quran/presentation/providers/quran_provider.dart';
+import '../../../quran/presentation/providers/translation_provider.dart';
 
 /// Ayat pendek yang maknanya utuh tanpa ayat sebelum atau sesudahnya. Hanya
 /// nomornya yang ditulis di sini; teks dan terjemahannya dari server.
@@ -49,10 +50,15 @@ final _fallback = [
 final dailyAyahProvider = FutureProvider<QuranAyah?>((ref) async {
   final today = DateTime.now();
   final repository = ref.watch(quranRepositoryProvider);
+  final translation = await ref.watch(selectedTranslationProvider.future);
 
   Future<QuranAyah?> load((int, int) verse) async {
     final (surah, number) = verse;
-    final ayahs = await repository.getAyahs(surah, ayahChunk(number));
+    final ayahs = await repository.getAyahs(
+      surah,
+      ayahChunk(number),
+      translation,
+    );
     return ayahs.where((ayah) => ayah.ayahNumber == number).firstOrNull;
   }
 
