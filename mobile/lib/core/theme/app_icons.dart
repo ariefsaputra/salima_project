@@ -23,6 +23,7 @@ abstract final class AppIcons {
   static const caretDown = IconData(0xe136, fontFamily: _regular);
   static const caretLeft = IconData(0xe138, fontFamily: _regular);
   static const caretRight = IconData(0xe13a, fontFamily: _regular);
+  static const chartBar = IconData(0xe150, fontFamily: _regular);
   static const check = IconData(0xe182, fontFamily: _regular);
   static const checkCircle = IconData(0xe184, fontFamily: _regular);
   static const circle = IconData(0xe18a, fontFamily: _regular);
@@ -72,8 +73,10 @@ abstract final class AppIcons {
   static const mosqueFill = IconData(0xecee, fontFamily: _fill);
   static const pauseFill = IconData(0xe39e, fontFamily: _fill);
   static const playFill = IconData(0xe3d0, fontFamily: _fill);
+  static const quotesFill = IconData(0xe660, fontFamily: _fill);
   static const skipBackFill = IconData(0xe5a4, fontFamily: _fill);
   static const skipForwardFill = IconData(0xe5a6, fontFamily: _fill);
+  static const squaresFourFill = IconData(0xe464, fontFamily: _fill);
   static const sunFill = IconData(0xe472, fontFamily: _fill);
   static const sunHorizonFill = IconData(0xe5b6, fontFamily: _fill);
   static const userCircleFill = IconData(0xe4c4, fontFamily: _fill);

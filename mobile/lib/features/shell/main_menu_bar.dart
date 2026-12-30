@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_palette.dart';
+import '../../core/theme/app_radius.dart';
 import '../quran/presentation/widgets/quran_audio_bar.dart';
 import 'main_tab.dart';
 
@@ -16,24 +18,94 @@ class MainMenuBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         // Murottal tetap bisa dihentikan setelah mushaf ditutup.
         const QuranAudioBar(atScreenBottom: false),
-        NavigationBar(
-          selectedIndex: current.index,
-          onDestinationSelected: (index) => onSelected(MainTab.values[index]),
-          destinations: [
-            for (final tab in MainTab.values)
-              NavigationDestination(
-                icon: Icon(tab.icon),
-                selectedIcon: Icon(tab.selectedIcon),
-                label: tab.label,
+        Material(
+          color: palette.card,
+          elevation: 8,
+          shadowColor: palette.shadow,
+          child: Stack(
+            children: [
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 5,
+                height: 54,
+                child: _Highlight(index: current.index),
               ),
-          ],
+              NavigationBar(
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                selectedIndex: current.index,
+                onDestinationSelected: (index) =>
+                    onSelected(MainTab.values[index]),
+                destinations: [
+                  for (final tab in MainTab.values)
+                    NavigationDestination(
+                      icon: Icon(tab.icon),
+                      selectedIcon: _PoppingIcon(tab.selectedIcon),
+                      label: tab.label,
+                    ),
+                ],
+              ),
+            ],
+          ),
         ),
       ],
     );
   }
+}
+
+/// Latar menu terpilih, yang bergeser ke menu berikutnya.
+class _Highlight extends StatelessWidget {
+  const _Highlight({required this.index});
+
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    final last = MainTab.values.length - 1;
+
+    return AnimatedAlign(
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOutCubic,
+      alignment: Alignment(index / last * 2 - 1, 0),
+      child: FractionallySizedBox(
+        widthFactor: 1 / MainTab.values.length,
+        heightFactor: 1,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 5),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: Theme.of(
+                context,
+              ).colorScheme.secondary.withValues(alpha: 0.38),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Ikon yang membesar sebentar saat menunya dipilih.
+class _PoppingIcon extends StatelessWidget {
+  const _PoppingIcon(this.icon);
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder(
+    tween: Tween(begin: 0.7, end: 1.0),
+    duration: const Duration(milliseconds: 380),
+    curve: Curves.easeOutBack,
+    builder: (_, scale, child) => Transform.scale(scale: scale, child: child),
+    child: Icon(icon),
+  );
 }

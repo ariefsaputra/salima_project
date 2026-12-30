@@ -16,6 +16,9 @@ class MosqueScene extends StatelessWidget {
     this.showWaves = false,
   });
 
+  /// Warna taman paling depan, untuk menyambung gambar ke bawah.
+  static const gardenFront = Color(0xFF3C7558);
+
   /// Titik tengah kubah pada lebar gambar, dari 0 (kiri) sampai 1 (kanan).
   final double alignment;
 
@@ -256,7 +259,11 @@ class _MosquePainter extends CustomPainter {
 
   void _garden(Canvas canvas, Size size, double ground) {
     final random = math.Random(7);
-    const greens = [Color(0xFF7FA67E), Color(0xFF5B8F6C), Color(0xFF3C7558)];
+    const greens = [
+      Color(0xFF7FA67E),
+      Color(0xFF5B8F6C),
+      MosqueScene.gardenFront,
+    ];
     final step = ground * 0.085;
 
     for (final (row, green) in greens.indexed) {

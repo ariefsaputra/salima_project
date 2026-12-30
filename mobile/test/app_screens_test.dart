@@ -8,7 +8,10 @@ import 'package:salima/core/network/api_client.dart';
 import 'package:salima/core/storage/json_cache.dart';
 import 'package:salima/core/storage/secure_store.dart';
 import 'package:salima/core/theme/app_theme.dart';
+import 'package:salima/core/widgets/entrance.dart';
+import 'package:salima/core/widgets/loaded_fade.dart';
 import 'package:salima/features/home/presentation/home_screen.dart';
+import 'package:salima/features/home/presentation/providers/daily_ayah_provider.dart';
 import 'package:salima/features/home/presentation/widgets/prayer_time_card.dart';
 import 'package:salima/features/prayer/data/models/prayer_city.dart';
 import 'package:salima/features/prayer/data/models/prayer_schedule.dart';
@@ -20,6 +23,7 @@ import 'package:salima/features/prayer/presentation/providers/prayer_provider.da
 import 'package:salima/features/quran/data/repositories/last_read_repository.dart';
 import 'package:salima/features/quran/presentation/providers/quran_audio_provider.dart';
 import 'package:salima/features/quran/presentation/providers/quran_provider.dart';
+import 'package:salima/features/quran/presentation/screens/quran_reader_screen.dart';
 import 'package:salima/features/quran/presentation/widgets/mushaf_page_view.dart';
 import 'package:salima/features/shell/main_shell.dart';
 import 'package:salima/features/splash/splash_screen.dart';
@@ -112,6 +116,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Menu di balik "Lainnya".
+  Future<void> openFromMore(WidgetTester tester, String label) async {
+    await openFromHome(tester, 'Lainnya');
+    await tester.tap(find.text(label));
+    await tester.pumpAndSettle();
+  }
+
   Finder textContaining(String text) => find.textContaining(text);
 
   testWidgets('aplikasi terbuka dari splash ke Home', (tester) async {
@@ -127,7 +138,7 @@ void main() {
 
   testWidgets('surah dibuka dari daftar lalu tercatat di Home', (tester) async {
     await pumpApp(tester, home: const MainShell());
-    await openFromHome(tester, 'Daftar Surah');
+    await openTab(tester, 'Al-Qur\'an');
     await tester.tap(find.byTooltip('Cari ayat atau surah'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'an nas');
@@ -248,7 +259,7 @@ void main() {
   testWidgets('bookmark dari detail surah saat server mati', (tester) async {
     backend.failing['/auth/guest'] = (503, {'success': false});
     await pumpApp(tester, home: const MainShell());
-    await openFromHome(tester, 'Daftar Surah');
+    await openTab(tester, 'Al-Qur\'an');
     await tester.tap(find.text('Al-Baqarah'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Simpan bookmark ayat 1'));
@@ -277,7 +288,7 @@ void main() {
 
   testWidgets('detail surah menampilkan terjemahan', (tester) async {
     await pumpApp(tester, home: const MainShell());
-    await openFromHome(tester, 'Daftar Surah');
+    await openTab(tester, 'Al-Qur\'an');
     await tester.tap(find.text('Al-Baqarah'));
     await tester.pumpAndSettle();
     expect(find.text('Madaniyah · 286 Ayat'), findsOneWidget);
@@ -305,7 +316,7 @@ void main() {
 
   testWidgets('juz membuka mushaf di awal juz', (tester) async {
     await pumpApp(tester, home: const MainShell());
-    await openFromHome(tester, 'Daftar Surah');
+    await openTab(tester, 'Al-Qur\'an');
     await tester.tap(find.text('Juz'));
     await tester.pumpAndSettle();
     expect(find.text('Mulai Al-Baqarah ayat 142'), findsOneWidget);
@@ -318,7 +329,7 @@ void main() {
   testWidgets('halaman gagal dimuat dapat dicoba lagi', (tester) async {
     backend.offline = true;
     await pumpApp(tester, home: const MainShell());
-    await openFromHome(tester, 'Buka Mushaf');
+    await openFromMore(tester, 'Buka Mushaf');
     expect(textContaining('Tidak dapat terhubung'), findsOneWidget);
 
     backend.offline = false;
@@ -330,7 +341,7 @@ void main() {
   testWidgets('halaman yang belum ada di server dijelaskan', (tester) async {
     backend.pages.clear();
     await pumpApp(tester, home: const MainShell());
-    await openFromHome(tester, 'Buka Mushaf');
+    await openFromMore(tester, 'Buka Mushaf');
 
     expect(find.text('Halaman 1 belum tersedia'), findsOneWidget);
     expect(await LastReadRepository(backend.client).getLastRead(), isNull);
@@ -343,7 +354,7 @@ void main() {
           '"pageNumber":3,"updatedAt":"2026-12-29T00:00:00Z"}',
     });
     await pumpApp(tester, home: const MainShell());
-    await openFromHome(tester, 'Buka Mushaf');
+    await openFromMore(tester, 'Buka Mushaf');
     tester.view.physicalSize = const Size(2340, 1080);
     await tester.pumpAndSettle();
 
@@ -388,7 +399,7 @@ void main() {
   ) async {
     await pumpApp(tester, home: const MainShell());
     expect(textContaining('20 Rajab 1448 H'), findsOneWidget);
-    await openFromHome(tester, 'Salat Berikutnya');
+    await openFromHome(tester, 'Waktu Salat Berikutnya');
 
     for (final time in ['03:50', '05:15', '11:40', '15:05', '17:55', '19:10']) {
       expect(find.text(time), findsOneWidget);
@@ -424,9 +435,106 @@ void main() {
     expect(find.byType(HomeScreen), findsOneWidget);
   });
 
+  testWidgets('menu tanpa fitur menjelaskan bahwa belum tersedia', (
+    tester,
+  ) async {
+    await pumpApp(tester, home: const MainShell());
+    for (final label in [
+      'Kalender Hijriah',
+      'Ilmu & Artikel',
+      'Progress Mengaji',
+    ]) {
+      await openFromHome(tester, label);
+      expect(find.text('$label belum tersedia.'), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
+    }
+  });
+
+  testWidgets('Ayat Hari Ini memakai pengganti jika ayatnya belum ada', (
+    tester,
+  ) async {
+    // Hanya surah 2 yang lengkap, seperti di PRELIVE. Isi ayatnya disalin dari
+    // satu ayat pendek; yang diuji hanya nomornya.
+    final verses = backend.chapterVerses['2']! as List;
+    final sample = (verses.first as Map).cast<String, dynamic>();
+    backend.chapterVerses
+      ..clear()
+      ..['2'] = [
+        for (var ayah = 1; ayah <= 286; ayah++)
+          {...sample, 'verse_key': '2:$ayah'},
+      ];
+    await pumpApp(tester, home: const MainShell());
+
+    final label = tester
+        .widgetList<Text>(find.textContaining('Al-Baqarah • Ayat '))
+        .single
+        .data!;
+    final ayah = int.parse(label.split(' ').last);
+    expect(dailyAyahs, contains((2, ayah)));
+
+    await openFromHome(tester, label);
+    expect(find.byType(QuranReaderScreen), findsOneWidget);
+    expect(await LastReadRepository(backend.client).getLastRead(), isNull);
+  });
+
+  test('ayat harian tetap sepanjang hari dan berganti besok', () {
+    (int, int) at(DateTime time) => dailyVerseOf(time, dailyAyahs);
+
+    expect(at(DateTime(2026, 12, 30)), at(DateTime(2026, 12, 30, 23, 59)));
+    expect({
+      for (var day = 0; day < dailyAyahs.length; day++)
+        at(DateTime(2026, 12, 30 + day)),
+    }, dailyAyahs.toSet());
+  });
+
+  testWidgets('animasi Beranda berhenti sendiri', (tester) async {
+    await pumpApp(tester, home: const MainShell());
+    expect(tester.binding.hasScheduledFrame, isFalse);
+
+    // Kembali ke Beranda memutarnya lagi, lalu berhenti lagi.
+    await openTab(tester, 'Profil');
+    await openTab(tester, 'Beranda');
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
+
+  testWidgets('kartu memuat memudar, tidak langsung hilang', (tester) async {
+    Widget fade(Widget child) => MaterialApp(home: LoadedFade(child: child));
+    await tester.pumpWidget(fade(const Card()));
+    await tester.pumpWidget(fade(const Text('isi')));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(Card), findsOneWidget);
+    expect(find.text('isi'), findsOneWidget);
+
+    await tester.pumpAndSettle();
+    expect(find.byType(Card), findsNothing);
+  });
+
+  testWidgets('tanpa animasi, Beranda langsung lengkap', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await pumpApp(tester, home: const SizedBox());
+    unawaited(
+      Navigator.of(tester.element(find.byType(SizedBox).first)).pushReplacement(
+        PageRouteBuilder<void>(
+          transitionDuration: Duration.zero,
+          pageBuilder: (_, _, _) => const MainShell(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    for (final entrance in tester.widgetList<Entrance>(find.byType(Entrance))) {
+      expect(entrance.animation.value, 1);
+      expect(entrance.animation.isAnimating, isFalse);
+    }
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('tombol bawah mushaf', (tester) async {
     await pumpApp(tester, home: const MainShell());
-    await openFromHome(tester, 'Buka Mushaf');
+    await openFromMore(tester, 'Buka Mushaf');
 
     // Halaman 1 tidak punya halaman sebelumnya.
     await tester.tap(find.byTooltip('Halaman sebelumnya'));
@@ -507,7 +615,7 @@ void main() {
 
   testWidgets('murottal dari detail surah diikuti gulirannya', (tester) async {
     await pumpApp(tester, home: const MainShell());
-    await openFromHome(tester, 'Daftar Surah');
+    await openTab(tester, 'Al-Qur\'an');
     await tester.tap(find.text('Al-Baqarah'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Putar surah'));
@@ -533,14 +641,14 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, home: const MainShell());
-    // Kelima menu sebaris di layar ponsel biasa.
+    // Lima menu sebaris di layar ponsel biasa.
     expect(
-      tester.getTopLeft(find.text('Tafsir')).dy,
-      tester.getTopLeft(find.text('Daftar Surah')).dy,
+      tester.getCenter(find.text('Tafsir')).dy,
+      tester.getCenter(find.text('Jadwal Salat')).dy,
     );
     expect(
-      tester.getTopLeft(find.text('Ayat Tersimpan')).dy,
-      tester.getTopLeft(find.text('Daftar Surah')).dy,
+      tester.getCenter(find.text('Dzikir & Doa')).dy,
+      tester.getCenter(find.text('Jadwal Salat')).dy,
     );
 
     await openFromHome(tester, 'Tafsir');

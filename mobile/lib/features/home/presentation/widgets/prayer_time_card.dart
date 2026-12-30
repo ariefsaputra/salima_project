@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
+import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/mosque_scene.dart';
+import '../../../../core/widgets/pressable_card.dart';
 import '../../../prayer/data/models/prayer_city.dart';
 import '../../../prayer/data/models/prayer_time_entry.dart';
+import 'lantern_art.dart';
 
 /// Salat berikutnya beserta sisa waktunya.
 class PrayerTimeCard extends StatefulWidget {
@@ -18,6 +20,7 @@ class PrayerTimeCard extends StatefulWidget {
     this.utcOffset = 7,
     this.onTap,
     this.onDayChanged,
+    this.ambient = kAlwaysCompleteAnimation,
   });
 
   final List<PrayerTimeEntry> schedule;
@@ -31,6 +34,9 @@ class PrayerTimeCard extends StatefulWidget {
 
   /// Dipanggil saat tanggal berganti, karena [schedule] hanya untuk satu hari.
   final VoidCallback? onDayChanged;
+
+  /// Gerakan lentera.
+  final Animation<double> ambient;
 
   @override
   State<PrayerTimeCard> createState() => _PrayerTimeCardState();
@@ -76,76 +82,125 @@ class _PrayerTimeCardState extends State<PrayerTimeCard> {
       fontWeight: FontWeight.w700,
     );
 
-    return Card(
-      color: AppColors.cream,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: widget.onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
-          child: Row(
-            children: [
-              const SizedBox(
-                width: 58,
-                height: 62,
-                child: MosqueScene(
-                  showGarden: false,
-                  scale: 0.92,
-                  alignment: 0.47,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Salat Berikutnya', style: text.bodySmall),
-                    const SizedBox(height: 2),
-                    Text(
-                      next?.prayer.name ?? 'Belum tersedia',
-                      style: strong.copyWith(
-                        fontSize: 20,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    if (widget.city.isNotEmpty) ...[
+    return PressableCard(
+      onTap: widget.onTap,
+      gradient: const LinearGradient(
+        colors: [Color(0xFFFDF7E8), Color(0xFFFBF6E6), Color(0xFFD9EBDC)],
+        stops: [0, 0.55, 1],
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: 88,
+            child: LanternArt(ambient: widget.ambient),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(96, 16, 8, 16),
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 11,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Waktu Salat Berikutnya', style: text.bodySmall),
                       const SizedBox(height: 2),
-                      Text(cityLabel(widget.city), style: text.bodySmall),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              if (next != null)
-                Flexible(
-                  // Huruf besar mengecil di sini, tidak meluap dari kartu.
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          next.prayer.time,
-                          style: strong.copyWith(
-                            fontSize: 26,
-                            color: AppColors.forestGreen,
-                          ),
+                      Text(
+                        next?.prayer.name ?? 'Belum tersedia',
+                        style: strong.copyWith(
+                          fontSize: next == null ? 16 : 24,
+                          height: 1.2,
+                          color: AppColors.forestGreen,
                         ),
-                        Text(
-                          remainingLabel(next.at.difference(_now)),
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.forestGreen,
-                          ),
-                        ),
+                      ),
+                      if (widget.city.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(cityLabel(widget.city), style: text.bodySmall),
                       ],
-                    ),
+                    ],
                   ),
                 ),
-              if (widget.onTap != null)
-                const Icon(AppIcons.caretRight, color: AppColors.warning),
-            ],
+                if (next != null) ...[
+                  Container(
+                    width: 1,
+                    height: 56,
+                    margin: const EdgeInsets.symmetric(horizontal: 8),
+                    color: AppColors.sage,
+                  ),
+                  Expanded(
+                    flex: 10,
+                    // Huruf besar mengecil di sini, tidak meluap dari kartu.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Column(
+                        children: [
+                          Text(
+                            next.prayer.time,
+                            style: strong.copyWith(
+                              fontSize: 30,
+                              height: 1.2,
+                              color: AppColors.forestGreen,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          _RemainingPill(
+                            remainingLabel(next.at.difference(_now)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+                if (widget.onTap != null)
+                  const Icon(
+                    AppIcons.caretRight,
+                    size: 20,
+                    color: AppColors.forestGreen,
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Sisa waktu, yang berganti dengan halus setiap menit.
+class _RemainingPill extends StatelessWidget {
+  const _RemainingPill(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFBFDCC5),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 400),
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position: animation.drive(
+              Tween(begin: const Offset(0, 0.4), end: Offset.zero),
+            ),
+            child: child,
+          ),
+        ),
+        child: Text(
+          label,
+          key: ValueKey(label),
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: AppColors.forestGreen,
           ),
         ),
       ),
