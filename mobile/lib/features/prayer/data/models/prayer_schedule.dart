@@ -32,7 +32,14 @@ class PrayerSchedule {
     this.utcOffset = 7,
   });
 
+  /// Untuk endpoint /today, yang mengembalikan jadwal satu tanggal.
   factory PrayerSchedule.fromJson(
+    Map<String, dynamic> json, {
+    int utcOffset = 7,
+  }) => listFromJson(json, utcOffset: utcOffset).first;
+
+  /// Jadwal semua tanggal di [json], misalnya dari endpoint bulanan.
+  static List<PrayerSchedule> listFromJson(
     Map<String, dynamic> json, {
     int utcOffset = 7,
   }) {
@@ -47,18 +54,33 @@ class PrayerSchedule {
       throw const FormatException('Data jadwal sholat kosong.');
     }
 
-    // Endpoint /today mengembalikan jadwal untuk satu tanggal.
-    final entry = jadwal.entries.first;
-    final schedule = Map<String, dynamic>.from(entry.value as Map);
+    return [
+      for (final MapEntry(key: date, :value) in jadwal.entries)
+        PrayerSchedule._fromDay(
+          date,
+          Map<String, dynamic>.from(value as Map),
+          city: data['kabko']?.toString() ?? '',
+          province: data['prov']?.toString() ?? '',
+          utcOffset: utcOffset,
+        ),
+    ];
+  }
 
+  factory PrayerSchedule._fromDay(
+    String date,
+    Map<String, dynamic> schedule, {
+    required String city,
+    required String province,
+    required int utcOffset,
+  }) {
     String readTime(String key) => schedule[key]?.toString() ?? '--:--';
 
     return PrayerSchedule(
       utcOffset: utcOffset,
-      city: data['kabko']?.toString() ?? '',
-      province: data['prov']?.toString() ?? '',
-      date: entry.key.toString(),
-      dateLabel: schedule['tanggal']?.toString() ?? entry.key.toString(),
+      city: city,
+      province: province,
+      date: date,
+      dateLabel: schedule['tanggal']?.toString() ?? date,
       imsak: readTime('imsak'),
       subuh: readTime('subuh'),
       terbit: readTime('terbit'),

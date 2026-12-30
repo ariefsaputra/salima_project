@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../home/presentation/home_screen.dart';
 import '../knowledge/knowledge_screen.dart';
+import '../prayer/presentation/providers/prayer_reminder_provider.dart';
 import '../profile/profile_screen.dart';
 import '../quran/presentation/screens/surah_list_screen.dart';
 import '../worship/worship_screen.dart';
@@ -48,6 +49,8 @@ class _MainShellState extends ConsumerState<MainShell>
     final current = ref.watch(mainTabProvider);
     final tabs = ref.read(mainTabProvider.notifier);
     _opened.add(current);
+    // Pengingat salat diperbarui setiap aplikasi dibuka, di tab mana pun.
+    ref.listen(prayerReminderProvider, (_, _) {});
     ref.listen(mainTabProvider, (_, _) {
       if (!MediaQuery.disableAnimationsOf(context)) _fade.forward(from: 0.2);
     });

@@ -15,6 +15,7 @@ abstract final class AppIcons {
   static const arrowLeft = IconData(0xe058, fontFamily: _regular);
   static const arrowRight = IconData(0xe06c, fontFamily: _regular);
   static const bed = IconData(0xe0cc, fontFamily: _regular);
+  static const bellRinging = IconData(0xe5e8, fontFamily: _regular);
   static const bookBookmark = IconData(0xe0e4, fontFamily: _regular);
   static const bookOpen = IconData(0xe0e6, fontFamily: _regular);
   static const bookOpenText = IconData(0xe8f2, fontFamily: _regular);
@@ -33,6 +34,7 @@ abstract final class AppIcons {
   static const compass = IconData(0xe1c8, fontFamily: _regular);
   static const flag = IconData(0xe244, fontFamily: _regular);
   static const funnel = IconData(0xe266, fontFamily: _regular);
+  static const gear = IconData(0xe270, fontFamily: _regular);
   static const gpsFix = IconData(0xedd6, fontFamily: _regular);
   static const graduationCap = IconData(0xe62c, fontFamily: _regular);
   static const handTap = IconData(0xec90, fontFamily: _regular);
