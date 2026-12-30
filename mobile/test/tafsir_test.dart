@@ -90,6 +90,11 @@ void main() {
     expect(find.byType(TafsirKitabScreen), findsOneWidget);
     expect(find.text('Al-Mukhtashar'), findsOneWidget);
 
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    expect(find.text('Tafsir Ath-Thabari').hitTestable(), findsOneWidget);
+    // Bilah hijau tetap di atas, di belakang jam dan ikon status yang putih.
+    expect(find.byTooltip('Sumber tafsir').hitTestable(), findsOneWidget);
     await tapText(tester, find.text('Tafsir As-Sa\'di'));
     await tapText(tester, find.text('Lanjutkan'));
 

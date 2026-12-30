@@ -17,6 +17,8 @@ import 'tafsir_provider.dart';
 import 'tafsir_verse_screen.dart';
 import 'widgets/book_art.dart';
 
+const _headerGreen = Color(0xFF0F3D32);
+
 /// Pilihan kitab, lalu lanjut ke ayat yang terakhir dibaca.
 class TafsirKitabScreen extends ConsumerWidget {
   const TafsirKitabScreen({super.key});
@@ -53,6 +55,25 @@ class TafsirKitabScreen extends ConsumerWidget {
     final selected = ref.watch(tafsirKitabProvider).value;
 
     return Scaffold(
+      // Tetap di atas saat digulir, supaya jam dan ikon status yang putih
+      // selalu berlatar hijau.
+      appBar: AppBar(
+        backgroundColor: _headerGreen,
+        foregroundColor: Colors.white,
+        title: const Text('Tafsir', style: TextStyle(color: Colors.white)),
+        actions: [
+          IconButton(
+            tooltip: 'Sumber tafsir',
+            color: Colors.white,
+            icon: const Icon(AppIcons.info),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AboutScreen()),
+            ),
+          ),
+          const SizedBox(width: 4),
+        ],
+      ),
       bottomNavigationBar: MainMenuBar(
         current: MainTab.quran,
         onSelected: (tab) {
@@ -153,9 +174,9 @@ class _Header extends StatelessWidget {
           child: DecoratedBox(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF0F3D32), Color(0xFF2B6B57)],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [_headerGreen, Color(0xFF2B6B57)],
               ),
             ),
             child: Stack(
@@ -169,28 +190,6 @@ class _Header extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    AppBar(
-                      backgroundColor: Colors.transparent,
-                      foregroundColor: Colors.white,
-                      title: const Text(
-                        'Tafsir',
-                        style: TextStyle(color: Colors.white),
-                      ),
-                      actions: [
-                        IconButton(
-                          tooltip: 'Sumber tafsir',
-                          color: Colors.white,
-                          icon: const Icon(AppIcons.info),
-                          onPressed: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const AboutScreen(),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                      ],
-                    ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(20, 8, 170, 64),
                       child: Column(
