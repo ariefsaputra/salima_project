@@ -134,7 +134,9 @@ class QuranFoundationService
             'x-client-id' => $clientId,
         ])
             ->acceptJson()
-            ->timeout(60)
+            // Perintah sinkronisasi mengunduh snapshot besar; di hosting yang
+            // koneksinya lambat, 60 detik tidak cukup.
+            ->timeout(app()->runningInConsole() ? 600 : 60)
             ->get(
                 rtrim($baseUrl, '/') . $path,
                 $params

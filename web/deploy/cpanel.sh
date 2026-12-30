@@ -57,8 +57,8 @@ grep -qs 'RewriteRule ^ index.php' "$DOCROOT/.htaccess" \
 
 # Data ini jarang berubah. Hapus penandanya untuk mengambil ulang.
 if [ ! -f storage/app/quran-synced ]; then
-    "$PHP" artisan quran:mushaf-sync
     "$PHP" artisan quran:search-sync
+    "$PHP" artisan quran:mushaf-sync
     touch storage/app/quran-synced
 fi
 
