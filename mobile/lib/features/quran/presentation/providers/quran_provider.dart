@@ -5,6 +5,7 @@ import '../../../../core/storage/json_cache.dart';
 import '../../data/models/quran_ayah.dart';
 import '../../data/models/quran_page.dart';
 import '../../data/models/surah.dart';
+import '../../data/models/word_detail.dart';
 import '../../data/repositories/mushaf_font_loader.dart';
 import '../../data/repositories/quran_repository.dart';
 import '../widgets/mushaf_page_view.dart';
@@ -83,3 +84,11 @@ final ayahProvider = FutureProvider.autoDispose.family<QuranAyah?, (int, int)>((
   );
   return chunk.where((item) => item.ayahNumber == ayah).firstOrNull;
 });
+
+/// Kata-kata satu ayat, dengan kunci `(surah, ayat)`.
+final verseWordsProvider = FutureProvider.autoDispose
+    .family<List<WordDetail>, (int, int)>(
+      (ref, key) =>
+          ref.watch(quranRepositoryProvider).getVerseWords(key.$1, key.$2),
+      retry: (_, _) => null,
+    );

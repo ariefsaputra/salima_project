@@ -13,6 +13,7 @@
 - Detail surah dengan terjemahan King Fahad Quran Complex, atau Kementerian Agama RI lewat Pengaturan.
 - Murottal per ayat dengan pilihan qari: putar berurutan, ulangi ayat, dan sorotan pada ayat yang dibaca.
 - Unduhan murottal per surah dan per qari untuk didengar offline, dengan pilihan hanya lewat Wi-Fi.
+- Ketuk kata di mushaf untuk melihat arti, susunan, dan akar katanya.
 - Pencarian ayat menurut kata dalam terjemahan, teks Arab, atau nomor ayat, serta pencarian surah.
 - Bookmark dan terakhir dibaca. Keduanya tersimpan di HP, lalu disinkronkan ke server tanpa perlu login.
 - Login Google yang opsional dari Profil, supaya bookmark dan terakhir dibaca bisa dibuka di HP lain.

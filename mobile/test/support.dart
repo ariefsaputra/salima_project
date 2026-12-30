@@ -261,7 +261,15 @@ class FakeBackend implements HttpClientAdapter {
       ? (404, {'success': false, 'message': 'Tafsir belum tersedia.'})
       : null;
 
+  static final _wordsPath = RegExp(r'^/quran/verses/(.+)/words$');
+
+  /// Kata per ayat, dalam bentuk jawaban backend.
+  final verseWords = <String, List<Map<String, dynamic>>>{};
+
   Object? _data(RequestOptions options) {
+    if (_wordsPath.firstMatch(options.path) case final match?) {
+      return {'verse_key': match[1], 'words': verseWords[match[1]] ?? []};
+    }
     final id = options.path.split('/').last;
 
     if (options.path == '/quran/chapters') return chapters;

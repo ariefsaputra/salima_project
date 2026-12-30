@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\Quran\ResourceController;
 use App\Http\Controllers\Api\V1\Quran\SearchController;
 use App\Http\Controllers\Api\V1\Quran\TafsirController;
 use App\Http\Controllers\Api\V1\Quran\VerseController;
+use App\Http\Controllers\Api\V1\Quran\WordController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('api.v1.')->group(function () {
@@ -147,6 +148,11 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                 VerseController::class,
                 'byPage',
             ])->where('page', '[0-9]{1,9}')->name('by-page');
+
+            // Arti, susunan, dan akar setiap kata.
+            Route::get('/{verseKey}/words', [WordController::class, 'index'])
+                ->where('verseKey', '[0-9]+:[0-9]+')
+                ->name('words');
         });
 
         Route::prefix('navigation')->name('navigation.')->group(function () {

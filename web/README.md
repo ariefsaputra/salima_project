@@ -44,9 +44,10 @@ DB_PASSWORD=
 ```bash
 php artisan quran:mushaf-sync
 php artisan quran:search-sync
+php artisan quran:words-import
 ```
 
-Yang pertama mengisi `/quran/mushafs`, yang kedua membuat indeks untuk `/quran/search`. Endpoint lain berjalan tanpa keduanya.
+Yang pertama mengisi `/quran/mushafs`, yang kedua membuat indeks untuk `/quran/search`, dan yang ketiga mengisi susunan kata untuk `/quran/verses/{verseKey}/words`. Endpoint lain berjalan tanpa ketiganya.
 
 **PRELIVE hanya memuat surah 1 dan 2.** Data lengkap 114 surah memerlukan `QF_ENV=production`. Setiap kali `QF_ENV` berubah, mulai ulang server lalu jalankan lagi kedua perintah di atas, karena isi database tidak dipisah per environment.
 
@@ -114,6 +115,7 @@ Semuanya `GET` dan tidak memerlukan token.
 | `/quran/resources/languages` | Katalog bahasa |
 | `/quran/tafsirs` | Kitab tafsir yang ditawarkan aplikasi, dari `config/tafsir.php` |
 | `/quran/tafsirs/{id}/verses/{verseKey}` | Tafsir satu ayat. `covers` memuat rentang ayat yang dibahas bersama |
+| `/quran/verses/{verseKey}/words` | Arti, susunan, bentuk dasar, dan akar setiap kata |
 | `/quran/recitations/{id}/verses/{verseKey}` | Audio satu ayat |
 | `/quran/recitations/{id}/chapters/{chapter}/verses` | Audio semua ayat dalam satu surah, berurutan |
 | `/quran/recitations/{id}/chapters/{chapter}/downloads` | Berkas audio per ayat yang boleh disimpan di HP. Daftar kosong berarti unduhannya harus dihapus |
@@ -122,6 +124,8 @@ Semuanya `GET` dan tidak memerlukan token.
 Ketiga endpoint `verses/by-*` menerima `translations` dan `tafsirs` berisi ID yang dipisahkan koma, misalnya `?translations=134,85&tafsirs=169`. Parameter `tafsirs` di sana tidak memuat tafsir yang membahas beberapa ayat sekaligus (misalnya 2:153 di kitab 169), jadi untuk menampilkan tafsir pakailah `/quran/tafsirs`.
 
 Tafsir berbahasa Indonesia berasal dari [QuranEnc.com](https://quranenc.com/en/home/api), karena Quran Foundation belum memilikinya. Isinya tidak boleh diubah, dan sumber serta versinya harus ditampilkan.
+
+Susunan dan akar kata berasal dari [Quranic Arabic Corpus 0.4](http://corpus.quran.com) (Kais Dukes, GNU GPL), dengan teks Arab dari [Tanzil](http://tanzil.info) (CC BY-ND 3.0). Berkas aslinya ada di `database/data/` dan tidak boleh diubah. Arti per kata berasal dari Quran Foundation. Beberapa artinya memuat takwil sifat Allah, jadi tidak dikirim (`is_meaning_hidden`); daftarnya ada di `config/quran_words.php`.
 
 ID dari `recitations` dan `chapter-reciters` **tidak dapat dipertukarkan**, karena berasal dari dua katalog yang berbeda.
 

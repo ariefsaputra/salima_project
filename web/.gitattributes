@@ -9,3 +9,6 @@
 /.github export-ignore
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore
+
+# Ketentuan korpus: berkasnya tidak boleh berubah, termasuk akhir barisnya.
+/database/data/quranic-corpus-morphology-0.4.txt -text -diff linguist-vendored
