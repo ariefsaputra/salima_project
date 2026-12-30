@@ -34,7 +34,22 @@ flutter run --dart-define=SALIMA_API_URL=http://<IP laptop>:8000/api/v1
 flutter build apk --release --dart-define=SALIMA_API_URL=https://<server>/api/v1
 ```
 
-Build rilis masih ditandatangani dengan kunci debug, jadi belum bisa diunggah ke Play Store.
+### Kunci rilis
+
+Build rilis ditandatangani dengan kunci yang disebut di `android/key.properties`. File itu dan keystore-nya diabaikan Git dan tidak boleh dibagikan. Tanpa `key.properties`, build memakai kunci debug dan hanya cocok untuk dicoba sendiri.
+
+```properties
+storeFile=C:/Users/<nama>/salima-keys/salima-release.jks
+storePassword=...
+keyAlias=salima
+keyPassword=...
+```
+
+- **Cadangkan keystore dan kata sandinya.** Jika hilang, aplikasi yang sudah terpasang tidak bisa diperbarui, hanya dihapus lalu dipasang ulang.
+- **Login Google** memerlukan client Android tersendiri dengan SHA-1 kunci ini.
+- **HP yang masih memakai versi berkunci debug** harus menghapus aplikasinya dulu. Data di HP, termasuk bookmark tamu, ikut terhapus. Bookmark akun Google aman di server.
+
+Setiap rilis menaikkan `version` di `pubspec.yaml`, termasuk angka setelah `+`, dan versi di `about_screen.dart`.
 
 Jika hanya surah 1 dan 2 yang muncul, backend masih memakai data PRELIVE. Setelah backend dipindah ke PRODUCTION, tarik daftar surah ke bawah untuk memuat ulang, karena aplikasi menyimpannya sampai 7 hari.
 
