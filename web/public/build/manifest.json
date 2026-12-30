@@ -1,0 +1,33 @@
+{
+  "_fonts-DakohXtK.css": {
+    "file": "assets/fonts-DakohXtK.css",
+    "src": "_fonts-DakohXtK.css"
+  },
+  "_instrument-sans-400-normal-fF1nkbBN.woff2": {
+    "file": "assets/instrument-sans-400-normal-fF1nkbBN.woff2",
+    "src": "_instrument-sans-400-normal-fF1nkbBN.woff2"
+  },
+  "_instrument-sans-500-normal-_R5RcWEg.woff2": {
+    "file": "assets/instrument-sans-500-normal-_R5RcWEg.woff2",
+    "src": "_instrument-sans-500-normal-_R5RcWEg.woff2"
+  },
+  "_instrument-sans-600-normal-CAH52eNe.woff2": {
+    "file": "assets/instrument-sans-600-normal-CAH52eNe.woff2",
+    "src": "_instrument-sans-600-normal-CAH52eNe.woff2"
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-Cqcr1HBd.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-BvRk9kiK.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  }
+}
