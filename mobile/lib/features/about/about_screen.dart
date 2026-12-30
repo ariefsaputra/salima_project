@@ -16,7 +16,8 @@ class AboutScreen extends StatelessWidget {
       AppIcons.bookOpen,
       'Teks dan terjemahan Al-Qur\'an',
       'Disediakan oleh Quran Foundation (quran.foundation). '
-          'Terjemahan Indonesia: Kementerian Agama RI.',
+          'Terjemahan Indonesia: King Fahad Quran Complex dan Kementerian '
+          'Agama RI.',
     ),
     (
       AppIcons.bookOpenText,

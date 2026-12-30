@@ -71,8 +71,9 @@ return [
         'font_base_url' => 'https://verses.quran.foundation/fonts',
 
         // ID terjemahan yang diindeks untuk pencarian; yang pertama adalah default.
-        // 33 Indonesia (Kemenag), 39 Melayu (Basmeih), 85 Inggris (Abdel Haleem).
-        'search_translations' => [33, 39, 85],
+        // 134 Indonesia (King Fahad Quran Complex), 33 Indonesia (Kemenag),
+        // 39 Melayu (Basmeih), 85 Inggris (Abdel Haleem).
+        'search_translations' => [134, 33, 39, 85],
     ],
 
 ];

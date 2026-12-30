@@ -9,11 +9,12 @@ import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../shell/main_menu_bar.dart';
 import '../../../shell/main_tab.dart';
+import '../../data/models/indonesian_translation.dart';
 import '../../data/models/surah.dart';
 import '../../data/models/verse_search.dart';
-import '../../data/repositories/quran_repository.dart';
 import '../../data/search_matcher.dart';
 import '../providers/quran_provider.dart';
+import '../providers/translation_provider.dart';
 import '../providers/verse_search_provider.dart';
 import '../widgets/found_verse_card.dart';
 import '../widgets/quran_message.dart';
@@ -142,6 +143,11 @@ class _VerseSearchScreenState extends ConsumerState<VerseSearchScreen> {
         ? const <Surah>[]
         : surahs.where((surah) => surah.matches(_query)).toList();
 
+    final indonesian =
+        ref.watch(selectedTranslationProvider).value ??
+        IndonesianTranslation.standard;
+    final translationId = _translation.id ?? indonesian.id;
+
     // Server menolak kata kunci yang lebih pendek dari dua huruf.
     final canSearchVerses = SearchMatcher(_query).length >= 2;
     AsyncValue<VerseSearchResult>? watch(int translationId, int page) =>
@@ -151,8 +157,8 @@ class _VerseSearchScreenState extends ConsumerState<VerseSearchScreen> {
 
     // Halaman pertama selalu dipantau: jumlah di tab tidak hilang saat
     // berpindah halaman.
-    final firstVerses = watch(QuranRepository.translationId, 1);
-    final firstTranslations = watch(_translation.id, 1);
+    final firstVerses = watch(indonesian.id, 1);
+    final firstTranslations = watch(translationId, 1);
 
     final noVerses =
         !canSearchVerses ||
@@ -208,14 +214,14 @@ class _VerseSearchScreenState extends ConsumerState<VerseSearchScreen> {
                 _Tab.surahs => _buildSurahs(foundSurahs),
                 _Tab.verses => _buildVerses(
                   surahs,
-                  request: _request(QuranRepository.translationId, _versePage),
-                  result: watch(QuranRepository.translationId, _versePage),
+                  request: _request(indonesian.id, _versePage),
+                  result: watch(indonesian.id, _versePage),
                   onPage: (page) => setState(() => _versePage = page),
                 ),
                 _Tab.translations => _buildVerses(
                   surahs,
-                  request: _request(_translation.id, _translationPage),
-                  result: watch(_translation.id, _translationPage),
+                  request: _request(translationId, _translationPage),
+                  result: watch(translationId, _translationPage),
                   onPage: (page) => setState(() => _translationPage = page),
                   translationOnly: true,
                 ),

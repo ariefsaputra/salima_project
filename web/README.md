@@ -99,7 +99,7 @@ Semuanya `GET` dan tidak memerlukan token.
 | `/quran/verses/by-chapter/{chapter}` | Ayat per surah. `page`, `per_page` (maksimum 50) |
 | `/quran/verses/by-key/{verseKey}` | Satu ayat, misalnya `2:255` |
 | `/quran/verses/by-page/{page}` | Ayat per halaman |
-| `/quran/search` | Pencarian ayat. `q` (wajib), `translation`, `chapter`, `page`, `per_page` |
+| `/quran/search` | Pencarian ayat. `q` (wajib), `translation` (bawaan 134, juga 33, 39, 85), `chapter`, `page`, `per_page` |
 | `/quran/navigation` | Semua jenis navigasi |
 | `/quran/navigation/{type}` | `juzs`, `hizbs`, `rub-el-hizbs`, `manzils`, atau `rukus` |
 | `/quran/navigation/{type}/{number}/verses` | Ayat dalam satu bagian. `page`, `per_page`, `words` |
@@ -119,7 +119,7 @@ Semuanya `GET` dan tidak memerlukan token.
 | `/quran/recitations/{id}/chapters/{chapter}/downloads` | Berkas audio per ayat yang boleh disimpan di HP. Daftar kosong berarti unduhannya harus dihapus |
 | `/quran/chapter-reciters/{id}/chapters/{chapter}` | Audio satu surah penuh |
 
-Ketiga endpoint `verses/by-*` menerima `translations` dan `tafsirs` berisi ID yang dipisahkan koma, misalnya `?translations=33,85&tafsirs=169`. Parameter `tafsirs` di sana tidak memuat tafsir yang membahas beberapa ayat sekaligus (misalnya 2:153 di kitab 169), jadi untuk menampilkan tafsir pakailah `/quran/tafsirs`.
+Ketiga endpoint `verses/by-*` menerima `translations` dan `tafsirs` berisi ID yang dipisahkan koma, misalnya `?translations=134,85&tafsirs=169`. Parameter `tafsirs` di sana tidak memuat tafsir yang membahas beberapa ayat sekaligus (misalnya 2:153 di kitab 169), jadi untuk menampilkan tafsir pakailah `/quran/tafsirs`.
 
 Tafsir berbahasa Indonesia berasal dari [QuranEnc.com](https://quranenc.com/en/home/api), karena Quran Foundation belum memilikinya. Isinya tidak boleh diubah, dan sumber serta versinya harus ditampilkan.
 

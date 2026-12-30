@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Quran;
 
+use App\Services\Quran\Search\SearchTextNormalizer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +21,7 @@ class QuranSearchTest extends TestCase
 
     private bool $failChapterTwo = false;
 
-    private array $catalog = [33, 39, 85];
+    private array $catalog = [134, 33, 39, 85];
 
     protected function setUp(): void
     {
@@ -80,7 +81,9 @@ class QuranSearchTest extends TestCase
             'text_uthmani_simple' => $uthmani,
             'text_qpc_hafs' => $id === 4 ? 'ملك أصلي ٤' : "asli {$id}",
             'translations' => [
-                ['id' => $id, 'resource_id' => 33, 'text' => $translation],
+                ['id' => $id, 'resource_id' => 134, 'text' => $translation],
+                ['id' => $id + 3000, 'resource_id' => 33, 'text' => "Kemenag {$id}"],
+                ['id' => $id + 6000, 'resource_id' => 39, 'text' => "Melayu {$id}"],
                 ['id' => $id + 9000, 'resource_id' => 85, 'text' => "English {$id}"],
             ],
         ];
@@ -117,7 +120,7 @@ class QuranSearchTest extends TestCase
                         'verse_number' => 4,
                         'page_number' => 1,
                         'text_qpc_hafs' => 'ملك أصلي ٤',
-                        'translation' => ['resource_id' => 33, 'text' => "Pemilik hari pembalasan. Al-Qur'an & hari-hari"],
+                        'translation' => ['resource_id' => 134, 'text' => "Pemilik hari pembalasan. Al-Qur'an & hari-hari"],
                     ]],
                     'pagination' => [
                         'per_page' => 20, 'current_page' => 1, 'next_page' => null,
@@ -161,7 +164,7 @@ class QuranSearchTest extends TestCase
     public function test_whole_word_ranks_before_partial_word(): void
     {
         $this->sync();
-        DB::table('quran_search_translations')->where(['resource_id' => 33, 'verse_id' => 1])
+        DB::table('quran_search_translations')->where(['resource_id' => 134, 'verse_id' => 1])
             ->update(['search_text' => ' harian ']);
 
         $this->assertSame(['1:4', '1:1'], $this->keys(['q' => 'hari']));
@@ -186,6 +189,7 @@ class QuranSearchTest extends TestCase
 
         $this->assertSame(['36:1'], $this->keys(['q' => 'pengasih', 'chapter' => 36]));
         $this->assertSame(['1:2'], $this->keys(['q' => 'english 2', 'translation' => 85]));
+        $this->assertSame(['1:2'], $this->keys(['q' => 'kemenag 2', 'translation' => 33]));
 
         $this->getJson(self::URL . '?q=english&translation=85&per_page=3&page=1')
             ->assertJsonCount(3, 'data.verses')
@@ -239,10 +243,39 @@ class QuranSearchTest extends TestCase
 
     public function test_sync_rejects_translations_missing_from_the_catalog(): void
     {
-        $this->catalog = [33];
+        $this->catalog = [134, 33];
 
         $this->artisan('quran:search-sync')
             ->expectsOutputToContain('Terjemahan tidak ada di katalog provider: 39, 85')
             ->assertFailed();
+    }
+
+    public function test_sync_if_outdated_follows_the_configured_translations(): void
+    {
+        config(['services.quran_foundation.search_translations' => [33, 39, 85]]);
+        $this->sync();
+        DB::table('quran_search_translations')->where('resource_id', 134)->delete();
+
+        $this->artisan('quran:search-sync --if-outdated')
+            ->expectsOutputToContain('sudah sesuai konfigurasi')
+            ->assertSuccessful();
+        $this->getJson(self::URL . '?q=puji&translation=134')->assertStatus(422);
+
+        config(['services.quran_foundation.search_translations' => [134, 33, 39, 85]]);
+        $this->artisan('quran:search-sync --if-outdated')->assertSuccessful();
+        $this->assertSame(['1:2'], $this->keys(['q' => 'puji']));
+    }
+
+    /**
+     * Teks asli 1:2 dari terjemahan 134, dengan tag catatan kaki yang rusak.
+     */
+    public function test_damaged_footnotes_leave_only_the_translation(): void
+    {
+        $this->assertSame(
+            'Segala puji bagi Allah, Tuhan semesta alam.',
+            (new SearchTextNormalizer)->plainText(
+                'Segala puji<sup foot_note=682<sup foot_note=209772>2</sup>2>1</sup> bagi Allah, Tuhan3 semesta alam.'
+            )
+        );
     }
 }

@@ -95,6 +95,17 @@ class SearchIndexService
         return $this->status();
     }
 
+    /**
+     * True jika indeks kosong atau daftar terjemahannya berbeda dari konfigurasi.
+     */
+    public function isOutdated(): bool
+    {
+        $indexed = DB::table('quran_search_translations')->distinct()->pluck('resource_id')->all();
+        $configured = config('services.quran_foundation.search_translations');
+
+        return array_diff($configured, $indexed) !== [] || array_diff($indexed, $configured) !== [];
+    }
+
     public function status(): array
     {
         $chapters = DB::table('quran_search_chapters')->count();

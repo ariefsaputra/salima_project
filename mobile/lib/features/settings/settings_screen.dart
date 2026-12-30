@@ -7,8 +7,10 @@ import '../prayer/presentation/widgets/prayer_reminder_card.dart';
 import '../quran/data/models/recitation_download.dart';
 import '../quran/presentation/providers/recitation_download_provider.dart';
 import '../quran/presentation/providers/reciter_provider.dart';
+import '../quran/presentation/providers/translation_provider.dart';
 import '../quran/presentation/screens/recitation_downloads_screen.dart';
 import '../quran/presentation/screens/reciter_screen.dart';
+import '../quran/presentation/screens/translation_screen.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -16,6 +18,7 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final reciter = ref.watch(selectedReciterProvider).value;
+    final translation = ref.watch(selectedTranslationProvider).value;
     final downloads = ref.watch(recitationDownloadsProvider).value;
     final count = downloads?.items.length ?? 0;
 
@@ -29,6 +32,12 @@ class SettingsScreen extends ConsumerWidget {
         children: [
           const PrayerReminderCard(),
           const SizedBox(height: 10),
+          MenuCard(
+            icon: AppIcons.translate,
+            title: 'Terjemahan',
+            subtitle: translation?.label ?? '',
+            onTap: () => push(const TranslationScreen()),
+          ),
           MenuCard(
             icon: AppIcons.microphone,
             title: 'Qari murottal',

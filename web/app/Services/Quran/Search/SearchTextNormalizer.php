@@ -42,11 +42,21 @@ class SearchTextNormalizer
 
     /**
      * Buang catatan kaki beserta nomornya, lalu sisa HTML.
+     *
+     * Di 1:2 pada terjemahan 134, provider mengirim tag <sup> di dalam tag <sup>
+     * dan satu nomor tanpa tag ("Tuhan3"). Karena itu tag dibuang dari yang
+     * terdalam, lalu nomor yang menempel pada huruf ikut dibuang.
      */
     public function plainText(string $html): string
     {
-        $text = preg_replace('#<sup\b[^>]*>.*?</sup>#is', '', $html);
+        $text = $html;
+
+        do {
+            $text = preg_replace('#<sup\b[^<>]*>(?:(?!</?sup\b).)*</sup>#is', '', $text, -1, $count);
+        } while ($count > 0);
+
         $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = preg_replace('/(?<=\p{L})\d+/u', '', $text);
 
         return trim(preg_replace('/\s+/u', ' ', $text));
     }

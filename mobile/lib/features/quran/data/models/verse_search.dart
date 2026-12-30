@@ -1,3 +1,5 @@
+import 'indonesian_translation.dart';
+
 /// Satu permintaan pencarian ayat.
 typedef VerseSearchRequest = ({
   String query,
@@ -6,15 +8,16 @@ typedef VerseSearchRequest = ({
   int page,
 });
 
-/// Terjemahan yang ada di indeks pencarian backend (`QF_SEARCH_TRANSLATIONS`).
+/// Bahasa terjemahan di indeks pencarian backend (`search_translations`).
 enum SearchTranslation {
-  indonesian(33, 'Indonesia'),
+  /// Memakai [IndonesianTranslation] pilihan pengguna.
+  indonesian(null, 'Indonesia'),
   malay(39, 'Melayu'),
   english(85, 'Inggris');
 
   const SearchTranslation(this.id, this.label);
 
-  final int id;
+  final int? id;
   final String label;
 }
 

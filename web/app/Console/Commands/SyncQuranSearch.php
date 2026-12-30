@@ -8,12 +8,19 @@ use Throwable;
 
 class SyncQuranSearch extends Command
 {
-    protected $signature = 'quran:search-sync';
+    protected $signature = 'quran:search-sync
+        {--if-outdated : Only when the index is empty or its translations differ from the config}';
 
     protected $description = 'Build the Quran search index from Quran Foundation';
 
     public function handle(SearchIndexService $index): int
     {
+        if ($this->option('if-outdated') && ! $index->isOutdated()) {
+            $this->info('Indeks pencarian sudah sesuai konfigurasi.');
+
+            return self::SUCCESS;
+        }
+
         try {
             $status = $index->sync(
                 fn (int $done, int $total) => $this->line("Surah {$done}/{$total} diambil.")

@@ -83,7 +83,7 @@ void main() {
   }
 
   String lastTafsir() =>
-      backend.requests.lastWhere((path) => path.contains('/verses/'));
+      backend.requests.lastWhere((path) => path.startsWith('/quran/tafsirs/'));
 
   testWidgets('kitab dipilih lalu diingat', (tester) async {
     await pump(tester, const TafsirKitabScreen());
