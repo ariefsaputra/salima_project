@@ -132,6 +132,8 @@ class QuranFoundationService
         return Http::withHeaders([
             'x-auth-token' => $this->tokenService->getAccessToken(),
             'x-client-id' => $clientId,
+            // Tanpa ini Guzzle tidak meminta kompresi, padahal JSON-nya besar.
+            'Accept-Encoding' => 'gzip',
         ])
             ->acceptJson()
             // Perintah sinkronisasi mengunduh snapshot besar; di hosting yang
