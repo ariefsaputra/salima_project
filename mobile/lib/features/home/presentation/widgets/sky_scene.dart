@@ -78,10 +78,10 @@ class _SkyPainter extends CustomPainter {
 
     switch (phase) {
       case SkyPhase.golden:
-        _sun(canvas, Offset(size.width * 0.67, size.height * 0.35), 13);
+        _sun(canvas, Offset(size.width * 0.70, size.height * 0.33), 13);
         _clouds(canvas, size, const Color(0xFFFFE9BE));
       case SkyPhase.day:
-        _sun(canvas, Offset(size.width * 0.67, size.height * 0.28), 14);
+        _sun(canvas, Offset(size.width * 0.75, size.height * 0.19), 14);
         _clouds(canvas, size, Colors.white);
       case SkyPhase.night:
         _starsAndMoon(canvas, size);
@@ -111,9 +111,9 @@ class _SkyPainter extends CustomPainter {
     final drift = Curves.easeOut.transform(ambient.value);
 
     for (final (x, y, scale, speed, alpha) in const [
-      (0.50, 0.24, 1.0, 34.0, 0.50),
-      (0.80, 0.14, 0.7, 20.0, 0.38),
-      (0.42, 0.44, 0.6, 46.0, 0.30),
+      (0.63, 0.12, 0.9, 34.0, 0.50),
+      (0.90, 0.24, 0.7, 20.0, 0.38),
+      (0.60, 0.48, 0.6, 30.0, 0.30),
     ]) {
       canvas.save();
       canvas.translate(size.width * x + speed * (drift - 0.5), size.height * y);

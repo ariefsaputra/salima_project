@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/date_labels.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/mosque_scene.dart';
 import '../../../prayer/presentation/providers/hijri_date_provider.dart';
@@ -14,40 +13,34 @@ class HomeHeader extends ConsumerWidget {
 
   final DateTime now;
 
-  static (String, IconData) _greeting(int hour) => switch (hour) {
-    >= 3 && < 11 => ('Selamat pagi', AppIcons.sunHorizonFill),
-    >= 11 && < 15 => ('Selamat siang', AppIcons.sunFill),
-    >= 15 && < 18 => ('Selamat sore', AppIcons.cloudSunFill),
-    _ => ('Selamat malam', AppIcons.moonStarsFill),
+  static String _greeting(int hour) => switch (hour) {
+    >= 3 && < 11 => 'Selamat pagi',
+    >= 11 && < 15 => 'Selamat siang',
+    >= 15 && < 18 => 'Selamat sore',
+    _ => 'Selamat malam',
   };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final hijri = ref.watch(hijriDateProvider).value;
-    final (greeting, icon) = _greeting(now.hour);
-    const small = TextStyle(color: Colors.white, fontSize: 12, height: 1.4);
-    const strong = TextStyle(
-      fontFamily: AppTypography.headingFont,
-      fontWeight: FontWeight.w700,
-      color: Colors.white,
-    );
+    const small = TextStyle(color: Colors.white, fontSize: 13, height: 1.5);
 
     return SafeArea(
       bottom: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 36),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 Container(
-                  width: 42,
-                  height: 42,
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
+                  width: 44,
+                  height: 44,
+                  padding: const EdgeInsets.all(8),
+                  decoration: const BoxDecoration(
                     color: AppColors.warmIvory,
-                    borderRadius: BorderRadius.circular(13),
+                    shape: BoxShape.circle,
                   ),
                   child: Image.asset(
                     'assets/images/salima_symbol.png',
@@ -55,78 +48,40 @@ class HomeHeader extends ConsumerWidget {
                     cacheHeight: 120,
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Salima',
-                        style: strong.copyWith(fontSize: 22, height: 1.15),
+                      Text(_greeting(now.hour), style: small),
+                      const Text(
+                        'Assalamu\'alaikum',
+                        style: TextStyle(
+                          fontFamily: AppTypography.headingFont,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
                       ),
-                      const Text('Muslim Super App', style: small),
                     ],
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            _IconLine(
-              leading: CircleAvatar(
-                radius: 17,
-                backgroundColor: Colors.white.withValues(alpha: 0.16),
-                child: Icon(icon, size: 19, color: AppColors.softGold),
-              ),
-              children: [
-                Text(greeting, style: small),
-                Text('Assalamu\'alaikum', style: strong.copyWith(fontSize: 18)),
-              ],
-            ),
-            const SizedBox(height: 10),
-            _IconLine(
-              leading: const Icon(
-                AppIcons.calendarDots,
-                size: 20,
-                color: Colors.white,
-              ),
-              children: [
-                Text(
-                  '${dayName(now)}, ${hijri ?? dateLabel(now)}',
-                  style: small.copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+            const SizedBox(height: 20),
+            Text(
+              [
+                '${dayName(now)}, ${hijri ?? dateLabel(now)}',
                 // Tinggi header tetap saat tanggal hijriah belum ada.
-                Text(hijri == null ? '' : dateLabel(now), style: small),
-              ],
+                hijri == null ? '' : dateLabel(now),
+              ].join('\n'),
+              style: small.copyWith(fontWeight: FontWeight.w500),
             ),
           ],
         ),
       ),
     );
   }
-}
-
-class _IconLine extends StatelessWidget {
-  const _IconLine({required this.leading, required this.children});
-
-  final Widget leading;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      SizedBox(width: 34, child: Center(child: leading)),
-      const SizedBox(width: 10),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: children,
-        ),
-      ),
-    ],
-  );
 }
 
 /// Langit menurut waktu, dengan masjid yang naik saat Beranda dibuka dan
@@ -151,7 +106,7 @@ class HomeHeaderBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final phase = SkyPhase.at(hour);
-    final top = MediaQuery.paddingOf(context).top + 50;
+    final top = MediaQuery.paddingOf(context).top + 34;
 
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
