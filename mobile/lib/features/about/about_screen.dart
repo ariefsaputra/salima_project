@@ -8,7 +8,8 @@ import '../splash/widgets/splash_logo.dart';
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
-  static const _version = '1.0.0';
+  /// Samakan dengan `version` di pubspec.yaml; ada tes yang memeriksanya.
+  static const version = '1.0.0-beta.1';
 
   static const _sources = [
     (
@@ -87,7 +88,7 @@ class AboutScreen extends StatelessWidget {
             const SplashLogo(),
             const SizedBox(height: 12),
             Text(
-              'Versi $_version',
+              'Versi $version',
               textAlign: TextAlign.center,
               style: text.bodySmall,
             ),
@@ -125,7 +126,7 @@ class AboutScreen extends StatelessWidget {
                 onTap: () => showLicensePage(
                   context: context,
                   applicationName: 'Salima',
-                  applicationVersion: _version,
+                  applicationVersion: version,
                 ),
               ),
             ),
