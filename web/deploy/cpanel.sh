@@ -16,8 +16,13 @@ done
 [ -n "$PHP" ] || { echo "GAGAL: PHP 8.4 atau 8.5 tidak ditemukan."; exit 1; }
 "$PHP" -v | head -1
 
-COMPOSER="${SALIMA_COMPOSER:-$(command -v composer || echo /opt/cpanel/composer/bin/composer)}"
-[ -f "$COMPOSER" ] || { echo "GAGAL: Composer tidak ditemukan."; exit 1; }
+COMPOSER="${SALIMA_COMPOSER:-$HOME/.local/composer-2.10.2.phar}"
+if [ ! -f "$COMPOSER" ]; then
+    mkdir -p "$(dirname "$COMPOSER")"
+    curl -fsSL -o "$COMPOSER.tmp" https://github.com/composer/composer/releases/download/2.10.2/composer.phar
+    echo "5ee7125f8a30a34d246cefdc0bc85b8a783b28f2aec968994118512350d28027  $COMPOSER.tmp" | sha256sum -c -
+    mv "$COMPOSER.tmp" "$COMPOSER"
+fi
 COMPOSER_MEMORY_LIMIT=-1 "$PHP" "$COMPOSER" install \
     --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress
 
