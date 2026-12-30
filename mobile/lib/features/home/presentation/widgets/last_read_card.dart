@@ -3,25 +3,29 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
-import '../../../../core/widgets/icon_tile.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/widgets/loaded_fade.dart';
+import '../../../../core/widgets/pressable_card.dart';
 import '../../../quran/presentation/providers/last_read_provider.dart';
 import '../../../quran/presentation/screens/quran_reader_screen.dart';
+import '../../../tafsir/presentation/widgets/book_art.dart';
 
 class LastReadCard extends ConsumerWidget {
   const LastReadCard({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: ref
-          .watch(lastReadProvider)
-          .when(
-            loading: () => const SizedBox(
-              height: 80,
+    final content = ref
+        .watch(lastReadProvider)
+        .when(
+          loading: () => const Card(
+            child: SizedBox(
+              height: 100,
               child: Center(child: CircularProgressIndicator()),
             ),
-            error: (_, _) => ListTile(
+          ),
+          error: (_, _) => Card(
+            child: ListTile(
               title: const Text('Tidak dapat membaca progres bacaan.'),
               trailing: IconButton(
                 tooltip: 'Coba lagi',
@@ -29,22 +33,24 @@ class LastReadCard extends ConsumerWidget {
                 icon: const Icon(AppIcons.arrowClockwise),
               ),
             ),
-            data: (lastRead) => lastRead == null
-                ? const _Content(
-                    title: 'Mulai Baca dari Awal',
-                    detail: 'Mulai tilawahmu dari Surah Al-Fatihah.',
-                    page: 1,
-                  )
-                : _Content(
-                    caption: 'Terakhir Dibaca',
-                    title: lastRead.surahName,
-                    detail:
-                        'Ayat ${lastRead.ayahNumber} • '
-                        'Halaman ${lastRead.pageNumber}',
-                    page: lastRead.pageNumber,
-                  ),
           ),
-    );
+          data: (lastRead) => lastRead == null
+              ? const _Content(
+                  title: 'Mulai Baca dari Awal',
+                  detail: 'Mulai tilawahmu dari Surah Al-Fatihah.',
+                  page: 1,
+                )
+              : _Content(
+                  caption: 'Terakhir Dibaca',
+                  title: lastRead.surahName,
+                  detail:
+                      'Ayat ${lastRead.ayahNumber} • '
+                      'Halaman ${lastRead.pageNumber}',
+                  page: lastRead.pageNumber,
+                ),
+        );
+
+    return LoadedFade(child: content);
   }
 }
 
@@ -65,19 +71,27 @@ class _Content extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
 
-    return InkWell(
+    return PressableCard(
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => QuranReaderScreen(initialPage: page)),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(12),
         child: Row(
           children: [
-            const IconTile(
-              AppIcons.bookOpen,
-              color: AppColors.softGold,
-              background: AppColors.forestGreen,
+            Container(
+              width: 84,
+              height: 76,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFFF3EAD3), Color(0xFFD9CBA8)],
+                ),
+              ),
+              child: const Center(child: OrnateBook()),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -94,7 +108,7 @@ class _Content extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             const CircleAvatar(
-              radius: 18,
+              radius: 20,
               backgroundColor: AppColors.forestGreen,
               child: Icon(AppIcons.arrowRight, color: Colors.white, size: 20),
             ),

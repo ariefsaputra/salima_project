@@ -17,7 +17,21 @@ class MainShell extends ConsumerStatefulWidget {
   ConsumerState<MainShell> createState() => _MainShellState();
 }
 
-class _MainShellState extends ConsumerState<MainShell> {
+class _MainShellState extends ConsumerState<MainShell>
+    with SingleTickerProviderStateMixin {
+  /// Tab yang baru dibuka muncul perlahan.
+  late final _fade = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 240),
+    value: 1,
+  );
+
+  @override
+  void dispose() {
+    _fade.dispose();
+    super.dispose();
+  }
+
   /// Tab baru dibangun saat pertama dibuka, lalu dipertahankan.
   final _opened = <MainTab>{};
 
@@ -34,6 +48,9 @@ class _MainShellState extends ConsumerState<MainShell> {
     final current = ref.watch(mainTabProvider);
     final tabs = ref.read(mainTabProvider.notifier);
     _opened.add(current);
+    ref.listen(mainTabProvider, (_, _) {
+      if (!MediaQuery.disableAnimationsOf(context)) _fade.forward(from: 0.2);
+    });
 
     return PopScope(
       // Tombol kembali Android menuju Beranda dulu, baru keluar.
@@ -42,14 +59,17 @@ class _MainShellState extends ConsumerState<MainShell> {
         if (!didPop) tabs.open(MainTab.home);
       },
       child: Scaffold(
-        body: IndexedStack(
-          index: current.index,
-          children: [
-            for (final tab in MainTab.values)
-              _opened.contains(tab)
-                  ? TickerMode(enabled: tab == current, child: _screen(tab))
-                  : const SizedBox.shrink(),
-          ],
+        body: FadeTransition(
+          opacity: _fade,
+          child: IndexedStack(
+            index: current.index,
+            children: [
+              for (final tab in MainTab.values)
+                _opened.contains(tab)
+                    ? TickerMode(enabled: tab == current, child: _screen(tab))
+                    : const SizedBox.shrink(),
+            ],
+          ),
         ),
         bottomNavigationBar: MainMenuBar(
           current: current,
