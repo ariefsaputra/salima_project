@@ -103,6 +103,7 @@ Semuanya `GET` dan tidak memerlukan token.
 | `/quran/tafsirs/{id}/verses/{verseKey}` | Tafsir satu ayat. `covers` memuat rentang ayat yang dibahas bersama |
 | `/quran/recitations/{id}/verses/{verseKey}` | Audio satu ayat |
 | `/quran/recitations/{id}/chapters/{chapter}/verses` | Audio semua ayat dalam satu surah, berurutan |
+| `/quran/recitations/{id}/chapters/{chapter}/downloads` | Berkas audio per ayat yang boleh disimpan di HP. Daftar kosong berarti unduhannya harus dihapus |
 | `/quran/chapter-reciters/{id}/chapters/{chapter}` | Audio satu surah penuh |
 
 Ketiga endpoint `verses/by-*` menerima `translations` dan `tafsirs` berisi ID yang dipisahkan koma, misalnya `?translations=33,85&tafsirs=169`. Parameter `tafsirs` di sana tidak memuat tafsir yang membahas beberapa ayat sekaligus (misalnya 2:153 di kitab 169), jadi untuk menampilkan tafsir pakailah `/quran/tafsirs`.

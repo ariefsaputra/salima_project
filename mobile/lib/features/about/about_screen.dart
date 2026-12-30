@@ -34,8 +34,9 @@ class AboutScreen extends StatelessWidget {
     (
       AppIcons.play,
       'Murottal Al-Qur\'an',
-      'Dibacakan oleh Mishari Rashid al-Afasy, disediakan oleh '
-          'Quran Foundation.',
+      // Kredit qari dan Quran Foundation diminta ketentuan 3.1 d.
+      'Disediakan oleh Quran Foundation. Nama qari tercantum di pemutar, '
+          'pilihan qari, dan daftar unduhan.',
     ),
     (
       AppIcons.textAa,

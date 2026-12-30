@@ -12,6 +12,7 @@ import 'package:salima/features/quran/data/models/tafsir.dart';
 import 'package:salima/features/quran/data/repositories/quran_repository.dart';
 import 'package:salima/features/quran/presentation/providers/quran_audio_provider.dart';
 import 'package:salima/features/quran/presentation/providers/quran_provider.dart';
+import 'package:salima/features/quran/presentation/providers/recitation_download_provider.dart';
 import 'package:salima/features/tafsir/presentation/tafsir_kitab_screen.dart';
 import 'package:salima/features/tafsir/presentation/tafsir_provider.dart';
 import 'package:salima/features/tafsir/presentation/tafsir_reading_screen.dart';
@@ -65,6 +66,7 @@ void main() {
           jsonCacheProvider.overrideWithValue(MemoryCache()),
           secureStoreProvider.overrideWithValue(MemorySecureStore()),
           quranAudioEngineProvider.overrideWithValue(audio),
+          recitationStoreProvider.overrideWithValue(MemoryRecitationStore()),
           ayahProvider((2, 153)).overrideWith((ref) async => _ayah153),
         ],
         child: MaterialApp(theme: AppTheme.light, home: home),

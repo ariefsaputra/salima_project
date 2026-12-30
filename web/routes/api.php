@@ -89,6 +89,11 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::get('/chapters/{chapter}/verses', [AudioController::class, 'chapterVerses'])
                 ->where(['id' => '[0-9]{1,9}', 'chapter' => '[0-9]{1,9}'])
                 ->name('chapter-verses');
+
+            // Berkas yang boleh diunduh ke HP, dari Content Sync.
+            Route::get('/chapters/{chapter}/downloads', [AudioController::class, 'downloads'])
+                ->where(['id' => '[0-9]{1,9}', 'chapter' => '[0-9]{1,9}'])
+                ->name('downloads');
         });
 
         Route::get('/tafsirs', [TafsirController::class, 'index'])

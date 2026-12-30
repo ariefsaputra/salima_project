@@ -6,12 +6,15 @@ import 'package:dio/dio.dart';
 import 'package:salima/core/account/google_identity.dart';
 import 'package:salima/core/network/api_client.dart';
 import 'package:salima/core/network/api_exception.dart';
+import 'package:salima/core/network/network_status.dart';
 import 'package:salima/core/storage/json_cache.dart';
 import 'package:salima/core/storage/secure_store.dart';
 import 'package:salima/features/prayer/data/repositories/device_location.dart';
 import 'package:salima/features/prayer/data/repositories/prayer_city_finder.dart';
 import 'package:salima/features/quran/data/repositories/mushaf_font_loader.dart';
+import 'package:salima/features/quran/data/models/recitation_download.dart';
 import 'package:salima/features/quran/data/repositories/quran_audio_engine.dart';
+import 'package:salima/features/quran/data/repositories/recitation_store.dart';
 
 Object? readFixture(String name) =>
     jsonDecode(File('test/fixtures/$name.json').readAsStringSync());
@@ -269,8 +272,17 @@ class FakeBackend implements HttpClientAdapter {
       return {'verses': pages[id] ?? []};
     }
 
+    if (options.path == '/quran/resources/recitations') {
+      return {'recitations': reciters};
+    }
     if (options.path.startsWith('/quran/recitations/')) {
-      return recitationJson(int.parse(options.path.split('/')[5]));
+      final [_, _, _, reciter, _, surah, kind] = options.path.split('/');
+      return recitationJson(
+        int.parse(surah),
+        reciter: int.parse(reciter),
+        // Unduhan memuat semua ayat, juga untuk surah pendek.
+        count: kind == 'downloads' ? 7 : null,
+      );
     }
 
     if (options.path == '/quran/search') return _search(options);
@@ -370,24 +382,96 @@ class BundledFontsOnly extends MushafFontLoader {
   }
 }
 
+/// Sebagian katalog `resources/recitations` di PRODUCTION, 30 Desember 2026.
+const reciters = [
+  {'id': 7, 'reciter_name': 'Mishari Rashid al-`Afasy', 'style': null},
+  {'id': 8, 'reciter_name': 'Mohamed Siddiq al-Minshawi', 'style': 'Mujawwad'},
+  {'id': 9, 'reciter_name': 'Mohamed Siddiq al-Minshawi', 'style': 'Murattal'},
+  {'id': 6, 'reciter_name': 'Mahmoud Khalil Al-Husary', 'style': null},
+];
+
+class FakeNetwork extends NetworkStatus {
+  bool wifi = true;
+
+  @override
+  Future<bool> isOnWifi() async => wifi;
+}
+
+/// Unduhan murottal di memori, 1 MB per ayat.
+class MemoryRecitationStore extends RecitationStore {
+  static const ayahSize = 1024 * 1024;
+
+  final saved = <DownloadKey, RecitationDownload>{};
+  final audio = <(DownloadKey, int), String>{};
+  final fetched = <String>[];
+
+  /// Dipanggil sebelum setiap ayat disimpan.
+  Future<void> Function(String url)? onFetch;
+
+  @override
+  Future<List<RecitationDownload>> readAll() async => saved.values.toList();
+
+  @override
+  Future<void> save(RecitationDownload item) async => saved[item.key] = item;
+
+  @override
+  Future<int> fetch(
+    DownloadKey key,
+    int ayah,
+    String url, {
+    required CancelToken cancelToken,
+  }) async {
+    await onFetch?.call(url);
+    if (cancelToken.cancelError case final error?) throw error;
+    fetched.add(url);
+    audio[(key, ayah)] = url;
+    return ayahSize;
+  }
+
+  @override
+  Future<int> size(DownloadKey key, int ayah) async =>
+      audio.containsKey((key, ayah)) ? ayahSize : 0;
+
+  @override
+  Future<void> deleteAyah(DownloadKey key, int ayah) async =>
+      audio.remove((key, ayah));
+
+  @override
+  Future<void> delete(DownloadKey key) async {
+    saved.remove(key);
+    audio.removeWhere((entry, _) => entry.$1 == key);
+  }
+
+  @override
+  Future<Map<int, String>?> playlist(RecitationDownload item) async => {
+    for (final ayah in item.files.keys.toList()..sort())
+      ayah: 'file:///murottal/${item.reciter.id}/${item.surahNumber}/$ayah.mp3',
+  };
+}
+
 /// Bentuk jawaban `/quran/recitations/7/chapters/{surah}/verses`.
-Map<String, dynamic> recitationJson(int surah) {
+Map<String, dynamic> recitationJson(int surah, {int reciter = 7, int? count}) {
   String pad(int number) => '$number'.padLeft(3, '0');
-  final count = switch (surah) {
+  final folder = reciter == 7 ? 'Alafasy' : 'qari$reciter';
+  count ??= switch (surah) {
     1 => 7,
     112 => 4,
     _ => 12,
   };
 
   return {
-    'reciter': {'id': 7, 'name': 'Mishari Rashid al-`Afasy', 'style': null},
+    'reciter': {
+      'id': reciter,
+      'name': 'Mishari Rashid al-`Afasy',
+      'style': null,
+    },
     'chapter': surah,
     'verses': [
       for (var ayah = 1; ayah <= count; ayah++)
         {
           'verse_key': '$surah:$ayah',
           'audio_url':
-              'https://audio.test/Alafasy/mp3/${pad(surah)}${pad(ayah)}.mp3',
+              'https://audio.test/$folder/mp3/${pad(surah)}${pad(ayah)}.mp3',
           'format': 'mp3',
           'duration_ms': 6000,
           'segments': <Object>[],

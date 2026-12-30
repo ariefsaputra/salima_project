@@ -83,7 +83,7 @@ class ProfileScreen extends ConsumerWidget {
           MenuCard(
             icon: AppIcons.gear,
             title: 'Pengaturan',
-            subtitle: 'Pengingat salat',
+            subtitle: 'Pengingat salat, qari, dan murottal offline',
             onTap: () => push(const SettingsScreen()),
           ),
           MenuCard(

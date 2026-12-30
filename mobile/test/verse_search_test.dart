@@ -12,6 +12,7 @@ import 'package:salima/features/quran/data/repositories/last_read_repository.dar
 import 'package:salima/features/quran/data/search_matcher.dart';
 import 'package:salima/features/quran/presentation/providers/quran_audio_provider.dart';
 import 'package:salima/features/quran/presentation/providers/quran_provider.dart';
+import 'package:salima/features/quran/presentation/providers/recitation_download_provider.dart';
 import 'package:salima/features/quran/presentation/screens/quran_reader_screen.dart';
 import 'package:salima/features/quran/presentation/screens/surah_detail_screen.dart';
 import 'package:salima/features/quran/presentation/screens/verse_search_screen.dart';
@@ -151,6 +152,7 @@ void main() {
             secureStoreProvider.overrideWithValue(MemorySecureStore()),
             mushafFontLoaderProvider.overrideWithValue(BundledFontsOnly()),
             quranAudioEngineProvider.overrideWithValue(FakeAudioEngine()),
+            recitationStoreProvider.overrideWithValue(MemoryRecitationStore()),
           ],
           child: MaterialApp(
             theme: theme ?? AppTheme.light,

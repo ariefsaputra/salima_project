@@ -3,6 +3,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/storage/json_cache.dart';
 import '../models/quran_ayah.dart';
 import '../models/quran_page.dart';
+import '../models/reciter.dart';
 import '../models/surah.dart';
 import '../models/surah_recitation.dart';
 import '../models/tafsir.dart';
@@ -16,10 +17,6 @@ class QuranRepository {
 
   /// Jumlah ayat per permintaan, yaitu batas maksimum backend.
   static const ayahsPerChunk = 50;
-
-  /// Mishari Rashid al-Afasy, dari katalog `resources/recitations`. ID ini
-  /// tidak berlaku untuk audio satu surah penuh (`chapter-reciters`).
-  static const _recitationId = 7;
 
   static const _recitationsMaxAge = Duration(days: 7);
   static const _surahsMaxAge = Duration(days: 7);
@@ -86,14 +83,45 @@ class QuranRepository {
   }
 
   /// Audio per ayat untuk satu surah, berurutan.
-  Future<SurahRecitation> getRecitation(int surahNumber) {
+  Future<SurahRecitation> getRecitation(int reciterId, int surahNumber) {
     return _load(
-      key: 'recitation_${_recitationId}_$surahNumber',
-      path: '/quran/recitations/$_recitationId/chapters/$surahNumber/verses',
+      key: 'recitation_${reciterId}_$surahNumber',
+      path: '/quran/recitations/$reciterId/chapters/$surahNumber/verses',
       maxAge: _recitationsMaxAge,
       parse: (json) => SurahRecitation.fromJson(_data(json)),
       isEmpty: (recitation) => recitation.ayahs.isEmpty,
     );
+  }
+
+  /// Qari untuk audio per ayat, menurut abjad.
+  Future<List<Reciter>> getReciters() {
+    return _load(
+      key: 'reciters',
+      path: '/quran/resources/recitations',
+      maxAge: _recitationsMaxAge,
+      parse: (json) => [
+        for (final item in _data(json)['recitations'] as List)
+          Reciter.fromCatalog(item as Map<String, dynamic>),
+      ]..sort((a, b) => a.label.compareTo(b.label)),
+      isEmpty: (items) => items.isEmpty,
+    );
+  }
+
+  /// Berkas satu surah yang boleh disimpan di HP. Tidak memakai cache, karena
+  /// daftar kosong berarti unduhannya harus dihapus.
+  Future<List<AyahAudio>> getDownloadableAudio(
+    int reciterId,
+    int surahNumber,
+  ) async {
+    final json = await _api.get(
+      '/quran/recitations/$reciterId/chapters/$surahNumber/downloads',
+    );
+
+    try {
+      return SurahRecitation.ayahsFromJson(_data(json)['verses']);
+    } catch (_) {
+      throw const ApiException('Daftar unduhan dari server tidak sesuai.');
+    }
   }
 
   /// Kitab tafsir yang ditawarkan backend, sesuai urutan tampil.

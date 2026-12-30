@@ -8,15 +8,22 @@ import 'package:salima/features/quran/data/models/surah.dart';
 import 'package:salima/features/quran/presentation/providers/quran_audio_provider.dart';
 import 'package:salima/features/quran/presentation/providers/quran_provider.dart';
 
+import 'package:salima/features/quran/data/models/reciter.dart';
+import 'package:salima/features/quran/presentation/providers/recitation_download_provider.dart';
+import 'package:salima/features/quran/presentation/providers/reciter_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'support.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late FakeBackend backend;
   late FakeAudioEngine engine;
   late ProviderContainer container;
   late List<Surah> surahs;
 
   setUp(() async {
+    SharedPreferences.setMockInitialValues({});
     backend = FakeBackend();
     engine = FakeAudioEngine();
     container = ProviderContainer(
@@ -24,6 +31,7 @@ void main() {
         apiClientProvider.overrideWithValue(backend.client),
         jsonCacheProvider.overrideWithValue(MemoryCache()),
         quranAudioEngineProvider.overrideWithValue(engine),
+        recitationStoreProvider.overrideWithValue(MemoryRecitationStore()),
       ],
     );
     addTearDown(container.dispose);
@@ -141,5 +149,52 @@ void main() {
     await playing;
     expect(engine.playing, isFalse);
     expect(audio(), isNull);
+  });
+
+  group('ganti qari', () {
+    const husary = Reciter(id: 6, name: 'Mahmoud Khalil Al-Husary');
+    Future<void> select(Reciter reciter) async {
+      await container.read(selectedReciterProvider.notifier).select(reciter);
+      await pumpEventQueue();
+    }
+
+    test('bacaan berlanjut dari ayat yang sama', () async {
+      await player().playFrom(surah(2), 5);
+      expect(engine.urls[engine.index], contains('/Alafasy/'));
+
+      await select(husary);
+      expect(engine.urls[engine.index], contains('/qari6/'));
+      expect(engine.current, '002005');
+      expect(audio()!.reciter, 'Mahmoud Khalil Al-Husary');
+      expect(audio()!.phase, QuranAudioPhase.playing);
+    });
+
+    test('basmalah pembuka dibacakan qari yang sama', () async {
+      await select(husary);
+      await player().playFrom(surah(112), 1);
+      expect(engine.current, '001001');
+      expect(engine.urls.every((url) => url.contains('/qari6/')), isTrue);
+    });
+
+    test('murottal yang dijeda tidak tiba-tiba berbunyi', () async {
+      await player().playFrom(surah(1), 3);
+      await player().toggle();
+      await select(husary);
+      expect(audio(), isNull);
+      expect(engine.playing, isFalse);
+    });
+
+    test('pilihan yang sama tidak memuat ulang', () async {
+      await player().playFrom(surah(1), 3);
+      await select(Reciter.standard);
+      expect(engine.opened, 1);
+    });
+
+    test('tetap dipakai setelah aplikasi dibuka lagi', () async {
+      await select(husary);
+      final next = ProviderContainer();
+      addTearDown(next.dispose);
+      expect((await next.read(selectedReciterProvider.future)).id, 6);
+    });
   });
 }

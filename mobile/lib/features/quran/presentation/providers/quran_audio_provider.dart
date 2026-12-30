@@ -4,10 +4,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_exception.dart';
+import '../../data/models/reciter.dart';
 import '../../data/models/surah.dart';
 import '../../data/models/surah_recitation.dart';
 import '../../data/repositories/quran_audio_engine.dart';
 import 'quran_provider.dart';
+import 'recitation_download_provider.dart';
+import 'reciter_provider.dart';
 
 final quranAudioEngineProvider = Provider<QuranAudioEngine>((ref) {
   final engine = JustAudioEngine();
@@ -84,7 +87,28 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
     _engine = ref.watch(quranAudioEngineProvider);
     final subscription = _engine.snapshots.listen(_onSnapshot);
     ref.onDispose(subscription.cancel);
+    ref.listen(selectedReciterProvider, (previous, next) {
+      final before = previous?.value?.id;
+      if (before != null && before != next.value?.id) _onReciterChanged();
+    });
     return null;
+  }
+
+  /// Bacaan yang sedang terdengar dilanjutkan qari baru dari ayat yang sama.
+  void _onReciterChanged() {
+    final audio = state;
+    if (audio == null) return;
+    _queue = const [];
+
+    switch (audio.phase) {
+      case QuranAudioPhase.playing || QuranAudioPhase.loading:
+        final ayah = audio.ayahNumber;
+        unawaited(
+          playFrom(audio.surah, ayah == QuranAudio.basmalah ? 1 : ayah),
+        );
+      case QuranAudioPhase.paused || QuranAudioPhase.failed:
+        unawaited(close());
+    }
   }
 
   Future<void> playFrom(Surah surah, int ayahNumber) async {
@@ -114,20 +138,12 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
     try {
       // Audio sebelumnya tidak ikut terdengar selama yang baru disiapkan.
       await _engine.pause();
-      final repository = ref.read(quranRepositoryProvider);
-      final recitations = await Future.wait([
-        repository.getRecitation(surah.number),
-        if (hasBasmalah) repository.getRecitation(1),
-      ]);
+      final reciter = await ref.read(selectedReciterProvider.future);
+      final audios =
+          await _downloaded(reciter, surah) ??
+          await _streamed(reciter, surah, hasBasmalah: hasBasmalah);
       if (request != _request) return;
 
-      final audios = [
-        if (hasBasmalah)
-          for (final audio in recitations.last.ayahs)
-            if (audio.ayahNumber == 1)
-              AyahAudio(ayahNumber: QuranAudio.basmalah, url: audio.url),
-        ...recitations.first.ayahs,
-      ];
       final queue = [for (final audio in audios) audio.ayahNumber];
       final index = queue.indexOf(start);
       if (index < 0) throw const ApiException('Audio ayat ini belum tersedia.');
@@ -136,7 +152,7 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
       if (request != _request) return;
 
       _queue = queue;
-      state = state!.copyWith(reciter: recitations.first.reciter);
+      state = state!.copyWith(reciter: reciter.label);
       _applyRepeat();
       await _engine.play();
     } catch (error) {
@@ -149,6 +165,41 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
             : 'Audio gagal dimuat. Periksa koneksi internet.',
       );
     }
+  }
+
+  /// Null jika surah ini belum lengkap diunduh.
+  Future<List<AyahAudio>?> _downloaded(Reciter reciter, Surah surah) async {
+    final downloads = await ref.read(recitationDownloadsProvider.future);
+    final item =
+        downloads.items[(reciterId: reciter.id, surahNumber: surah.number)];
+    if (item == null || !item.isComplete) return null;
+
+    final files = await ref.read(recitationStoreProvider).playlist(item);
+    if (files == null) return null;
+    return [
+      for (final MapEntry(:key, :value) in files.entries)
+        AyahAudio(ayahNumber: key, url: value),
+    ];
+  }
+
+  Future<List<AyahAudio>> _streamed(
+    Reciter reciter,
+    Surah surah, {
+    required bool hasBasmalah,
+  }) async {
+    final repository = ref.read(quranRepositoryProvider);
+    final recitations = await Future.wait([
+      repository.getRecitation(reciter.id, surah.number),
+      if (hasBasmalah) repository.getRecitation(reciter.id, 1),
+    ]);
+
+    return [
+      if (hasBasmalah)
+        for (final audio in recitations.last.ayahs)
+          if (audio.ayahNumber == 1)
+            AyahAudio(ayahNumber: QuranAudio.basmalah, url: audio.url),
+      ...recitations.first.ayahs,
+    ];
   }
 
   /// Memutar, menjeda, atau mencoba lagi setelah gagal.

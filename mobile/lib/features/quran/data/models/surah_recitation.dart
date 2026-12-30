@@ -1,3 +1,5 @@
+import 'reciter.dart';
+
 /// Audio satu ayat dari provider.
 class AyahAudio {
   const AyahAudio({required this.ayahNumber, required this.url});
@@ -15,9 +17,10 @@ class SurahRecitation {
   /// Berurutan menurut nomor ayat. Ayat tanpa audio tidak ada di sini.
   final List<AyahAudio> ayahs;
 
-  factory SurahRecitation.fromJson(Map<String, dynamic> json) {
-    final ayahs = [
-      for (final verse in (json['verses'] as List).cast<Map<String, dynamic>>())
+  /// Dari daftar `verses` di jawaban backend.
+  static List<AyahAudio> ayahsFromJson(Object? verses) {
+    return [
+      for (final verse in (verses as List).cast<Map<String, dynamic>>())
         if (verse['audio_url'] case final String url
             when url.startsWith('https://'))
           AyahAudio(
@@ -25,14 +28,13 @@ class SurahRecitation {
             url: url,
           ),
     ]..sort((a, b) => a.ayahNumber.compareTo(b.ayahNumber));
-
-    return SurahRecitation(
-      // Provider menulis apostrof sebagai "`".
-      reciter: ((json['reciter'] as Map?)?['name'] as String? ?? '').replaceAll(
-        '`',
-        '\'',
-      ),
-      ayahs: ayahs,
-    );
   }
+
+  factory SurahRecitation.fromJson(Map<String, dynamic> json) =>
+      SurahRecitation(
+        reciter: Reciter.cleanName(
+          (json['reciter'] as Map?)?['name'] as String? ?? '',
+        ),
+        ayahs: ayahsFromJson(json['verses']),
+      );
 }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Unduhan murottal tidak ikut dicadangkan: ukurannya melewati batas 25 MB, dan
+     ketentuan Quran Foundation meminta berkasnya tetap di aplikasi ini. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="murottal/"/>
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="murottal/"/>
+    </device-transfer>
+</data-extraction-rules>

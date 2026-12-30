@@ -5,6 +5,7 @@ import '../home/presentation/home_screen.dart';
 import '../knowledge/knowledge_screen.dart';
 import '../prayer/presentation/providers/prayer_reminder_provider.dart';
 import '../profile/profile_screen.dart';
+import '../quran/presentation/providers/recitation_download_provider.dart';
 import '../quran/presentation/screens/surah_list_screen.dart';
 import '../worship/worship_screen.dart';
 import 'main_menu_bar.dart';
@@ -51,6 +52,8 @@ class _MainShellState extends ConsumerState<MainShell>
     _opened.add(current);
     // Pengingat salat diperbarui setiap aplikasi dibuka, di tab mana pun.
     ref.listen(prayerReminderProvider, (_, _) {});
+    // Unduhan murottal dicocokkan dengan server secara berkala.
+    ref.listen(recitationDownloadsProvider, (_, _) {});
     ref.listen(mainTabProvider, (_, _) {
       if (!MediaQuery.disableAnimationsOf(context)) _fade.forward(from: 0.2);
     });

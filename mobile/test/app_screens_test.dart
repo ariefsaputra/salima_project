@@ -24,6 +24,7 @@ import 'package:salima/features/prayer/presentation/providers/prayer_provider.da
 import 'package:salima/features/quran/data/repositories/last_read_repository.dart';
 import 'package:salima/features/quran/presentation/providers/quran_audio_provider.dart';
 import 'package:salima/features/quran/presentation/providers/quran_provider.dart';
+import 'package:salima/features/quran/presentation/providers/recitation_download_provider.dart';
 import 'package:salima/features/quran/presentation/screens/quran_reader_screen.dart';
 import 'package:salima/features/quran/presentation/widgets/mushaf_page_view.dart';
 import 'package:salima/features/shell/main_shell.dart';
@@ -86,6 +87,7 @@ void main() {
           googleIdentityProvider.overrideWithValue(FakeGoogleIdentity()),
           mushafFontLoaderProvider.overrideWithValue(BundledFontsOnly()),
           quranAudioEngineProvider.overrideWithValue(audio),
+          recitationStoreProvider.overrideWithValue(MemoryRecitationStore()),
           deviceLocationProvider.overrideWithValue(
             FakeDeviceLocation()..at = (latitude: -7.8166, longitude: 112.0118),
           ),

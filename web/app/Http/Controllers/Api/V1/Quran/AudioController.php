@@ -33,6 +33,15 @@ class AudioController extends Controller
     }
 
     /**
+     * GET /quran/recitations/{id}/chapters/{chapter}/downloads
+     */
+    public function downloads(int $id, int $chapter): JsonResponse
+    {
+        return $this->invalidChapter($chapter)
+            ?? $this->respond(fn () => $this->audio->downloads($id, $chapter));
+    }
+
+    /**
      * GET /quran/recitations/{id}/verses/{verseKey}
      */
     public function verse(int $id, string $verseKey): JsonResponse
