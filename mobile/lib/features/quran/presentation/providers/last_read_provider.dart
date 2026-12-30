@@ -56,6 +56,19 @@ class LastReadNotifier extends AsyncNotifier<LastRead?> {
   /// Tidak pernah melempar kesalahan: posisi di HP tetap berlaku.
   Future<void> sync() => _syncing ??= _sync();
 
+  /// Dipakai saat akun berganti, karena sinkronisasi yang sedang berjalan
+  /// mungkin masih memakai akun lama.
+  Future<void> resync() async {
+    await _syncing;
+    await sync();
+  }
+
+  /// Menghapus posisi baca dari HP saja.
+  Future<void> clear() {
+    state = const AsyncData(null);
+    return ref.read(lastReadRepositoryProvider).clearLastRead();
+  }
+
   Future<void> _sync() async {
     try {
       await future;
@@ -106,7 +119,9 @@ class LastReadNotifier extends AsyncNotifier<LastRead?> {
 
       // Token tidak berlaku lagi. Posisi di HP dikirim ke akun tamu baru.
       await accounts.forget(account);
-      if (!ref.mounted) return null;
+      // Posisi yang sudah dihapus dari HP karena pemiliknya keluar tidak boleh
+      // terkirim ke akun tamu baru.
+      if (!ref.mounted || !identical(state.requireValue, local)) return null;
       return _exchange(local, mayRenewAccount: false);
     }
     if (server == null || !ref.mounted) return null;

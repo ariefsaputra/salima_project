@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:salima/core/account/google_identity.dart';
 import 'package:salima/core/network/api_client.dart';
+import 'package:salima/core/network/api_exception.dart';
 import 'package:salima/core/storage/json_cache.dart';
 import 'package:salima/core/storage/secure_store.dart';
 import 'package:salima/features/prayer/data/repositories/device_location.dart';
@@ -56,6 +58,9 @@ class FakeBackend implements HttpClientAdapter {
   /// Bookmark per token, termasuk yang sudah dihapus.
   final accounts = <String, Map<String, Map<String, dynamic>>>{};
   int _accountsCreated = 0;
+
+  /// Token akun Google di server ini, per ID token.
+  final googleAccounts = <String, String>{};
 
   /// Posisi baca per token.
   final lastReads = <String, Map<String, dynamic>>{};
@@ -133,10 +138,30 @@ class FakeBackend implements HttpClientAdapter {
         },
       );
     }
-    if (!options.path.startsWith('/me/')) return null;
-
     final header = options.headers['Authorization'] as String? ?? '';
     final token = header.replaceFirst('Bearer ', '');
+
+    if (options.path == '/auth/google') {
+      if (options.method == 'GET') {
+        return (
+          200,
+          {
+            'success': true,
+            'data': {'client_id': 'web-client'},
+          },
+        );
+      }
+      return (200, _signInWithGoogle(token, (options.data as Map)['id_token']));
+    }
+    if (options.path == '/auth/logout' && accounts.containsKey(token)) {
+      // Data akun tetap ada, hanya tokennya yang dicabut.
+      _signedOut[token] = accounts.remove(token)!;
+      return (200, {'success': true, 'data': null});
+    }
+    if (!options.path.startsWith('/me/') && options.path != '/auth/logout') {
+      return null;
+    }
+
     final bookmarks = accounts[token];
     if (bookmarks == null) {
       return (
@@ -170,6 +195,35 @@ class FakeBackend implements HttpClientAdapter {
     ];
     await beforeSyncReply?.call();
     return (200, {'success': true, 'data': reply});
+  }
+
+  final _signedOut = <String, Map<String, Map<String, dynamic>>>{};
+
+  Object _signInWithGoogle(String guestToken, String idToken) {
+    final known = googleAccounts[idToken];
+    final token = 'google-${++_accountsCreated}';
+    final guest = accounts.remove(guestToken);
+    accounts[token] = {
+      ...?guest,
+      if (known != null) ...?(accounts.remove(known) ?? _signedOut[known]),
+    };
+    if (lastReads[known] ?? lastReads[guestToken] case final position?) {
+      lastReads[token] = position;
+    }
+    googleAccounts[idToken] = token;
+
+    return {
+      'success': true,
+      'data': {
+        'token': token,
+        'user': {
+          'id': 1,
+          'is_guest': false,
+          'name': 'Budi',
+          'email': 'budi@gmail.com',
+        },
+      },
+    };
   }
 
   void _saveLastRead(String token, Map<dynamic, dynamic> change) {
@@ -414,6 +468,22 @@ class FakeAudioEngine implements QuranAudioEngine {
 
   @override
   Future<void> dispose() => _controller.close();
+}
+
+/// Pilihan akun Google tiruan.
+class FakeGoogleIdentity extends GoogleIdentity {
+  String? idToken = 'id-budi';
+  final clientIds = <String>[];
+
+  /// Dipanggil saat pilihan akun terbuka.
+  Future<void> Function()? whileChoosing;
+
+  @override
+  Future<String> requestIdToken(String clientId) async {
+    clientIds.add(clientId);
+    await whileChoosing?.call();
+    return idToken ?? (throw const ApiException('Login Google dibatalkan.'));
+  }
 }
 
 /// Lokasi HP tiruan. Bawaannya izin ditolak.

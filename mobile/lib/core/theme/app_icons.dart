@@ -58,6 +58,7 @@ abstract final class AppIcons {
   static const textT = IconData(0xe48a, fontFamily: _regular);
   static const translate = IconData(0xe4a2, fontFamily: _regular);
   static const trash = IconData(0xe4a6, fontFamily: _regular);
+  static const signOut = IconData(0xe42a, fontFamily: _regular);
   static const userCircle = IconData(0xe4c4, fontFamily: _regular);
   static const warning = IconData(0xe4e0, fontFamily: _regular);
   static const x = IconData(0xe4f6, fontFamily: _regular);

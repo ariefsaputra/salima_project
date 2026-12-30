@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Auth\GoogleController;
 use App\Http\Controllers\Api\V1\Auth\GuestController;
+use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Me\BookmarkController;
 use App\Http\Controllers\Api\V1\Me\LastReadController;
 use App\Http\Controllers\Api\V1\Quran\AudioController;
@@ -27,8 +29,20 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     })->name('health');
 
     Route::post('/auth/guest', [GuestController::class, 'store'])
-        ->middleware('throttle:guest')
+        ->middleware('throttle:auth')
         ->name('auth.guest');
+
+    Route::get('/auth/google', [GoogleController::class, 'show'])
+        ->middleware('throttle:auth')
+        ->name('auth.google.show');
+
+    Route::post('/auth/google', [GoogleController::class, 'store'])
+        ->middleware('throttle:auth')
+        ->name('auth.google.store');
+
+    Route::post('/auth/logout', LogoutController::class)
+        ->middleware(['auth:sanctum', 'throttle:me'])
+        ->name('auth.logout');
 
     // Data milik pengguna
     Route::prefix('me/quran')->name('me.quran.')->middleware(['auth:sanctum', 'throttle:me'])->group(function () {

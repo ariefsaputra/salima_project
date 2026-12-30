@@ -23,6 +23,7 @@ php artisan serve
 | `QF_ENV` | `prelive` (bawaan) atau `production` |
 | `QF_CLIENT_ID`, `QF_CLIENT_SECRET` | Kredensial Quran Foundation. PRELIVE dan PRODUCTION memakai pasangan yang berbeda. |
 | `QF_RATE_LIMIT` | Batas permintaan `/quran` per menit per IP, bawaannya 120 |
+| `GOOGLE_CLIENT_ID` | Client ID login Google, lihat [Login Google](#login-google). Tanpa ini, login Google tidak tersedia. |
 | `DB_*` | Bawaannya SQLite |
 
 Jangan pernah memasukkan `.env` ke Git.
@@ -49,6 +50,17 @@ Yang pertama mengisi `/quran/mushafs`, yang kedua membuat indeks untuk `/quran/s
 
 **PRELIVE hanya memuat surah 1 dan 2.** Data lengkap 114 surah memerlukan `QF_ENV=production`. Setiap kali `QF_ENV` berubah, mulai ulang server lalu jalankan lagi kedua perintah di atas, karena isi database tidak dipisah per environment.
 
+### Login Google
+
+Buka [Google Auth Platform](https://console.cloud.google.com/auth/clients), lalu buat dua client OAuth **dalam proyek yang sama**:
+
+1. **Web application**, tanpa mengisi origin atau redirect URI. Client ID-nya diisikan ke `GOOGLE_CLIENT_ID` di `.env`. Client secret tidak dipakai.
+2. **Android**, dengan nama paket `com.aufanajah.salima` dan SHA-1 kunci penandatanganan. ID-nya tidak perlu disalin ke mana pun.
+
+SHA-1 kunci debug di laptop terlihat dengan `keytool -list -v -keystore %USERPROFILE%\.android\debug.keystore -alias androiddebugkey -storepass android`. Setiap kunci memerlukan client Android sendiri: laptop lain, kunci rilis, dan kunci Play App Signing.
+
+Jika aplikasi menampilkan "Login Google dibatalkan" padahal akunnya sudah dipilih, biasanya nama paket atau SHA-1 di client Android belum cocok.
+
 ## Endpoint
 
 Semua alamat diawali `/api/v1`.
@@ -59,6 +71,9 @@ Semua alamat diawali `/api/v1`.
 | --- | --- | --- |
 | GET | `/health` | Status server |
 | POST | `/auth/guest` | Membuat akun tamu dan tokennya. Token hanya dikirim sekali. |
+| GET | `/auth/google` | Client ID untuk membuka pilihan akun Google |
+| POST | `/auth/google` | Masuk dengan `id_token` dari Google. Sertakan token tamu supaya datanya ikut pindah. |
+| POST | `/auth/logout` | Mencabut token perangkat ini. Hanya untuk akun Google. |
 
 ### Al-Qur'an
 
@@ -98,7 +113,9 @@ ID dari `recitations` dan `chapter-reciters` **tidak dapat dipertukarkan**, kare
 
 ### Data pengguna
 
-Memerlukan header `Authorization: Bearer <token>` dari `/auth/guest`.
+Memerlukan header `Authorization: Bearer <token>` dari `/auth/guest` atau `/auth/google`.
+
+Saat tamu masuk ke akun Google yang sudah punya data, bookmark keduanya digabung dan posisi baca terbaru yang dipakai. Akun tamunya lalu dihapus.
 
 | Metode | Alamat | Fungsi |
 | --- | --- | --- |
@@ -129,8 +146,8 @@ Endpoint dari Quran Foundation juga menyertakan `provider`.
 | 404 | Data, qari, atau audio tidak ditemukan |
 | 422 | Input tidak valid. Rinciannya bisa ada di `errors`. |
 | 429 | Terlalu banyak permintaan |
-| 502 | Quran Foundation gagal menjawab |
-| 503 | Indeks pencarian belum dibuat |
+| 502 | Quran Foundation atau Google gagal menjawab |
+| 503 | Indeks pencarian belum dibuat, atau login Google belum diatur |
 
 ## Tes
 

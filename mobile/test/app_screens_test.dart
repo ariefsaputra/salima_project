@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:salima/core/account/google_identity.dart';
 import 'package:salima/core/network/api_client.dart';
 import 'package:salima/core/storage/json_cache.dart';
 import 'package:salima/core/storage/secure_store.dart';
@@ -82,6 +83,7 @@ void main() {
           apiClientProvider.overrideWithValue(backend.client),
           jsonCacheProvider.overrideWithValue(MemoryCache()),
           secureStoreProvider.overrideWithValue(MemorySecureStore()),
+          googleIdentityProvider.overrideWithValue(FakeGoogleIdentity()),
           mushafFontLoaderProvider.overrideWithValue(BundledFontsOnly()),
           quranAudioEngineProvider.overrideWithValue(audio),
           deviceLocationProvider.overrideWithValue(
@@ -368,6 +370,32 @@ void main() {
         .position;
     expect(position.maxScrollExtent, greaterThan(0));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('masuk dan keluar akun Google dari Profil', (tester) async {
+    await pumpApp(tester, home: const MainShell());
+    await openTab(tester, 'Profil');
+    expect(find.text('Tamu'), findsOneWidget);
+    expect(find.text('Keluar'), findsNothing);
+
+    await tester.tap(find.text('Masuk dengan Google'));
+    await tester.pumpAndSettle();
+    expect(find.text('Masuk sebagai Budi.'), findsOneWidget);
+    expect(find.text('budi@gmail.com'), findsOneWidget);
+    expect(find.text('Masuk dengan Google'), findsNothing);
+
+    await tester.tap(find.text('Keluar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Batal'));
+    await tester.pumpAndSettle();
+    expect(find.text('budi@gmail.com'), findsOneWidget);
+
+    await tester.tap(find.text('Keluar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ya, keluar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tamu'), findsOneWidget);
+    expect(find.text('Masuk dengan Google'), findsOneWidget);
   });
 
   testWidgets('kredit font mushaf terlihat dari Home', (tester) async {
