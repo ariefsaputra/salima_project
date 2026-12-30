@@ -4,6 +4,7 @@ namespace App\Services\Quran;
 
 use App\Exceptions\AudioNotFoundException;
 use App\Services\Quran\Foundation\QuranFoundationService;
+use App\Services\Quran\Foundation\RecitationSyncService;
 use Illuminate\Support\Facades\Cache;
 use RuntimeException;
 
@@ -25,7 +26,8 @@ class QuranAudioService
 
     public function __construct(
         private readonly QuranFoundationService $quran,
-        private readonly QuranResourceCatalog $catalog
+        private readonly QuranResourceCatalog $catalog,
+        private readonly RecitationSyncService $sync
     ) {}
 
     public function chapter(int $reciterId, int $chapter): array
@@ -106,6 +108,34 @@ class QuranAudioService
         });
 
         return ['reciter' => $reciter, 'chapter' => $chapter, 'verses' => $verses];
+    }
+
+    /**
+     * Berkas satu surah yang boleh disimpan di HP. Daftar kosong berarti HP harus
+     * menghapus unduhannya, jadi tidak dijawab sebagai kesalahan.
+     */
+    public function downloads(int $recitationId, int $chapter): array
+    {
+        $files = config('services.quran_foundation.audio_downloads')
+            ? $this->sync->files($recitationId)
+            : [];
+        $verses = [];
+
+        foreach ($files as $verseKey => $url) {
+            [$surah, $verse] = array_map('intval', explode(':', $verseKey));
+
+            if ($surah === $chapter) {
+                $verses[$verse] = ['verse_key' => $verseKey, 'audio_url' => $this->audioUrl($url)];
+            }
+        }
+
+        ksort($verses);
+
+        return [
+            'recitation_id' => $recitationId,
+            'chapter' => $chapter,
+            'verses' => array_values($verses),
+        ];
     }
 
     private function chapterReciter(int $id): array

@@ -16,6 +16,7 @@ import '../widgets/bookmark_button.dart';
 import '../widgets/mushaf_page_view.dart';
 import '../widgets/quran_audio_bar.dart';
 import '../widgets/quran_message.dart';
+import '../widgets/recitation_download_button.dart';
 import 'quran_reader_screen.dart';
 
 class SurahDetailScreen extends ConsumerWidget {
@@ -152,11 +153,18 @@ class _SurahIntro extends StatelessWidget {
         ],
         const SizedBox(height: 16),
         Consumer(
-          builder: (context, ref, _) => FilledButton.icon(
-            onPressed: () =>
-                ref.read(quranAudioProvider.notifier).playFrom(surah, 1),
-            icon: const Icon(AppIcons.playFill, size: 18),
-            label: const Text('Putar surah'),
+          builder: (context, ref, _) => Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 10,
+            children: [
+              FilledButton.icon(
+                onPressed: () =>
+                    ref.read(quranAudioProvider.notifier).playFrom(surah, 1),
+                icon: const Icon(AppIcons.playFill, size: 18),
+                label: const Text('Putar surah'),
+              ),
+              RecitationDownloadButton(surah: surah),
+            ],
           ),
         ),
         const SizedBox(height: 12),

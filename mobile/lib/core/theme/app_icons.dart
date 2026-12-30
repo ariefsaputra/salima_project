@@ -32,6 +32,7 @@ abstract final class AppIcons {
   static const cloudSlash = IconData(0xe1b6, fontFamily: _regular);
   static const code = IconData(0xe1bc, fontFamily: _regular);
   static const compass = IconData(0xe1c8, fontFamily: _regular);
+  static const downloadSimple = IconData(0xe20c, fontFamily: _regular);
   static const flag = IconData(0xe244, fontFamily: _regular);
   static const funnel = IconData(0xe266, fontFamily: _regular);
   static const gear = IconData(0xe270, fontFamily: _regular);
@@ -47,6 +48,7 @@ abstract final class AppIcons {
   static const magnifyingGlass = IconData(0xe30c, fontFamily: _regular);
   static const mapPin = IconData(0xe316, fontFamily: _regular);
   static const mapTrifold = IconData(0xe31a, fontFamily: _regular);
+  static const microphone = IconData(0xe326, fontFamily: _regular);
   static const moonStars = IconData(0xe58e, fontFamily: _regular);
   static const mosque = IconData(0xecee, fontFamily: _regular);
   static const play = IconData(0xe3d0, fontFamily: _regular);
@@ -63,6 +65,7 @@ abstract final class AppIcons {
   static const signOut = IconData(0xe42a, fontFamily: _regular);
   static const userCircle = IconData(0xe4c4, fontFamily: _regular);
   static const warning = IconData(0xe4e0, fontFamily: _regular);
+  static const wifiHigh = IconData(0xe4ea, fontFamily: _regular);
   static const x = IconData(0xe4f6, fontFamily: _regular);
 
   static const bookOpenFill = IconData(0xe0e6, fontFamily: _fill);

@@ -62,6 +62,11 @@ return [
         // Host untuk URL audio ayat yang relatif, sesuai dokumentasi provider.
         'verse_audio_base_url' => 'https://verses.quran.foundation',
 
+        // False menghapus semua unduhan murottal di HP pengguna saat aplikasinya
+        // terhubung. Wajib dipakai jika Quran Foundation memintanya atau akses
+        // API berakhir (ketentuan 3.1 e).
+        'audio_downloads' => env('QF_AUDIO_DOWNLOADS', true),
+
         // CDN font mushaf, sesuai dokumentasi provider.
         'font_base_url' => 'https://verses.quran.foundation/fonts',
 

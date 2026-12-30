@@ -307,4 +307,110 @@ class QuranAudioTest extends TestCase
 
         Http::assertNothingSent();
     }
+
+    private const DOWNLOADS_URL = '/api/v1/quran/recitations/6/chapters/1/downloads';
+
+    private function fakeSync(mixed $sync, mixed $snapshot = null): void
+    {
+        $this->fakeAudio(fn (Request $request) => str_contains($request->url(), '/resources/sync')
+            ? $sync
+            : $snapshot);
+    }
+
+    private function syncPage(array $mutations): mixed
+    {
+        return Http::response(['sync' => [
+            'sync_until_sequence' => 10,
+            'has_more' => false,
+            'next_page_url' => null,
+            'next_sync_token' => 'sync-token',
+            'mutations' => $mutations,
+        ]]);
+    }
+
+    private function published(): mixed
+    {
+        return $this->syncPage([[
+            'type' => 'RESOURCE_CREATE',
+            'resource_group' => 'recitations',
+            'resource_id' => 6,
+            'snapshot_url' => '/api/v4/resources/snapshots/recitations/6',
+        ]]);
+    }
+
+    public function test_downloads_come_from_content_sync_and_are_cached(): void
+    {
+        $file = fn (string $key, string $url) => ['record_type' => 'audio_file', 'verse_key' => $key, 'url' => $url];
+        $this->fakeSync($this->published(), Http::response(['records' => [
+            $file('2:1', 'Husary/002001.mp3'),
+            $file('1:10', 'Husary/001010.mp3'),
+            $file('1:2', '//mirrors.quranicaudio.com/Husary/001002.mp3'),
+            ['record_type' => 'chapter_audio_file', 'chapter_id' => 1, 'audio_url' => 'https://cdn.test/1.mp3'],
+        ]]));
+
+        $response = $this->getJson(self::DOWNLOADS_URL)
+            ->assertOk()
+            ->assertExactJson([
+                'success' => true,
+                'provider' => 'quran_foundation',
+                'data' => [
+                    'recitation_id' => 6,
+                    'chapter' => 1,
+                    'verses' => [
+                        ['verse_key' => '1:2', 'audio_url' => 'https://mirrors.quranicaudio.com/Husary/001002.mp3'],
+                        ['verse_key' => '1:10', 'audio_url' => 'https://verses.quran.foundation/Husary/001010.mp3'],
+                    ],
+                ],
+            ]);
+        $this->assertStringNotContainsString('sync-token', $response->getContent());
+
+        $this->getJson('/api/v1/quran/recitations/6/chapters/2/downloads')
+            ->assertOk()
+            ->assertJsonCount(1, 'data.verses');
+        Http::assertSentCount(3); // token + sync + snapshot
+    }
+
+    public function test_recitation_removed_from_content_sync_has_no_downloads(): void
+    {
+        $this->fakeSync($this->syncPage([]));
+
+        $this->getJson(self::DOWNLOADS_URL)->assertOk()->assertJsonPath('data.verses', []);
+    }
+
+    public function test_downloads_can_be_withdrawn(): void
+    {
+        config(['services.quran_foundation.audio_downloads' => false]);
+        Http::fake();
+
+        $this->getJson(self::DOWNLOADS_URL)->assertOk()->assertJsonPath('data.verses', []);
+        Http::assertNothingSent();
+    }
+
+    /**
+     * Daftar kosong menghapus unduhan pengguna, jadi gangguan tidak boleh
+     * terbaca sebagai daftar kosong.
+     */
+    public function test_sync_trouble_is_never_an_empty_list(): void
+    {
+        $responses = [
+            [Http::response([], 503), null],
+            [Http::response(['unexpected' => true]), null],
+            [$this->published(), Http::response([], 404)],
+            [$this->published(), Http::response(['unexpected' => true])],
+        ];
+
+        foreach ($responses as [$sync, $snapshot]) {
+            Http::swap(new \Illuminate\Http\Client\Factory);
+            $this->fakeSync($sync, $snapshot);
+            $this->getJson(self::DOWNLOADS_URL)->assertStatus(502)->assertJsonPath('success', false);
+        }
+    }
+
+    public function test_downloads_reject_an_invalid_chapter(): void
+    {
+        Http::fake();
+
+        $this->getJson('/api/v1/quran/recitations/6/chapters/115/downloads')->assertStatus(422);
+        Http::assertNothingSent();
+    }
 }
