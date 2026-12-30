@@ -23,14 +23,18 @@ if [ ! -f "$COMPOSER" ]; then
     echo "5ee7125f8a30a34d246cefdc0bc85b8a783b28f2aec968994118512350d28027  $COMPOSER.tmp" | sha256sum -c -
     mv "$COMPOSER.tmp" "$COMPOSER"
 fi
+# --no-scripts karena hosting menonaktifkan proc_open, yang dipakai Composer
+# untuk menjalankan skrip. package:discover dijalankan langsung di bawah.
 COMPOSER_MEMORY_LIMIT=-1 "$PHP" "$COMPOSER" install \
-    --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress
+    --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress --no-scripts
 
 if [ ! -f .env ]; then
     (umask 077 && cp deploy/env.production .env)
     "$PHP" artisan key:generate --force
 fi
 chmod 600 .env
+"$PHP" artisan config:clear
+"$PHP" artisan package:discover
 
 for key in DB_PASSWORD QF_CLIENT_ID QF_CLIENT_SECRET; do
     if grep -qE "^$key=(\"\")?[[:space:]]*$" .env; then
@@ -39,7 +43,6 @@ for key in DB_PASSWORD QF_CLIENT_ID QF_CLIENT_SECRET; do
     fi
 done
 
-"$PHP" artisan config:clear
 "$PHP" artisan migrate --force
 "$PHP" artisan optimize
 
