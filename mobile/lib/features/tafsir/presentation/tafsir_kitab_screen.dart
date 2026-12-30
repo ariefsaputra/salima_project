@@ -75,7 +75,7 @@ class TafsirKitabScreen extends ConsumerWidget {
         ],
       ),
       bottomNavigationBar: MainMenuBar(
-        current: MainTab.quran,
+        current: ref.watch(mainTabProvider),
         onSelected: (tab) {
           ref.read(mainTabProvider.notifier).open(tab);
           Navigator.of(context).popUntil((route) => route.isFirst);
