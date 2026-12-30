@@ -1,0 +1,70 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/account/account_repository.dart';
+import '../../core/account/google_identity.dart';
+import '../../core/network/api_exception.dart';
+import '../quran/presentation/providers/bookmark_provider.dart';
+import '../quran/presentation/providers/last_read_provider.dart';
+
+/// Bernilai true selama proses masuk atau keluar berjalan.
+final accountControllerProvider = NotifierProvider<AccountController, bool>(
+  AccountController.new,
+);
+
+class AccountController extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  Future<Account> signIn() => _busy(() async {
+    final accounts = ref.read(accountRepositoryProvider);
+    final clientId = await accounts.googleClientId();
+    final idToken = await ref
+        .read(googleIdentityProvider)
+        .requestIdToken(clientId);
+
+    // Penghapusan bookmark yang belum terkirim harus sampai ke akun tamu dulu,
+    // supaya bookmark itu tidak ikut pindah.
+    await _sync();
+    final account = await accounts.signInWithGoogle(idToken);
+    await _sync();
+    return account;
+  });
+
+  Future<void> signOut() => _busy(() async {
+    final accounts = ref.read(accountRepositoryProvider);
+    await _sync();
+
+    if ((await accounts.current())?.google == null) {
+      throw const ApiException(
+        'Sesi akun Google sudah berakhir. Data di HP ini tetap ada sebagai '
+        'data tamu.',
+      );
+    }
+    final bookmarks = ref.read(bookmarksProvider).requireValue;
+    if (bookmarks.syncFailed || bookmarks.pending.isNotEmpty) {
+      throw const ApiException(
+        'Bookmark belum tersimpan di akun Anda. Periksa koneksi internet, '
+        'lalu coba keluar lagi.',
+      );
+    }
+
+    await accounts.signOut(() async {
+      await ref.read(bookmarksProvider.notifier).clear();
+      await ref.read(lastReadProvider.notifier).clear();
+    });
+  });
+
+  Future<void> _sync() => Future.wait([
+    ref.read(bookmarksProvider.notifier).resync(),
+    ref.read(lastReadProvider.notifier).resync(),
+  ]);
+
+  Future<T> _busy<T>(Future<T> Function() action) async {
+    state = true;
+    try {
+      return await action();
+    } finally {
+      if (ref.mounted) state = false;
+    }
+  }
+}

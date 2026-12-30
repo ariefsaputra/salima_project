@@ -67,6 +67,16 @@ class BookmarksNotifier extends AsyncNotifier<BookmarkCollection> {
   /// Tidak pernah melempar kesalahan: bookmark di HP tetap berlaku.
   Future<void> sync() => _syncing ??= _sync();
 
+  /// Dipakai saat akun berganti, karena sinkronisasi yang sedang berjalan
+  /// mungkin masih memakai akun lama.
+  Future<void> resync() async {
+    await _syncing;
+    await sync();
+  }
+
+  /// Menghapus bookmark dari HP saja.
+  Future<void> clear() => _set(BookmarkCollection());
+
   Future<void> _sync() async {
     try {
       await future;
@@ -117,6 +127,8 @@ class BookmarksNotifier extends AsyncNotifier<BookmarkCollection> {
       return ref.mounted && await _syncOnce(mayRenewAccount: false);
     }
     if (!ref.mounted) return false;
+    // Akun berganti saat permintaan berjalan. Jawaban ini milik akun lama.
+    if (state.requireValue.accountKey != account.key) return true;
 
     await _set(state.requireValue.merged(sent: sent, server: server));
     return ref.mounted && state.requireValue.pending.isNotEmpty;

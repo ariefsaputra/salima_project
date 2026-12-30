@@ -118,6 +118,27 @@ class QuranReadingService
     }
 
     /**
+     * Menyalin data $from ke $to. Penghapusan tidak ikut disalin, karena
+     * $from tidak pernah melihat bookmark milik $to.
+     */
+    public function copy(User $from, User $to): void
+    {
+        $this->applyBookmarkChanges($to, $this->bookmarks($from)->map(fn (QuranBookmark $bookmark) => [
+            'verse_key' => $bookmark->verseKey(),
+            'updated_at' => $bookmark->changed_at->format('Y-m-d\TH:i:s.vP'),
+        ])->all());
+
+        if ($last = $this->lastRead($from)) {
+            $this->saveLastRead(
+                $to,
+                VerseKey::tryParse("{$last->chapter_id}:{$last->verse_number}"),
+                $last->page_number,
+                $last->changed_at->format('Y-m-d\TH:i:s.vP'),
+            );
+        }
+    }
+
+    /**
      * Jam HP yang terlalu maju dibatasi ke waktu server. Jika tidak, perubahan
      * itu akan mengalahkan semua perubahan berikutnya.
      */

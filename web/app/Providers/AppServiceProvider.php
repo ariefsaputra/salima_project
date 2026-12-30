@@ -27,7 +27,7 @@ class AppServiceProvider extends ServiceProvider
         )->by($request->ip()));
 
         // Longgar karena banyak pengguna seluler berbagi satu IP operator.
-        RateLimiter::for('guest', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
+        RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
 
         RateLimiter::for('me', fn (Request $request) => Limit::perMinute(120)->by($request->user()->id));
     }

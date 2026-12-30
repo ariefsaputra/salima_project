@@ -14,6 +14,7 @@
 - Murottal per ayat oleh Mishari Rashid al-Afasy: putar berurutan, ulangi ayat, dan sorotan pada ayat yang dibaca.
 - Pencarian ayat menurut kata dalam terjemahan, teks Arab, atau nomor ayat, serta pencarian surah.
 - Bookmark dan terakhir dibaca. Keduanya tersimpan di HP, lalu disinkronkan ke server tanpa perlu login.
+- Login Google yang opsional dari Profil, supaya bookmark dan terakhir dibaca bisa dibuka di HP lain.
 - Surah dan halaman yang pernah dibuka tetap bisa dibaca saat offline.
 
 **Ibadah**
@@ -74,7 +75,8 @@ Untuk HP fisik, MySQL, dan data lengkap 114 surah, lihat [README backend](web/RE
 ## Belum tersedia
 
 - Tampilan gelap dan pilihannya di Pengaturan. Warnanya sudah ada (`AppTheme.dark`), tetapi baru layar Pencarian Ayat yang mengikutinya.
-- Login Google, kalender hijriah, dan menu Ilmu.
+- Kalender hijriah dan menu Ilmu.
+- Hapus akun, yang diwajibkan Google Play untuk aplikasi dengan akun.
 - Pilihan kota secara manual dan jadwal salat saat offline.
 - Pilihan qari, audio offline, dan murottal di latar belakang.
 - Kunci penandatanganan rilis. Build rilis masih memakai kunci debug, jadi belum bisa masuk Play Store.

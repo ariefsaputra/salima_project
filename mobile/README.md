@@ -38,11 +38,13 @@ Build rilis masih ditandatangani dengan kunci debug, jadi belum bisa diunggah ke
 
 Jika hanya surah 1 dan 2 yang muncul, backend masih memakai data PRELIVE. Setelah backend dipindah ke PRODUCTION, tarik daftar surah ke bawah untuk memuat ulang, karena aplikasi menyimpannya sampai 7 hari.
 
+Login Google mengikuti pengaturan di server, jadi aplikasi tidak perlu dibangun ulang. Langkahnya ada di [README backend](../web/README.md#login-google).
+
 ## Struktur
 
 | Folder | Isi |
 | --- | --- |
-| `lib/core/` | Tema, ikon, jaringan, penyimpanan, akun tamu, dan widget bersama |
+| `lib/core/` | Tema, ikon, jaringan, penyimpanan, akun, dan widget bersama |
 | `lib/features/` | Satu folder per fitur: `quran`, `prayer`, `qibla`, `dzikir`, `home`, dan lainnya |
 | `assets/data/` | Data dzikir dan batas wilayah, dibuat oleh skrip di `tool/` |
 | `test/` | Tes unit dan tes layar |

@@ -35,6 +35,12 @@ return [
         ],
     ],
 
+    'google' => [
+        // Client ID jenis "Web application". Aplikasi Android memintanya dari
+        // backend, dan token login harus ditujukan ke ID ini. Bukan rahasia.
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+    ],
+
     'quran_foundation' => [
         'environment' => env('QF_ENV', 'prelive'),
 

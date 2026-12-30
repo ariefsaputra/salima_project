@@ -55,6 +55,10 @@ class ApiClient {
     String? token,
   }) => _send<Object>(path, method: 'POST', body: body, token: token);
 
+  /// Untuk perintah yang tidak mengembalikan data.
+  Future<void> postForNothing(String path, {required String token}) =>
+      _send<Object?>(path, method: 'POST', token: token);
+
   Future<Map<String, dynamic>> _send<T extends Object?>(
     String path, {
     required String method,
