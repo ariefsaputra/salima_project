@@ -177,6 +177,20 @@ void main() {
     expect(prefs.getDouble('tafsir_text_scale'), TafsirTextScaleNotifier.max);
   });
 
+  testWidgets('tanpa koneksi, pesannya langsung tampil', (tester) async {
+    await pump(tester, TafsirVerseScreen(surah: surah(2), ayahNumber: 153));
+    backend.offline = true;
+    await tester.tap(find.byTooltip('Ayat sebelumnya'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(
+      find.textContaining('Tidak dapat terhubung ke server'),
+      findsOneWidget,
+    );
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('kegagalan server dapat dicoba lagi', (tester) async {
     const path = '/quran/tafsirs/mukhtashar-id/verses/2:153';
     backend.failing[path] = (

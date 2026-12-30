@@ -36,11 +36,12 @@ class TafsirReadingScreen extends ConsumerWidget {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              tafsir.kitab.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 18),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                tafsir.kitab.name,
+                style: const TextStyle(fontSize: 18),
+              ),
             ),
             Text(
               '${surah.nameLatin} · Ayat $ayahNumber',

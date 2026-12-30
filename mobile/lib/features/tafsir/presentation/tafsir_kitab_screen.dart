@@ -182,9 +182,9 @@ class _Header extends StatelessWidget {
             child: Stack(
               children: [
                 const Positioned(
-                  right: -18,
+                  right: -8,
                   bottom: 22,
-                  width: 196,
+                  width: 168,
                   child: OrnateBook(),
                 ),
                 Column(

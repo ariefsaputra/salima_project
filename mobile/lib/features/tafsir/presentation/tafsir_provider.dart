@@ -4,8 +4,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../quran/data/models/tafsir.dart';
 import '../../quran/presentation/providers/quran_provider.dart';
 
+/// Percobaan ulang otomatis dimatikan di semua provider yang memanggil server:
+/// selama itu layar hanya memuat, padahal pesan dan tombolnya sudah ada.
+Duration? _noRetry(int _, Object _) => null;
+
 final tafsirKitabsProvider = FutureProvider<List<TafsirKitab>>(
   (ref) => ref.watch(quranRepositoryProvider).getTafsirKitabs(),
+  retry: _noRetry,
 );
 
 /// Kitab yang dipilih pengguna, atau kitab pertama dari backend.
@@ -16,7 +21,7 @@ final tafsirKitabProvider = FutureProvider<TafsirKitab>((ref) async {
     (kitab) => kitab.id == chosen,
     orElse: () => kitabs.first,
   );
-});
+}, retry: _noRetry);
 
 final chosenKitabProvider = AsyncNotifierProvider<ChosenKitabNotifier, String?>(
   ChosenKitabNotifier.new,
@@ -65,4 +70,5 @@ final tafsirProvider = FutureProvider.autoDispose.family<Tafsir?, TafsirKey>(
   (ref, key) => ref
       .watch(quranRepositoryProvider)
       .getTafsir(key.kitabId, key.surah, key.ayah),
+  retry: _noRetry,
 );
