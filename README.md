@@ -20,6 +20,7 @@
 **Ibadah**
 
 - Jadwal salat dan tanggal hijriah hari ini, mengikuti kabupaten/kota dari lokasi HP.
+- Notifikasi 10 menit sebelum lima waktu salat, yang tetap muncul saat aplikasi tertutup atau HP offline.
 - Kompas kiblat dari utara sejati, dengan keterangan akurasi dan getaran saat HP menghadap kiblat.
 - Tafsir per ayat dari enam kitab: Al-Mukhtashar (Indonesia), Ibnu Katsir (Inggris dan Arab), As-Sa'di, Al-Qurthubi, dan Ath-Thabari (Arab).
 - Dzikir dan doa dari hadis sahih riwayat Bukhari atau Muslim, lengkap dengan sumbernya, serta doa dari Al-Qur'an.

@@ -15,6 +15,7 @@ import '../../data/models/prayer_time_entry.dart';
 import '../providers/hijri_date_provider.dart';
 import '../providers/prayer_provider.dart';
 import '../widgets/prayer_location_notice.dart';
+import '../widgets/prayer_reminder_card.dart';
 import '../widgets/prayer_unavailable.dart';
 
 class PrayerScheduleScreen extends ConsumerStatefulWidget {
@@ -82,6 +83,10 @@ class _PrayerScheduleScreenState extends ConsumerState<PrayerScheduleScreen> {
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
               child: PrayerLocationNotice(),
+            ),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: PrayerReminderCard(),
             ),
           ],
         ),
