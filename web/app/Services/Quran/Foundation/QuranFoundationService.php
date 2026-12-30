@@ -132,9 +132,13 @@ class QuranFoundationService
         return Http::withHeaders([
             'x-auth-token' => $this->tokenService->getAccessToken(),
             'x-client-id' => $clientId,
+            // Tanpa ini Guzzle tidak meminta kompresi, padahal JSON-nya besar.
+            'Accept-Encoding' => 'gzip',
         ])
             ->acceptJson()
-            ->timeout(60)
+            // Perintah sinkronisasi mengunduh snapshot besar; di hosting yang
+            // koneksinya lambat, 60 detik tidak cukup.
+            ->timeout(app()->runningInConsole() ? 600 : 60)
             ->get(
                 rtrim($baseUrl, '/') . $path,
                 $params

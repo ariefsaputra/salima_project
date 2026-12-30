@@ -61,6 +61,19 @@ SHA-1 kunci debug di laptop terlihat dengan `keytool -list -v -keystore %USERPRO
 
 Jika aplikasi menampilkan "Login Google dibatalkan" padahal akunnya sudah dipilih, biasanya nama paket atau SHA-1 di client Android belum cocok.
 
+## Memasang di cPanel
+
+`https://salima.aufanajah.my.id` berjalan di hosting cPanel tanpa akses terminal. Pemasangannya lewat menu **Git Version Control**:
+
+1. Buat database dan penggunanya di **Manage My Databases**.
+2. Clone repo ini ke `repositories/salima_project`, di luar `public_html`.
+3. Buka **Manage**, tab **Pull or Deploy**, lalu tekan **Deploy HEAD Commit**. Deploy pertama membuat `web/.env` dari [`deploy/env.production`](deploy/env.production).
+4. Isi `DB_PASSWORD`, `QF_CLIENT_ID`, `QF_CLIENT_SECRET`, dan `GOOGLE_CLIENT_ID` di `web/.env` lewat File Manager, lalu deploy sekali lagi.
+
+Untuk memperbarui server, tekan **Update from Remote**, lalu **Deploy HEAD Commit**. Langkah-langkahnya ada di [`deploy/cpanel.sh`](deploy/cpanel.sh). Setiap kali `.env` di server diubah, deploy lagi supaya terbaca.
+
+Hosting tidak punya Node.js, jadi `public/build` ikut disimpan di Git. Jalankan `npm run build` dan commit hasilnya jika tampilan landing berubah.
+
 ## Endpoint
 
 Semua alamat diawali `/api/v1`.
