@@ -36,7 +36,7 @@ class AboutScreen extends StatelessWidget {
           'Foundation.',
     ),
     (
-      AppIcons.bookBookmark,
+      AppIcons.tafsir,
       'Tafsir Al-Qur\'an',
       // Kredit ini diminta ketentuan QuranEnc: quranenc.com/en/home/api
       'Tafsir berbahasa Indonesia dari QuranEnc.com, tanpa perubahan. Kitab '
@@ -82,7 +82,7 @@ class AboutScreen extends StatelessWidget {
       'Inter, Plus Jakarta Sans, dan Noto Naskh Arabic, '
           'dengan lisensi SIL Open Font License 1.1.',
     ),
-    (AppIcons.code, 'Ikon', 'Phosphor Icons, dengan lisensi MIT.'),
+    (AppIcons.code, 'Ikon', 'Dibuat khusus untuk Salima.'),
   ];
 
   @override

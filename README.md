@@ -95,5 +95,5 @@ Untuk HP fisik, MySQL, dan data lengkap 114 surah, lihat [README backend](web/RE
 | Tafsir bahasa Indonesia | [QuranEnc.com](https://quranenc.com), tanpa perubahan |
 | Dzikir dan doa | [HadeethEnc.com](https://hadeethenc.com), tanpa perubahan |
 | Batas kabupaten/kota | [geoBoundaries](https://www.geoboundaries.org), CC BY 3.0 IGO, bentuknya disederhanakan |
-| Ikon | [Phosphor Icons](https://phosphoricons.com), MIT |
+| Ikon | Dibuat khusus untuk Salima, sumbernya di `mobile/tool/icons` |
 | Font antarmuka | Inter, Plus Jakarta Sans, dan Noto Naskh Arabic, SIL OFL 1.1 |

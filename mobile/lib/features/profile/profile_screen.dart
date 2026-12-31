@@ -37,7 +37,7 @@ class ProfileScreen extends ConsumerWidget {
                 radius: 32,
                 backgroundColor: AppColors.sage,
                 child: Icon(
-                  AppIcons.userCircleFill,
+                  AppIcons.userFill,
                   size: 44,
                   color: AppColors.forestGreen,
                 ),
