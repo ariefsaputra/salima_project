@@ -1,10 +1,11 @@
 """Membuat dan memeriksa audio terjemahan King Fahad untuk sebagian ayat.
 
-    python buat.py <bagian> <jumlah bagian> <folder keluaran>
+    python buat.py <bagian> <jumlah bagian> <folder keluaran> [ayat ...]
 
 Suara: Supertonic 3 (int8, rilis sherpa-onnx). Hasilnya didengarkan ulang oleh
 Whisper lalu dibandingkan dengan teksnya, karena model suara kadang melewatkan
-atau mengulang kata. Yang terlalu berbeda dibuat ulang.
+atau mengulang kata. Yang terlalu berbeda dibuat ulang. Jika ayatnya disebut
+(misalnya 50:13), hanya itu yang dibuat, dengan lebih banyak percobaan.
 """
 
 import difflib
@@ -24,7 +25,7 @@ TRANSLATION = 134  # King Fahad Quran Complex, sama dengan bawaan aplikasi.
 SPEAKER = 7  # F1-F5 lalu M1-M5, jadi 7 = M3.
 # (langkah, kecepatan). Percobaan berikutnya hanya dipakai jika yang pertama
 # terdengar berbeda dari teksnya.
-ATTEMPTS = [(12, 0.95), (16, 0.92), (10, 0.95), (14, 0.9)]
+ATTEMPTS = [(12, 0.95), (16, 0.92), (10, 0.95), (14, 0.9), (20, 0.95), (8, 1.0)]
 GOOD = 0.9
 LOUDNESS = 0.1  # RMS bagian yang bersuara.
 
@@ -32,6 +33,11 @@ TTS = 'sherpa-onnx-supertonic-3-tts-int8-2026-05-11/'
 ASR = 'sherpa-onnx-whisper-small/small-'
 
 PLAIN = dict(zip('āīūḥṣṡṭẓżḍĀĪŪḤṢṠṬẒŻḌῌ', 'aiuhsstzzdAIUHSSTZZDH'))
+
+# Ejaan yang salah dibaca oleh model, misalnya Fir'awn menjadi "Fir Owen".
+# Hanya untuk suara: teks di aplikasi tidak berubah.
+SPELLING = {"Fir'awn": "Fira'un", "Syu'ayb": 'Syuaib', 'Quraisy': 'Quraish',
+            'arasy': 'arash', 'Arasy': 'Arash', 'Lawh': 'Lauh'}
 
 
 def shown_text(html):
@@ -47,6 +53,8 @@ def spoken_text(text):
     text = ''.join(PLAIN.get(c, c) for c in text.replace('\u00ad', ''))
     text = re.sub(r"(?<=[^\W\d_])[`'ʻʿʾ‘’](?=[^\W\d_])", '\0', text)
     text = re.sub(r"[`'ʻʿʾ‘’]", '', text).replace('\0', "'")
+    for word, spelling in SPELLING.items():
+        text = re.sub(rf'\b{word}', spelling, text)
     return re.sub(r'\s+([.,;?!])', r'\1', re.sub(r'\s+', ' ', text)).strip()
 
 
@@ -136,11 +144,14 @@ def main():
         encoder=ASR + 'encoder.int8.onnx', decoder=ASR + 'decoder.int8.onnx',
         tokens=ASR + 'tokens.txt', language='id', num_threads=4)
 
+    if only:
+        verses = [verse for verse in verses if verse['verse_key'] in only]
+        assert len(verses) == len(only)
+    good = 0.98 if only else GOOD
+
     report = []
-    for index, verse in enumerate(verses):
+    for verse in verses[part::parts]:
         key = verse['verse_key']
-        if (key not in only) if only else index % parts != part:
-            continue
         text = shown_text(verse['text'])
         spoken = spoken_text(text)
         best = None
@@ -152,7 +163,7 @@ def main():
                 best = dict(score=round(score, 4), heard=heard, attempt=attempt,
                             seconds=round(len(samples) / rate, 2))
                 kept = samples
-            if score >= GOOD:
+            if score >= good:
                 break
         surah, ayah = map(int, key.split(':'))
         name = f'{surah:03}{ayah:03}'

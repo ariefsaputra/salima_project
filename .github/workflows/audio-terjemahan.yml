@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        bagian: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+        bagian: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -31,10 +31,10 @@ jobs:
           base=https://github.com/k2-fsa/sherpa-onnx/releases/download
           curl -sfL $base/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2 | tar xj
           curl -sfL $base/asr-models/sherpa-onnx-whisper-small.tar.bz2 | tar xj
-      - run: python tools/audio_terjemahan/buat.py ${{ matrix.bagian }} 20 hasil
+      - run: python tools/audio_terjemahan/buat.py ${{ matrix.bagian }} 8 hasil $(cat tools/audio_terjemahan/ulang.txt)
       - uses: actions/upload-artifact@v4
         with:
-          name: bagian-${{ matrix.bagian }}
+          name: ulang-${{ matrix.bagian }}
           path: hasil
           retention-days: 7
 
@@ -43,15 +43,19 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: bagian
+      - uses: actions/download-artifact@v4
+        with:
+          path: bagian
+          run-id: 52977582616
+          github-token: ${{ github.token }}
       - run: python tools/audio_terjemahan/gabung.py bagian paket
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$TAG" paket/* --target "$GITHUB_SHA" --prerelease --latest=false \
-            --title "Audio terjemahan King Fahad (untuk aplikasi)" \
-            --notes "Berkas suara untuk fitur Bacakan terjemahan di Salima, bukan APK. Teks: terjemahan King Fahad Quran Complex lewat Quran Foundation. Suara buatan mesin: Supertonic 3 dari Supertone (lisensi model OpenRAIL-M)."
+          gh release upload "$TAG" paket/* --clobber

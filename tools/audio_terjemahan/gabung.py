@@ -16,7 +16,22 @@ from pathlib import Path
 source, out = Path(sys.argv[1]), Path(sys.argv[2])
 out.mkdir(parents=True, exist_ok=True)
 
-files = sorted(source.rglob('*.ogg'), key=lambda file: file.name)
+# Ayat yang dibuat ulang ada di folder `ulang-*`. Hasil barunya dipakai jika
+# lebih cocok dengan teksnya, atau jika ejaan untuk suaranya sudah diperbaiki.
+rows = {}
+reports = sorted(source.rglob('laporan-*.json'),
+                 key=lambda file: file.parent.name.startswith('ulang'))
+for file in reports:
+    for row in json.loads(file.read_text(encoding='utf-8')):
+        old = rows.get(row['key'])
+        if (old is None or row['spoken'] != old['spoken']
+                or row['score'] > old['score']):
+            surah, ayah = map(int, row['key'].split(':'))
+            rows[row['key']] = {
+                **row, 'file': file.parent / f'{surah:03}{ayah:03}.ogg'}
+
+files = sorted((row.pop('file') for row in rows.values()),
+               key=lambda file: file.name)
 assert len(files) == 6236, len(files)
 
 sizes = {}
@@ -31,9 +46,7 @@ for file in files:
         pack.write(data)
 (out / 'indeks.json').write_text(json.dumps(sizes, separators=(',', ':')))
 
-report = [row for file in sorted(source.rglob('laporan-*.json'))
-          for row in json.loads(file.read_text(encoding='utf-8'))]
-report.sort(key=lambda row: row['score'])
+report = sorted(rows.values(), key=lambda row: row['score'])
 (out / 'laporan.json').write_text(
     json.dumps(report, ensure_ascii=False, indent=1), encoding='utf-8')
 
