@@ -2,23 +2,16 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_radius.dart';
+import 'duotone_icon.dart';
 
 /// Ikon di kotak lembut, dipakai di awal kartu dan daftar.
 class IconTile extends StatelessWidget {
-  const IconTile(
-    this.icon, {
-    super.key,
-    this.color = AppColors.forestGreen,
-    this.background,
-  });
+  const IconTile(this.icon, {super.key, this.background});
 
-  /// Ikon emas di atas krem.
-  const IconTile.gold(this.icon, {super.key})
-    : color = AppColors.warning,
-      background = AppColors.cream;
+  /// Ikon di atas krem.
+  const IconTile.gold(this.icon, {super.key}) : background = AppColors.cream;
 
   final IconData icon;
-  final Color color;
   final Color? background;
 
   @override
@@ -30,7 +23,7 @@ class IconTile extends StatelessWidget {
         color: background ?? AppColors.sage.withValues(alpha: 0.22),
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
-      child: Icon(icon, color: color, size: 22),
+      child: DuotoneIcon(icon, size: 24),
     );
   }
 }

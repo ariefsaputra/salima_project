@@ -8,6 +8,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/duotone_icon.dart';
 import '../../../../core/widgets/mosque_scene.dart';
 import '../../data/models/prayer_city.dart';
 import '../../data/models/prayer_schedule.dart';
@@ -194,12 +195,12 @@ class _Times extends StatelessWidget {
       nowAt(schedule.utcOffset),
     );
     final rows = [
-      ('Subuh', schedule.subuh, AppIcons.sunHorizonFill),
-      ('Terbit', schedule.terbit, AppIcons.sun),
-      ('Dzuhur', schedule.dzuhur, AppIcons.sunFill),
-      ('Ashar', schedule.ashar, AppIcons.cloudSunFill),
-      ('Maghrib', schedule.maghrib, AppIcons.moonFill),
-      ('Isya', schedule.isya, AppIcons.moonStarsFill),
+      ('Subuh', schedule.subuh, AppIcons.dawn),
+      ('Terbit', schedule.terbit, AppIcons.sunrise),
+      ('Dzuhur', schedule.dzuhur, AppIcons.sun),
+      ('Ashar', schedule.ashar, AppIcons.cloudSun),
+      ('Maghrib', schedule.maghrib, AppIcons.sunset),
+      ('Isya', schedule.isya, AppIcons.moonStars),
     ];
 
     return Column(
@@ -250,10 +251,11 @@ class _TimeRow extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(
+            DuotoneIcon(
               icon,
-              size: 22,
-              color: isNext ? AppColors.softGold : AppColors.warning,
+              size: 24,
+              color: isNext ? Colors.white : AppColors.forestGreen,
+              accent: isNext ? AppColors.softGold : AppColors.warning,
             ),
             const SizedBox(width: 16),
             Expanded(child: Text(name, style: style)),

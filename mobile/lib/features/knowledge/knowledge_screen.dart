@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_icons.dart';
+import '../../core/widgets/duotone_icon.dart';
 
 class KnowledgeScreen extends StatelessWidget {
   const KnowledgeScreen({super.key});
@@ -20,11 +21,7 @@ class KnowledgeScreen extends StatelessWidget {
               const CircleAvatar(
                 radius: 44,
                 backgroundColor: AppColors.cream,
-                child: Icon(
-                  AppIcons.graduationCap,
-                  size: 44,
-                  color: AppColors.warning,
-                ),
+                child: DuotoneIcon(AppIcons.graduationCap, size: 44),
               ),
               const SizedBox(height: 20),
               Text(

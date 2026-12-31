@@ -33,7 +33,7 @@ class WorshipScreen extends ConsumerWidget {
             ),
           ),
           MenuCard(
-            icon: AppIcons.compass,
+            icon: AppIcons.kaaba,
             title: 'Kiblat',
             subtitle: 'Arah kiblat dari lokasi Anda',
             onTap: () => Navigator.push(

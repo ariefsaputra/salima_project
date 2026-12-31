@@ -257,7 +257,7 @@ class _AyahItemState extends ConsumerState<_AyahItem> {
               ),
               IconButton(
                 tooltip: 'Tafsir ayat $ayahNumber',
-                icon: const Icon(AppIcons.bookBookmark, size: 20),
+                icon: const Icon(AppIcons.tafsir, size: 20),
                 onPressed: () => Navigator.push(
                   context,
                   MaterialPageRoute(
