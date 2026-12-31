@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
@@ -23,6 +24,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'support.dart';
 
 void main() {
+  test('indeks audio memuat 6.236 ayat', () {
+    final index =
+        jsonDecode(
+              File('assets/data/translation_audio.json').readAsStringSync(),
+            )
+            as Map<String, dynamic>;
+    expect(index, hasLength(114));
+    expect(
+      index.values.fold<int>(0, (sum, sizes) => sum + (sizes as List).length),
+      6236,
+    );
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
   late FakeBackend backend;
   late FakeAudioEngine engine;
