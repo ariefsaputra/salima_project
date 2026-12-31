@@ -98,6 +98,63 @@ void main() {
     }
   });
 
+  testWidgets('bacaan digeser ke samping, satu per halaman', (tester) async {
+    await pump(tester, const DzikirScreen());
+    await tapText(tester, 'Dzikir Setelah Salat');
+    final titles = [
+      for (final reading
+          in collections.firstWhere((c) => c.id == 'setelah-salat').readings)
+        reading.title,
+    ];
+    expect(find.text('1 dari 4'), findsOneWidget);
+    expect(find.text(titles[1]), findsNothing);
+    await tapText(tester, 'Istigfar 0 dari 3');
+
+    await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text(titles[1]), findsOneWidget);
+    expect(find.text(titles[0]), findsNothing);
+    expect(find.text('2 dari 4'), findsOneWidget);
+
+    for (var page = 3; page <= 4; page++) {
+      await tester.tap(find.byTooltip('Bacaan berikutnya'));
+      await tester.pumpAndSettle();
+      expect(find.text('$page dari 4'), findsOneWidget);
+    }
+    // Halaman terakhir tidak punya lanjutan.
+    await tester.tap(find.byTooltip('Bacaan berikutnya'));
+    await tester.pumpAndSettle();
+    expect(find.text(titles[3]), findsOneWidget);
+
+    // Hitungan di halaman pertama masih ada.
+    for (var page = 3; page >= 1; page--) {
+      await tester.tap(find.byTooltip('Bacaan sebelumnya'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Istigfar 1 dari 3'), findsOneWidget);
+  });
+
+  testWidgets('setiap bacaan muat di layar kecil dengan huruf besar', (
+    tester,
+  ) async {
+    for (final item in collections) {
+      await pump(tester, ReadingScreen(item, key: ValueKey(item.id)));
+      tester.view.physicalSize = const Size(640, 1136);
+      tester.view.devicePixelRatio = 2;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+
+      for (final reading in item.readings) {
+        expect(find.text(reading.title), findsOneWidget);
+        expect(tester.takeException(), isNull, reason: reading.title);
+        if (reading == item.readings.last) break;
+        await tester.tap(find.byTooltip('Bacaan berikutnya'));
+        await tester.pumpAndSettle();
+      }
+    }
+  });
+
   testWidgets('hitungan bacaan berhenti di jumlahnya', (tester) async {
     await pump(tester, const DzikirScreen());
     await tapText(tester, 'Dzikir Setelah Salat');
@@ -130,8 +187,13 @@ void main() {
     await pump(tester, const DzikirScreen());
     await tapText(tester, 'Doa');
     await tapText(tester, 'Doa dari Al-Qur\'an');
-    expect(find.text('Al-Qur\'an 20:114'), findsOneWidget);
-    expect(find.text('Ayat ini belum tersedia di server.'), findsWidgets);
+    // Doa keempat adalah 3:8. Data uji hanya berisi surah 1 dan 2.
+    for (var page = 1; page < 4; page++) {
+      await tester.tap(find.byTooltip('Bacaan berikutnya'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Al-Qur\'an 3:8'), findsOneWidget);
+    expect(find.text('Ayat ini belum tersedia di server.'), findsOneWidget);
   });
 
   testWidgets('ayat memakai teks dan terjemahan dari data Al-Qur\'an', (

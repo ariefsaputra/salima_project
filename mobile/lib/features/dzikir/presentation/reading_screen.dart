@@ -10,30 +10,149 @@ import '../../quran/presentation/providers/quran_provider.dart';
 import '../../quran/presentation/widgets/mushaf_page_view.dart';
 import '../data/dzikir.dart';
 
-class ReadingScreen extends StatelessWidget {
+/// Satu bacaan per halaman, digeser ke samping.
+class ReadingScreen extends StatefulWidget {
   const ReadingScreen(this.collection, {super.key});
 
   final DzikirCollection collection;
 
   @override
+  State<ReadingScreen> createState() => _ReadingScreenState();
+}
+
+class _ReadingScreenState extends State<ReadingScreen> {
+  final _pages = PageController();
+  int _page = 0;
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  void _open(int page) => _pages.animateToPage(
+    page,
+    duration: const Duration(milliseconds: 250),
+    curve: Curves.easeOut,
+  );
+
+  @override
   Widget build(BuildContext context) {
-    final readings = collection.readings;
+    final readings = widget.collection.readings;
 
     return Scaffold(
-      appBar: AppBar(title: Text(collection.title)),
-      // Column, bukan ListView.builder: hitungan tiap kartu harus tetap ada
-      // saat kartunya tergulir keluar layar.
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      appBar: AppBar(title: Text(widget.collection.title)),
+      body: SafeArea(
+        top: false,
         child: Column(
           children: [
-            for (final (index, reading) in readings.indexed)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _ReadingCard(number: index + 1, reading: reading),
+            Expanded(
+              child: PageView.builder(
+                controller: _pages,
+                onPageChanged: (page) => setState(() => _page = page),
+                itemCount: readings.length,
+                itemBuilder: (_, index) =>
+                    _ReadingPage(number: index + 1, reading: readings[index]),
               ),
+            ),
+            if (readings.length > 1)
+              _PageBar(page: _page, count: readings.length, onOpen: _open),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Bacaan yang lebih panjang dari layar digulir di dalam halamannya.
+class _ReadingPage extends StatefulWidget {
+  const _ReadingPage({required this.number, required this.reading});
+
+  final int number;
+  final DzikirReading reading;
+
+  @override
+  State<_ReadingPage> createState() => _ReadingPageState();
+}
+
+class _ReadingPageState extends State<_ReadingPage>
+    with AutomaticKeepAliveClientMixin {
+  /// Hitungan tidak boleh hilang saat halaman lain dibuka.
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      child: _ReadingCard(number: widget.number, reading: widget.reading),
+    );
+  }
+}
+
+/// Posisi bacaan, dengan tombol untuk yang tidak menggeser.
+class _PageBar extends StatelessWidget {
+  const _PageBar({
+    required this.page,
+    required this.count,
+    required this.onOpen,
+  });
+
+  final int page;
+  final int count;
+  final ValueChanged<int> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: 'Bacaan sebelumnya',
+            icon: const Icon(AppIcons.caretLeft),
+            color: AppColors.forestGreen,
+            onPressed: page == 0 ? null : () => onOpen(page - 1),
+          ),
+          Expanded(
+            child: Column(
+              children: [
+                ExcludeSemantics(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (var index = 0; index < count; index++)
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          margin: const EdgeInsets.symmetric(horizontal: 3),
+                          width: index == page ? 18 : 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: index == page
+                                ? AppColors.forestGreen
+                                : AppColors.sage,
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${page + 1} dari $count',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'Bacaan berikutnya',
+            icon: const Icon(AppIcons.caretRight),
+            color: AppColors.forestGreen,
+            onPressed: page == count - 1 ? null : () => onOpen(page + 1),
+          ),
+        ],
       ),
     );
   }
