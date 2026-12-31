@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
+import '../../../../core/widgets/segmented_pill.dart';
 import '../../data/models/indonesian_translation.dart';
+import '../../data/models/translation_view.dart';
 import '../providers/translation_provider.dart';
 
-/// Pilihan terjemahan Indonesia untuk bacaan dan pencarian.
+/// Pilihan terjemahan Indonesia, dan cara menampilkannya di bacaan surah.
 class TranslationScreen extends ConsumerWidget {
   const TranslationScreen({super.key});
 
@@ -14,12 +16,35 @@ class TranslationScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final selected = ref.watch(selectedTranslationProvider).value;
+    final view =
+        ref.watch(translationViewProvider).value ?? TranslationView.perAyah;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Terjemahan')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
+          Text('Tampilan di bacaan surah', style: text.titleMedium),
+          const SizedBox(height: 8),
+          SegmentedPill(
+            labels: [for (final view in TranslationView.values) view.label],
+            selected: view.index,
+            onSelected: (index) => ref
+                .read(translationViewProvider.notifier)
+                .select(TranslationView.values[index]),
+          ),
+          const SizedBox(height: 8),
+          Text(switch (view) {
+            TranslationView.perAyah =>
+              'Terjemahan satu ayat penuh di bawah teks Arabnya.',
+            TranslationView.perWord =>
+              'Arti di bawah setiap kata Arab. Arti per kata berasal dari Quran '
+                  'Foundation, bukan dari terjemahan yang dipilih di bawah, dan '
+                  'nama penerjemahnya tidak disebutkan.',
+          }, style: text.bodySmall),
+          const SizedBox(height: 24),
+          Text('Terjemahan ayat', style: text.titleMedium),
+          const SizedBox(height: 8),
           Card(
             clipBehavior: Clip.antiAlias,
             child: Column(

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\Quran\VerseKey;
 use App\Services\Quran\Words\WordService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Throwable;
 
 class WordController extends Controller
@@ -31,6 +32,39 @@ class WordController extends Controller
             report($error);
 
             return $this->error('Gagal mengambil susunan kata.', 502);
+        }
+
+        return response()->json(['success' => true, 'data' => $data]);
+    }
+
+    /**
+     * GET /quran/verses/by-chapter/{chapter}/words
+     */
+    public function chapter(Request $request, int $chapter, WordService $words): JsonResponse
+    {
+        if ($chapter < 1 || $chapter > 114) {
+            return $this->error('Nomor surah harus antara 1 sampai 114.', 422);
+        }
+
+        $validated = $request->validate([
+            'page' => ['sometimes', 'integer', 'min:1'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:50'],
+        ]);
+
+        try {
+            $data = $words->chapter(
+                $chapter,
+                (int) ($validated['page'] ?? 1),
+                (int) ($validated['per_page'] ?? 20)
+            );
+        } catch (Throwable $error) {
+            if ($error->getCode() === 404) {
+                return $this->error('Surah tidak ditemukan.', 404);
+            }
+
+            report($error);
+
+            return $this->error('Gagal mengambil arti per kata.', 502);
         }
 
         return response()->json(['success' => true, 'data' => $data]);

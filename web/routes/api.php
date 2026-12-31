@@ -138,6 +138,11 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                 'byChapter',
             ])->where('chapter', '[0-9]{1,9}')->name('by-chapter');
 
+            // Arti setiap kata, untuk bacaan surah per kata.
+            Route::get('/by-chapter/{chapter}/words', [WordController::class, 'chapter'])
+                ->where('chapter', '[0-9]{1,9}')
+                ->name('chapter-words');
+
             Route::get('/by-key/{verseKey}', [
                 VerseController::class,
                 'byKey',

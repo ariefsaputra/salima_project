@@ -261,12 +261,40 @@ class FakeBackend implements HttpClientAdapter {
       ? (404, {'success': false, 'message': 'Tafsir belum tersedia.'})
       : null;
 
+  /// Arti kata per ayat untuk bacaan surah. Null berarti kata itu disembunyikan.
+  final wordMeanings = <String, List<String?>>{};
+
+  Map<String, dynamic> _chapterWords(String surah) => {
+    'verses': [
+      for (final MapEntry(:key, :value) in wordMeanings.entries)
+        if (key.startsWith('$surah:'))
+          {
+            'verse_key': key,
+            'words': [
+              for (final (index, meaning) in value.indexed)
+                {
+                  'position': index + 1,
+                  'meaning': meaning,
+                  'is_meaning_hidden': meaning == null,
+                },
+            ],
+          },
+    ],
+  };
+
+  static final _chapterWordsPath = RegExp(
+    r'^/quran/verses/by-chapter/(\d+)/words$',
+  );
+
   static final _wordsPath = RegExp(r'^/quran/verses/(.+)/words$');
 
   /// Kata per ayat, dalam bentuk jawaban backend.
   final verseWords = <String, List<Map<String, dynamic>>>{};
 
   Object? _data(RequestOptions options) {
+    if (_chapterWordsPath.firstMatch(options.path) case final match?) {
+      return _chapterWords(match[1]!);
+    }
     if (_wordsPath.firstMatch(options.path) case final match?) {
       return {'verse_key': match[1], 'words': verseWords[match[1]] ?? []};
     }

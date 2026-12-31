@@ -10,6 +10,7 @@ import '../models/surah_recitation.dart';
 import '../models/tafsir.dart';
 import '../models/verse_search.dart';
 import '../models/word_detail.dart';
+import '../models/word_meaning.dart';
 
 class QuranRepository {
   QuranRepository(this._api, this._cache);
@@ -176,6 +177,29 @@ class QuranRepository {
       if (error.statusCode == 404) return const [];
       rethrow;
     }
+  }
+
+  /// Arti setiap kata per nomor ayat, untuk bagian yang sama dengan [getAyahs].
+  Future<Map<int, List<WordMeaning>>> getWordMeanings(int surah, int chunk) {
+    return _load(
+      key: 'word_meanings_${surah}_$chunk',
+      path: '/quran/verses/by-chapter/$surah/words',
+      query: {'page': chunk, 'per_page': ayahsPerChunk},
+      // Lebih singkat dari teks ayat, supaya arti yang kemudian disembunyikan
+      // server tidak lama bertahan di HP.
+      maxAge: _surahsMaxAge,
+      parse: (json) => {
+        for (final verse in _data(json)['verses'] as List)
+          int.parse(((verse as Map)['verse_key'] as String).split(':').last): [
+            for (final word in verse['words'] as List)
+              (
+                text: (word as Map)['meaning'] as String?,
+                isHidden: word['is_meaning_hidden'] as bool,
+              ),
+          ],
+      },
+      isEmpty: (verses) => verses.isEmpty,
+    );
   }
 
   /// Mencari ayat lewat server. Tidak disimpan di HP, karena hasil lama bisa
