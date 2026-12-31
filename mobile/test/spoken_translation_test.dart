@@ -1,5 +1,8 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,7 +17,6 @@ import 'package:salima/features/quran/presentation/providers/quran_audio_provide
 import 'package:salima/features/quran/presentation/providers/quran_provider.dart';
 import 'package:salima/features/quran/presentation/providers/recitation_download_provider.dart';
 import 'package:salima/features/quran/presentation/providers/spoken_translation_provider.dart';
-import 'package:salima/features/quran/presentation/providers/translation_provider.dart';
 import 'package:salima/features/quran/presentation/widgets/quran_audio_bar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -75,7 +77,7 @@ void main() {
     expect(await listen(99), [
       for (var ayah = 1; ayah <= 7; ayah++) ...['$ayah', '$ayah id'],
     ]);
-    expect(voice.spoken, hasLength(7));
+    expect(voice.fetched, [for (var ayah = 1; ayah <= 7; ayah++) '1:$ayah']);
     expect(audio(), isNull);
     expect(voice.files, isEmpty);
   });
@@ -87,14 +89,14 @@ void main() {
 
   test('hanya beberapa ayat yang disiapkan, yang lewat dihapus', () async {
     await play(2, 1);
-    expect(voice.spoken, hasLength(1));
+    expect(voice.fetched, hasLength(1));
     await listen(9);
     expect(audio()!.ayahNumber, 4);
     expect(voice.files.length, lessThanOrEqualTo(3));
   });
 
   test('ayat tidak menunggu, dan berlanjut setelah terjemahan siap', () async {
-    voice.synthesizing = Completer();
+    voice.fetching = Completer();
     await play(1, 2);
     expect(engine.playing, isTrue);
 
@@ -102,7 +104,7 @@ void main() {
     expect(audio()!.isBuffering, isTrue);
     expect(audio()!.ayahNumber, 2);
 
-    voice.synthesizing!.complete();
+    voice.fetching!.complete();
     await pumpEventQueue();
     expect(audio()!.translator, IndonesianTranslation.kingFahad.label);
     expect(await listen(2), ['2 id', '3']);
@@ -172,29 +174,27 @@ void main() {
     expect(await listen(2), ['2', '2 id']);
   });
 
-  test('ganti terjemahan membacakan teks yang baru', () async {
-    await play(1, 2);
-    final before = voice.spoken.first;
-    voice.spoken.clear();
-    await container
-        .read(selectedTranslationProvider.notifier)
-        .select(IndonesianTranslation.kemenag);
-    await pumpEventQueue();
-    expect(voice.spoken.first, isNot(before));
-    engine.finishAyah();
-    expect(audio()!.translator, IndonesianTranslation.kemenag.label);
-  });
-
-  test('tanda transliterasi dibaca sebagai huruf biasa', () {
-    expect(
-      TranslationVoice.spokenText(
-        'ʻIsa dan Isrā`īl, Al-Qur`ān, ῌafṣah, Firʻawn, ‘Ād, ke\u00ADsom.',
-      ),
-      "Isa dan Isra'il, Al-Qur'an, Hafsah, Fir'awn, Ad, kesom.",
+  test('meminta tepat bagian ayatnya, dan menolak jawaban utuh', () async {
+    final folder = await Directory.systemTemp.createTemp();
+    addTearDown(() => folder.delete(recursive: true));
+    final server = _PackServer();
+    final voice = TranslationVoice(
+      dio: Dio()..httpClientAdapter = server,
+      root: () async => folder,
+      index: () async => '{"2":[3,4,5]}',
     );
+
+    final uri = await voice.fetch(2, 2);
+    expect(server.requested, '${TranslationVoice.baseUrl}/002.bin');
+    expect(File.fromUri(Uri.parse(uri)).readAsBytesSync(), [3, 4, 5, 6]);
+
+    server.ignoresRange = true;
+    await expectLater(voice.fetch(2, 3), throwsA(isA<ApiException>()));
+    await voice.clear();
+    expect(folder.listSync(), isEmpty);
   });
 
-  testWidgets('tombol di bar, juga saat suaranya belum ada', (tester) async {
+  testWidgets('tombol dan keterangan di bar', (tester) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -202,7 +202,6 @@ void main() {
       await container.read(spokenTranslationProvider.notifier).select(false);
       await play(1, 1);
     });
-    voice.available = false;
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -212,12 +211,6 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byTooltip('Bacakan terjemahan'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('belum punya suara'), findsOneWidget);
-    expect(container.read(spokenTranslationProvider).value, isFalse);
-
-    voice.available = true;
     await tester.tap(find.byTooltip('Bacakan terjemahan'));
     // Permintaannya berjalan sebagian di luar waktu tiruan.
     for (var i = 0; i < 5; i++) {
@@ -230,4 +223,29 @@ void main() {
     expect(find.textContaining('Suara otomatis'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+}
+
+/// Berkas berisi byte 0, 1, 2, dan seterusnya.
+class _PackServer implements HttpClientAdapter {
+  bool ignoresRange = false;
+  String? requested;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    requested = '${options.uri}';
+    final all = List.generate(12, (index) => index);
+    if (ignoresRange) return ResponseBody.fromBytes(all, 200);
+    final range = '${options.headers['Range']}'.split('=').last.split('-');
+    return ResponseBody.fromBytes(
+      all.sublist(int.parse(range.first), int.parse(range.last) + 1),
+      206,
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
 }

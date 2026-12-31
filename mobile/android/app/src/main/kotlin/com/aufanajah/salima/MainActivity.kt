@@ -8,6 +8,5 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         flutterEngine.plugins.add(CompassPlugin())
         flutterEngine.plugins.add(PrayerReminderPlugin(this))
-        flutterEngine.plugins.add(TranslationVoicePlugin(this))
     }
 }

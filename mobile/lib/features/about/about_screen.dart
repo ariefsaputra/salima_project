@@ -47,8 +47,8 @@ class AboutScreen extends StatelessWidget {
       'Murottal Al-Qur\'an',
       // Kredit qari dan Quran Foundation diminta ketentuan 3.1 d.
       'Disediakan oleh Quran Foundation. Nama qari tercantum di pemutar, '
-          'pilihan qari, dan daftar unduhan. Suara terjemahannya dibuat '
-          'otomatis oleh HP, bukan bagian dari murottal.',
+          'pilihan qari, dan daftar unduhan. Suara terjemahannya '
+          'buatan mesin dengan model Supertonic 3 dari Supertone.',
     ),
     (
       AppIcons.textAa,

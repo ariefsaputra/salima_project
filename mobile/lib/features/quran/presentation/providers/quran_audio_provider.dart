@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_exception.dart';
-import '../../data/models/indonesian_translation.dart';
 import '../../data/models/reciter.dart';
 import '../../data/models/surah.dart';
 import '../../data/models/surah_recitation.dart';
@@ -14,7 +13,6 @@ import 'quran_provider.dart';
 import 'recitation_download_provider.dart';
 import 'reciter_provider.dart';
 import 'spoken_translation_provider.dart';
-import 'translation_provider.dart';
 
 final quranAudioEngineProvider = Provider<QuranAudioEngine>((ref) {
   final engine = JustAudioEngine();
@@ -89,7 +87,7 @@ typedef _Clip = ({int ayah, _Part part});
 /// Memutar ayat demi ayat sampai akhir surah.
 ///
 /// Jika terjemahan ikut dibacakan, setiap ayat disusul suara terjemahannya dan
-/// jeda singkat. Suaranya dibuat sambil jalan, sehingga daftar di pemutar
+/// jeda singkat. Suaranya diunduh sambil jalan, sehingga daftar di pemutar
 /// bertambah sedikit demi sedikit (lihat [_fill]).
 class QuranAudioNotifier extends Notifier<QuranAudio?> {
   late QuranAudioEngine _engine;
@@ -100,8 +98,8 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
   /// Murottal seluruh surah yang dibuka, berurutan.
   var _ayahs = const <AyahAudio>[];
 
-  /// Terjemahan yang ikut dibacakan. Null jika hanya murottal.
-  IndonesianTranslation? _translation;
+  /// True jika terjemahan ikut dibacakan.
+  var _withTranslation = false;
 
   /// Berkas suara terjemahan per ayat yang belum dihapus.
   final _spoken = <int, String>{};
@@ -130,9 +128,6 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
     });
     ref.listen(spokenTranslationProvider, (previous, next) {
       if (previous?.value != null && previous!.value != next.value) _restart();
-    });
-    ref.listen(selectedTranslationProvider, (previous, next) {
-      if (_translation != null && next.value != _translation) _restart();
     });
     return null;
   }
@@ -184,7 +179,7 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
     final current = state;
 
     // Dengan terjemahan, daftar di pemutar hanya memuat beberapa ayat.
-    if (_translation == null && current?.surah.number == surah.number) {
+    if (!_withTranslation && current?.surah.number == surah.number) {
       final index = _indexOf(start);
       if (index >= 0) {
         _setClip(_queue[index]);
@@ -207,9 +202,7 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
       await _engine.pause();
       await _clearSpoken();
       final reciter = await ref.read(selectedReciterProvider.future);
-      final translation = await ref.read(spokenTranslationProvider.future)
-          ? await ref.read(selectedTranslationProvider.future)
-          : null;
+      final withTranslation = await ref.read(spokenTranslationProvider.future);
       final audios =
           await _downloaded(reciter, surah) ??
           await _streamed(reciter, surah, hasBasmalah: _hasBasmalah(surah));
@@ -219,7 +212,7 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
       if (index < 0) throw const ApiException('Audio ayat ini belum tersedia.');
 
       // Ayatnya diputar lebih dulu, sambil terjemahannya disiapkan.
-      final opening = translation == null
+      final opening = !withTranslation
           ? audios
           : audios
                 .skip(index)
@@ -227,11 +220,11 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
                 .toList();
       await _engine.open([
         for (final audio in opening) audio.url,
-      ], index: translation == null ? index : 0);
+      ], index: withTranslation ? 0 : index);
       if (request != _request) return;
 
       _ayahs = audios;
-      _translation = translation;
+      _withTranslation = withTranslation;
       _fillError = null;
       _ranOut = false;
       _queue = [
@@ -258,8 +251,7 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
   /// sampai satu ayat di depan yang sedang terdengar sudah lengkap.
   Future<void> _fill() async {
     final request = _request;
-    final translation = _translation;
-    if (translation == null || _filling == request) return;
+    if (!_withTranslation || _filling == request) return;
     _filling = request;
 
     try {
@@ -269,23 +261,22 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
         final index = _ayahIndex(last.ayah);
         if (index > _ayahIndex(state!.ayahNumber) + 1) return;
 
-        final spoken = await _speak(last.ayah, translation);
-        if (request != _request || !ref.mounted) {
-          if (spoken != null) unawaited(_voice.discard(spoken));
-          return;
-        }
+        final spoken = await _voice.fetch(state!.surah.number, last.ayah);
+        // Berkasnya dibiarkan: permintaan baru bisa sedang memakai nama yang
+        // sama, dan folder ini dikosongkan setiap kali murottal dibuka.
+        if (request != _request || !ref.mounted) return;
 
-        if (spoken != null) _spoken[last.ayah] = spoken;
+        _spoken[last.ayah] = spoken;
         final next = _ayahs.elementAtOrNull(index + 1);
         // Diisi sebelum pemutar, supaya kabar pertamanya sudah dikenali.
         _queue = [
           ..._queue,
-          if (spoken != null) (ayah: last.ayah, part: _Part.translation),
+          (ayah: last.ayah, part: _Part.translation),
           (ayah: last.ayah, part: _Part.silence),
           if (next != null) (ayah: next.ayahNumber, part: _Part.recitation),
         ];
         _ranOut = false;
-        await _engine.append([?spoken, QuranAudioEngine.silence, ?next?.url]);
+        await _engine.append([spoken, QuranAudioEngine.silence, ?next?.url]);
         if (request != _request) return;
       }
     } catch (error) {
@@ -301,24 +292,11 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
     }
   }
 
-  /// Null jika ayat ini tidak punya terjemahan.
-  Future<String?> _speak(int ayah, IndonesianTranslation translation) async {
-    final chunk = await ref
-        .read(quranRepositoryProvider)
-        .getAyahs(state!.surah.number, ayahChunk(ayah), translation);
-    final text = chunk
-        .where((item) => item.ayahNumber == ayah)
-        .firstOrNull
-        ?.translation;
-    if (text == null || text.isEmpty) return null;
-    return _voice.synthesize(text);
-  }
-
   TranslationVoice get _voice => ref.read(translationVoiceProvider);
 
   Future<void> _clearSpoken() async {
-    if (_translation == null) return;
-    _translation = null;
+    if (!_withTranslation) return;
+    _withTranslation = false;
     _spoken.clear();
     await _voice.clear();
   }
@@ -415,7 +393,7 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
   Future<void> _skip(int step) async {
     final target = _neighbour(step);
     if (target == null) return;
-    if (_translation != null) return _start(state!.surah, target);
+    if (_withTranslation) return _start(state!.surah, target);
 
     final index = _indexOf(target);
     _setClip(_queue[index]);
@@ -431,7 +409,7 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
       return _fail('Audio terputus. Periksa koneksi internet.');
     }
     if (snapshot.completed) {
-      if (_translation == null || _queue.last.part == _Part.silence) {
+      if (!_withTranslation || _queue.last.part == _Part.silence) {
         // Kabar lama bisa tiba setelah lanjutannya ditambahkan.
         if (snapshot.index >= _queue.length - 1) unawaited(close());
         return;
@@ -467,7 +445,7 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
   void _setClip(_Clip clip) {
     final audio = state!;
     final translator = clip.part == _Part.translation
-        ? _translation?.label
+        ? TranslationVoice.translation.label
         : null;
     if (audio.ayahNumber == clip.ayah && audio.translator == translator) return;
 
@@ -478,8 +456,7 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
     unawaited(_fill());
   }
 
-  /// Satu surah panjang bisa menghasilkan ratusan MB suara, jadi yang sudah
-  /// lewat langsung dihapus.
+  /// Suara yang sudah lewat tidak dipakai lagi.
   void _discardBefore(int ayah) {
     for (final key in _spoken.keys.where((key) => key < ayah).toList()) {
       unawaited(_voice.discard(_spoken.remove(key)!));
@@ -492,7 +469,7 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
     if (_queue.isEmpty) return;
     unawaited(
       _engine.setRepeatOne(
-        _translation == null &&
+        !_withTranslation &&
             state!.repeatsAyah &&
             state!.ayahNumber != QuranAudio.basmalah,
       ),

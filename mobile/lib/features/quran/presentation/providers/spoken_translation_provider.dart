@@ -27,13 +27,8 @@ class SpokenTranslationNotifier extends AsyncNotifier<bool> {
     }
   }
 
-  /// False jika HP belum punya suara bahasa Indonesia. Pilihannya tidak berubah.
-  Future<bool> select(bool enabled) async {
-    if (enabled && !await ref.read(translationVoiceProvider).isAvailable()) {
-      return false;
-    }
+  Future<void> select(bool enabled) async {
     state = AsyncData(enabled);
     await (await SharedPreferences.getInstance()).setBool(_key, enabled);
-    return true;
   }
 }

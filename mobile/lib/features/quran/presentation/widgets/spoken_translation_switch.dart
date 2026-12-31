@@ -18,12 +18,12 @@ class SpokenTranslationSwitch extends ConsumerWidget {
       child: SwitchListTile(
         title: Text('Bacakan terjemahan', style: text.labelLarge),
         subtitle: Text(
-          'Setiap ayat disusul terjemahan Indonesia dengan suara otomatis dari '
-          'HP, bukan rekaman orang.',
+          'Setiap ayat disusul terjemahan King Fahad dengan suara buatan mesin, '
+          'bukan rekaman orang. Perlu internet.',
           style: text.bodySmall,
         ),
         value: ref.watch(spokenTranslationProvider).value ?? false,
-        onChanged: (enabled) => _select(context, ref, enabled),
+        onChanged: ref.read(spokenTranslationProvider.notifier).select,
       ),
     );
   }
@@ -49,28 +49,8 @@ class SpokenTranslationButton extends ConsumerWidget {
           : null,
       color: AppColors.forestGreen,
       icon: const Icon(AppIcons.translate),
-      onPressed: () => _select(context, ref, !enabled),
+      onPressed: () =>
+          ref.read(spokenTranslationProvider.notifier).select(!enabled),
     );
   }
-}
-
-Future<void> _select(BuildContext context, WidgetRef ref, bool enabled) async {
-  final messenger = ScaffoldMessenger.of(context);
-  final voice = ref.read(translationVoiceProvider);
-  final selected = await ref
-      .read(spokenTranslationProvider.notifier)
-      .select(enabled);
-  if (selected) return;
-
-  messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: const Text(
-          'HP ini belum punya suara bahasa Indonesia. Pasang lewat pengaturan '
-          'text-to-speech.',
-        ),
-        action: SnackBarAction(label: 'Buka', onPressed: voice.openSettings),
-      ),
-    );
 }
