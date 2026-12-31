@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_sign_in/google_sign_in.dart'
+    show GoogleSignInException, GoogleSignInExceptionCode;
 import 'package:salima/core/account/account_repository.dart';
 import 'package:salima/core/account/google_identity.dart';
 import 'package:salima/core/network/api_client.dart';
@@ -61,6 +63,24 @@ void main() {
     pageNumber: 2,
     updatedAt: DateTime.utc(2026, 12, 1),
   );
+
+  test('penolakan Google tidak disebut dibatalkan', () {
+    String message(String? description) => GoogleIdentity.messageFor(
+      GoogleSignInException(
+        code: GoogleSignInExceptionCode.canceled,
+        description: description,
+      ),
+    );
+
+    expect(message('[16] Account reauth failed.'), contains('kode 16'));
+    for (final cancelled in [
+      null,
+      'activity is cancelled by the user.',
+      '[16] Cancelled by user.',
+    ]) {
+      expect(message(cancelled), 'Login Google dibatalkan.');
+    }
+  });
 
   test('data tamu ikut pindah ke akun Google', () async {
     final app = await open();
