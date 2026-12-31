@@ -359,7 +359,7 @@ class _TafsirCardState extends ConsumerState<_TafsirCard> {
                 padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
                 child: Row(
                   children: [
-                    const Icon(AppIcons.bookBookmark, color: AppColors.warning),
+                    const Icon(AppIcons.tafsir, color: AppColors.warning),
                     const SizedBox(width: 12),
                     Expanded(child: Text(value.name, style: text.titleMedium)),
                     AnimatedRotation(

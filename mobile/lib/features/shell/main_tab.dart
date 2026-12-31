@@ -5,10 +5,10 @@ import '../../core/theme/app_icons.dart';
 
 enum MainTab {
   home('Beranda', AppIcons.house, AppIcons.houseFill),
-  quran('Al-Qur\'an', AppIcons.bookOpen, AppIcons.bookOpenFill),
+  quran('Al-Qur\'an', AppIcons.quran, AppIcons.quranFill),
   worship('Ibadah', AppIcons.mosque, AppIcons.mosqueFill),
   knowledge('Ilmu', AppIcons.graduationCap, AppIcons.graduationCapFill),
-  profile('Profil', AppIcons.userCircle, AppIcons.userCircleFill);
+  profile('Profil', AppIcons.user, AppIcons.userFill);
 
   const MainTab(this.label, this.icon, this.selectedIcon);
 

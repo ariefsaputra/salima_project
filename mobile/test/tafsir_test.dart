@@ -34,8 +34,10 @@ void main() {
       ('Inter', 'Inter-Regular.ttf'),
       ('NotoNaskhArabic', 'NotoNaskhArabic-Regular.ttf'),
       ('PlusJakartaSans', 'PlusJakartaSans-Bold.ttf'),
-      ('Phosphor', 'phosphor/Phosphor.ttf'),
-      ('PhosphorFill', 'phosphor/Phosphor-Fill.ttf'),
+      ('SalimaIcons', 'salima_icons/SalimaIcons.ttf'),
+      ('SalimaIconsFill', 'salima_icons/SalimaIconsFill.ttf'),
+      ('SalimaIconsMain', 'salima_icons/SalimaIconsMain.ttf'),
+      ('SalimaIconsAccent', 'salima_icons/SalimaIconsAccent.ttf'),
     ]) {
       await (FontLoader(
         family,

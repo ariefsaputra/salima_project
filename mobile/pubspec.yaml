@@ -85,7 +85,6 @@ flutter:
   assets:
     - assets/images/
     - assets/data/
-    - assets/fonts/phosphor/LICENSE.txt
     - assets/fonts/quran/qcf_v2/
     - assets/fonts/quran/uthmanic_hafs/
 
@@ -116,13 +115,21 @@ flutter:
         - asset: assets/fonts/Inter-SemiBold.ttf
           weight: 600
 
-    - family: Phosphor
+    - family: SalimaIcons
       fonts:
-        - asset: assets/fonts/phosphor/Phosphor.ttf
+        - asset: assets/fonts/salima_icons/SalimaIcons.ttf
 
-    - family: PhosphorFill
+    - family: SalimaIconsFill
       fonts:
-        - asset: assets/fonts/phosphor/Phosphor-Fill.ttf
+        - asset: assets/fonts/salima_icons/SalimaIconsFill.ttf
+
+    - family: SalimaIconsMain
+      fonts:
+        - asset: assets/fonts/salima_icons/SalimaIconsMain.ttf
+
+    - family: SalimaIconsAccent
+      fonts:
+        - asset: assets/fonts/salima_icons/SalimaIconsAccent.ttf
 
     - family: NotoNaskhArabic
       fonts:

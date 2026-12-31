@@ -80,7 +80,7 @@ class _BookmarkItem extends ConsumerWidget {
 
     final tile = ListTile(
       contentPadding: const EdgeInsets.fromLTRB(14, 4, 6, 4),
-      leading: const IconTile.gold(AppIcons.bookmarkSimpleFill),
+      leading: const IconTile.gold(AppIcons.bookmarkSimple),
       title: Text(title, style: text.titleMedium),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

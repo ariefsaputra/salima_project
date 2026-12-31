@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_radius.dart';
+import '../../../../core/widgets/duotone_icon.dart';
 import '../../../../core/widgets/entrance.dart';
 import '../../../../core/widgets/menu_card.dart';
 import '../../../../core/widgets/pressable_card.dart';
@@ -38,7 +39,7 @@ class QuickAccessGrid extends ConsumerWidget {
 
     final tiles = [
       _QuickAccessTile(
-        icon: AppIcons.bookOpen,
+        icon: AppIcons.quran,
         label: 'Al-Qur\'an',
         onTap: () => ref.read(mainTabProvider.notifier).open(MainTab.quran),
       ),
@@ -48,12 +49,12 @@ class QuickAccessGrid extends ConsumerWidget {
         onTap: () => push(const TafsirKitabScreen()),
       ),
       _QuickAccessTile(
-        icon: AppIcons.mosqueFill,
+        icon: AppIcons.clock,
         label: 'Jadwal Salat',
         onTap: () => push(const PrayerScheduleScreen()),
       ),
       _QuickAccessTile(
-        icon: AppIcons.compass,
+        icon: AppIcons.kaaba,
         label: 'Kiblat',
         onTap: () => push(const QiblaScreen()),
       ),
@@ -81,8 +82,7 @@ class QuickAccessGrid extends ConsumerWidget {
         label: 'Progress Mengaji',
       ),
       _QuickAccessTile(
-        icon: AppIcons.squaresFourFill,
-        color: AppColors.warning,
+        icon: AppIcons.squaresFour,
         label: 'Lainnya',
         onTap: () => _showMore(context, ref),
       ),
@@ -156,7 +156,7 @@ class QuickAccessGrid extends ConsumerWidget {
                   onTap: () => open(const VerseSearchScreen()),
                 ),
                 MenuCard(
-                  icon: AppIcons.handTap,
+                  icon: AppIcons.tasbih,
                   title: 'Tasbih',
                   subtitle: 'Penghitung dzikir',
                   onTap: () => open(const TasbihScreen()),
@@ -182,7 +182,6 @@ class _QuickAccessTile extends StatelessWidget {
     required this.label,
     this.onTap,
     this.count = 0,
-    this.color = AppColors.forestGreen,
   }) : art = null;
 
   const _QuickAccessTile.highlighted({
@@ -190,8 +189,7 @@ class _QuickAccessTile extends StatelessWidget {
     required this.label,
     required this.onTap,
   }) : icon = null,
-       count = 0,
-       color = Colors.white;
+       count = 0;
 
   final IconData? icon;
 
@@ -202,7 +200,6 @@ class _QuickAccessTile extends StatelessWidget {
   /// Null jika fiturnya belum tersedia.
   final VoidCallback? onTap;
   final int count;
-  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -242,11 +239,9 @@ class _QuickAccessTile extends StatelessWidget {
                     height: available ? 36 : 29,
                     child:
                         art ??
-                        Icon(
-                          icon,
-                          size: available ? 30 : 25,
-                          color: available ? color : muted,
-                        ),
+                        (available
+                            ? DuotoneIcon(icon!, size: 30)
+                            : Icon(icon, size: 25, color: muted)),
                   ),
                   Expanded(
                     child: Center(

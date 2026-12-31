@@ -17,7 +17,7 @@ class DzikirScreen extends ConsumerStatefulWidget {
 
 class _DzikirScreenState extends ConsumerState<DzikirScreen> {
   static const _icons = {
-    'pagi': AppIcons.sunHorizon,
+    'pagi': AppIcons.sunrise,
     'petang': AppIcons.moonStars,
     'setelah-salat': AppIcons.mosque,
     'tidur': AppIcons.bed,
@@ -61,7 +61,7 @@ class _DzikirScreenState extends ConsumerState<DzikirScreen> {
           ),
           if (!showsDoa)
             MenuCard(
-              icon: AppIcons.handTap,
+              icon: AppIcons.tasbih,
               title: 'Tasbih Digital',
               subtitle: 'Hitung dzikir dengan mudah',
               onTap: () => push(const TasbihScreen()),
