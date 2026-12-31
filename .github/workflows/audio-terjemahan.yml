@@ -1,0 +1,54 @@
+name: Audio terjemahan
+
+# Membuat audio terjemahan King Fahad untuk seluruh ayat dan menaruhnya di rilis
+# GitHub. Untuk membuat ulang, ganti TAG lebih dulu, lalu sesuaikan alamat di
+# `translation_voice.dart` dan indeksnya di aplikasi.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  TAG: audio-terjemahan-m3-v1
+
+jobs:
+  buat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        bagian: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install sherpa-onnx soundfile numpy
+          sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+          base=https://github.com/k2-fsa/sherpa-onnx/releases/download
+          curl -sfL $base/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2 | tar xj
+          curl -sfL $base/asr-models/sherpa-onnx-whisper-small.tar.bz2 | tar xj
+      - run: python tools/audio_terjemahan/buat.py ${{ matrix.bagian }} 20 hasil
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bagian-${{ matrix.bagian }}
+          path: hasil
+          retention-days: 7
+
+  rilis:
+    needs: buat
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: bagian
+      - run: python tools/audio_terjemahan/gabung.py bagian paket
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" paket/* --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "Audio terjemahan King Fahad (untuk aplikasi)" \
+            --notes "Berkas suara untuk fitur Bacakan terjemahan di Salima, bukan APK. Teks: terjemahan King Fahad Quran Complex lewat Quran Foundation. Suara buatan mesin: Supertonic 3 dari Supertone (lisensi model OpenRAIL-M)."

@@ -1,64 +1,100 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../../../core/network/api_exception.dart';
+import '../models/indonesian_translation.dart';
 
-/// Suara bahasa Indonesia di HP, lewat `TranslationVoicePlugin.kt`.
+/// Audio terjemahan per ayat, buatan `tools/audio_terjemahan`.
+///
+/// Setiap surah adalah satu berkas berisi audio semua ayatnya, dan yang diminta
+/// hanya bagian untuk satu ayat. Letak bagiannya ada di [_index], jadi keduanya
+/// harus berasal dari rilis yang sama.
 class TranslationVoice {
-  static const _methods = MethodChannel('salima/translation_voice');
+  TranslationVoice({
+    Dio? dio,
+    Future<Directory> Function()? root,
+    Future<String> Function()? index,
+  }) : _dio =
+           dio ??
+           Dio(
+             BaseOptions(
+               connectTimeout: const Duration(seconds: 15),
+               receiveTimeout: const Duration(seconds: 30),
+             ),
+           ),
+       _root = root ?? getTemporaryDirectory,
+       _loadIndex = index ?? (() => rootBundle.loadString(_index));
 
-  Future<bool> isAvailable() async {
-    try {
-      return await _methods.invokeMethod<bool>('isAvailable') ?? false;
-    } on MissingPluginException {
-      // Platform selain Android belum didukung.
-      return false;
-    }
+  /// Terjemahan yang dibacakan, apa pun pilihan teks di layar.
+  static const translation = IndonesianTranslation.kingFahad;
+
+  static const baseUrl =
+      'https://github.com/ariefsaputra/salima_project/releases/download/'
+      'audio-terjemahan-m3-v1';
+  static const _index = 'assets/data/translation_audio.json';
+
+  final Dio _dio;
+  final Future<Directory> Function() _root;
+  final Future<String> Function() _loadIndex;
+
+  /// Ukuran audio setiap ayat dalam byte, per nomor surah.
+  Future<Map<String, dynamic>>? _sizes;
+
+  Future<Directory> _folder() async =>
+      Directory('${(await _root()).path}/terjemahan');
+
+  /// Alamat berkas suara untuk terjemahan satu ayat.
+  Future<String> fetch(int surah, int ayah) async {
+    final sizes = await (_sizes ??= _loadIndex().then(
+      (json) => jsonDecode(json) as Map<String, dynamic>,
+    ));
+    final ayahs = (sizes['$surah'] as List).cast<int>();
+    final start = ayahs.take(ayah - 1).fold(0, (sum, size) => sum + size);
+    final bytes = await _download(surah, start, ayahs[ayah - 1]);
+
+    final folder = await _folder();
+    await folder.create(recursive: true);
+    final file = File('${folder.path}/${surah}_$ayah.ogg');
+    await file.writeAsBytes(bytes, flush: true);
+    return file.uri.toString();
   }
 
-  /// Alamat berkas suara untuk [translation].
-  Future<String> synthesize(String translation) async {
+  Future<Uint8List> _download(int surah, int start, int size) async {
+    const failure = ApiException(
+      'Audio terjemahan gagal dimuat. Periksa koneksi internet.',
+    );
     try {
-      final uri = await _methods
-          .invokeMethod<String>('synthesize', spokenText(translation))
-          .timeout(const Duration(minutes: 1));
-      return uri!;
-    } on PlatformException catch (error) {
-      throw ApiException(
-        error.code == 'no_voice'
-            ? 'HP ini belum punya suara bahasa Indonesia.'
-            : 'Terjemahan gagal dibacakan.',
+      final response = await _dio.get<Uint8List>(
+        '$baseUrl/${'$surah'.padLeft(3, '0')}.bin',
+        options: Options(
+          responseType: ResponseType.bytes,
+          headers: {'Range': 'bytes=$start-${start + size - 1}'},
+        ),
       );
+      final bytes = response.data;
+      // Tanpa 206, isinya bisa audio ayat lain.
+      if (response.statusCode != HttpStatus.partialContent ||
+          bytes?.length != size) {
+        throw failure;
+      }
+      return bytes!;
+    } on DioException {
+      throw failure;
     }
   }
 
-  Future<void> discard(String uri) => _methods.invokeMethod('discard', uri);
+  Future<void> discard(String uri) async {
+    final file = File.fromUri(Uri.parse(uri));
+    if (await file.exists()) await file.delete();
+  }
 
-  /// Membatalkan yang masih disiapkan dan menghapus semua berkas suara.
-  Future<void> clear() => _methods.invokeMethod('clear');
-
-  Future<void> openSettings() => _methods.invokeMethod('openSettings');
-
-  static const _plainLetters = {
-    'ā': 'a', 'ī': 'i', 'ū': 'u', //
-    'ḥ': 'h', 'ṣ': 's', 'ṡ': 's', 'ṭ': 't', 'ẓ': 'z', 'ż': 'z', 'ḍ': 'd',
-    'Ā': 'A', 'Ī': 'I', 'Ū': 'U', //
-    'Ḥ': 'H', 'Ṣ': 'S', 'Ṡ': 'S', 'Ṭ': 'T', 'Ẓ': 'Z', 'Ż': 'Z', 'Ḍ': 'D',
-    // Huruf Yunani yang dipakai terjemahan King Fahad sebagai "Ḥ".
-    'ῌ': 'H',
-  };
-  static final _marked = RegExp('[${_plainLetters.keys.join()}]');
-  static final _ainOrHamza = RegExp("[`'ʻʿʾ‘’]");
-  static final _betweenLetters = RegExp(
-    r"(?<=\p{L})[`'ʻʿʾ‘’](?=\p{L})",
-    unicode: true,
-  );
-
-  /// Huruf transliterasi diganti huruf biasa, karena mesin suara mengeja atau
-  /// melewatinya. Kata-katanya dan teks yang tampil di layar tidak berubah.
-  static String spokenText(String translation) => translation
-      .replaceAll('\u00AD', '')
-      .replaceAllMapped(_marked, (match) => _plainLetters[match[0]]!)
-      .replaceAll(_betweenLetters, '\u0000')
-      .replaceAll(_ainOrHamza, '')
-      .replaceAll('\u0000', "'");
+  /// Menghapus semua berkas suara.
+  Future<void> clear() async {
+    final folder = await _folder();
+    if (await folder.exists()) await folder.delete(recursive: true);
+  }
 }

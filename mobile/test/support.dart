@@ -625,25 +625,21 @@ class FakeAudioEngine implements QuranAudioEngine {
   Future<void> dispose() => _controller.close();
 }
 
-/// Suara HP tiruan. Nama berkasnya memuat awal teks yang dibacakan.
+/// Audio terjemahan tiruan.
 class FakeTranslationVoice extends TranslationVoice {
-  bool available = true;
   Object? error;
 
-  /// Terisi jika suara belum boleh selesai dibuat.
-  Completer<void>? synthesizing;
+  /// Terisi jika unduhan belum boleh selesai.
+  Completer<void>? fetching;
   final files = <String>{};
-  final spoken = <String>[];
+  final fetched = <String>[];
 
   @override
-  Future<bool> isAvailable() async => available;
-
-  @override
-  Future<String> synthesize(String translation) async {
-    await synthesizing?.future;
+  Future<String> fetch(int surah, int ayah) async {
+    await fetching?.future;
     if (error case final error?) throw error;
-    spoken.add(translation);
-    final uri = 'file:///terjemahan/${spoken.length}.wav';
+    fetched.add('$surah:$ayah');
+    final uri = 'file:///terjemahan/${surah}_$ayah.ogg';
     files.add(uri);
     return uri;
   }
