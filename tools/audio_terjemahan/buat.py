@@ -22,11 +22,11 @@ import sherpa_onnx
 import soundfile as sf
 
 TRANSLATION = 134  # King Fahad Quran Complex, sama dengan bawaan aplikasi.
-SPEAKER = 7  # F1-F5 lalu M1-M5, jadi 7 = M3.
+SPEAKER = 9  # F1-F5 lalu M1-M5, jadi 9 = M5.
 # (langkah, kecepatan). Percobaan berikutnya hanya dipakai jika yang pertama
 # terdengar berbeda dari teksnya.
 ATTEMPTS = [(12, 0.95), (16, 0.92), (10, 0.95), (14, 0.9), (20, 0.95), (8, 1.0)]
-GOOD = 0.9
+GOOD = 0.95
 LOUDNESS = 0.1  # RMS bagian yang bersuara.
 
 TTS = 'sherpa-onnx-supertonic-3-tts-int8-2026-05-11/'
