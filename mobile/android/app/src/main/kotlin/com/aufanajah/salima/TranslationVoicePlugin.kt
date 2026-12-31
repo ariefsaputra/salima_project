@@ -81,9 +81,9 @@ class TranslationVoicePlugin(private val activity: Activity) :
             return
         }
         waiting = mutableListOf(use)
-        // Mesin bawaan sebagian HP tidak punya bahasa Indonesia, tetapi mesin
-        // Google sering ikut terpasang.
-        open(listOf(null, "com.google.android.tts"))
+        // Suara laki-laki yang dikenal hanya ada di mesin Google. Mesin bawaan
+        // HP dipakai jika Google tidak punya bahasa Indonesia.
+        open(listOf("com.google.android.tts", null))
     }
 
     private fun open(engines: List<String?>) {
@@ -97,6 +97,7 @@ class TranslationVoicePlugin(private val activity: Activity) :
                 if (status == TextToSpeech.SUCCESS && speech != null &&
                     speech.setLanguage(Locale("id", "ID")) >= TextToSpeech.LANG_AVAILABLE
                 ) {
+                    useMaleVoice(speech)
                     speech.setOnUtteranceProgressListener(Progress())
                     ready(speech)
                 } else {
@@ -105,6 +106,23 @@ class TranslationVoicePlugin(private val activity: Activity) :
                 }
             }
         }, engines.first())
+    }
+
+    /**
+     * Tanpa ini mesin Google memakai suara perempuan. Suara yang tersimpan di
+     * HP saja, supaya tetap terdengar tanpa internet. Jika tidak ada, suara
+     * bawaan mesin tetap dipakai.
+     */
+    private fun useMaleVoice(speech: TextToSpeech) {
+        val installed = speech.voices.orEmpty().filterNot {
+            TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED in it.features.orEmpty()
+        }.associateBy { it.name }
+        val voice = MALE_VOICES.firstNotNullOfOrNull { installed[it] } ?: return
+        if (speech.setVoice(voice) != TextToSpeech.SUCCESS) return
+
+        // Sedikit lebih berat dan tenang.
+        speech.setPitch(0.9f)
+        speech.setSpeechRate(0.9f)
     }
 
     private fun ready(result: TextToSpeech?) {
@@ -155,5 +173,13 @@ class TranslationVoicePlugin(private val activity: Activity) :
         override fun onStop(id: String, interrupted: Boolean) {
             main.post { finish(id, ok = false) }
         }
+    }
+
+    private companion object {
+        /**
+         * Android tidak memberi tahu jenis suara. Kedua suara ini diukur di HP:
+         * nadanya 125 dan 135 Hz, sedangkan `idc` dan `dfz` di atas 200 Hz.
+         */
+        val MALE_VOICES = listOf("id-id-x-ide-local", "id-id-x-idd-local")
     }
 }
