@@ -10,14 +10,18 @@ import '../../../../core/widgets/ornament_frame.dart';
 import '../../../tafsir/presentation/tafsir_verse_screen.dart';
 import '../../data/models/quran_ayah.dart';
 import '../../data/models/surah.dart';
+import '../../data/models/translation_view.dart';
 import '../providers/quran_audio_provider.dart';
 import '../providers/quran_provider.dart';
+import '../providers/translation_provider.dart';
+import '../widgets/ayah_with_translation.dart';
 import '../widgets/bookmark_button.dart';
 import '../widgets/mushaf_page_view.dart';
 import '../widgets/quran_audio_bar.dart';
 import '../widgets/quran_message.dart';
 import '../widgets/recitation_download_button.dart';
 import '../widgets/translation_credit.dart';
+import '../widgets/word_by_word_ayah.dart';
 import 'quran_reader_screen.dart';
 
 class SurahDetailScreen extends ConsumerWidget {
@@ -170,6 +174,17 @@ class _SurahIntro extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         const TranslationCredit(),
+        Consumer(
+          builder: (context, ref, _) =>
+              ref.watch(translationViewProvider).value ==
+                  TranslationView.perWord
+              ? Text(
+                  'Arti per kata: Quran Foundation, penerjemah tidak disebutkan',
+                  textAlign: TextAlign.center,
+                  style: text.bodySmall,
+                )
+              : const SizedBox.shrink(),
+        ),
       ],
     );
   }
@@ -284,22 +299,10 @@ class _AyahItemState extends ConsumerState<_AyahItem> {
             ],
             data: (value) => value == null
                 ? [Text('Ayat ini belum tersedia.', style: text.bodySmall)]
-                : [
-                    Text(
-                      value.text,
-                      textDirection: TextDirection.rtl,
-                      style: const TextStyle(
-                        fontFamily: MushafFont.uthmani,
-                        fontSize: 26,
-                        height: 2,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    if (value.translation.isNotEmpty) ...[
-                      const SizedBox(height: 12),
-                      Text(value.translation, style: text.bodyMedium),
-                    ],
-                  ],
+                : ref.watch(translationViewProvider).value ==
+                      TranslationView.perWord
+                ? [WordByWordAyah(ayah: value)]
+                : [AyahWithTranslation(ayah: value)],
           ),
         ],
       ),

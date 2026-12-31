@@ -115,6 +115,7 @@ Semuanya `GET` dan tidak memerlukan token.
 | `/quran/resources/languages` | Katalog bahasa |
 | `/quran/tafsirs` | Kitab tafsir yang ditawarkan aplikasi, dari `config/tafsir.php` |
 | `/quran/tafsirs/{id}/verses/{verseKey}` | Tafsir satu ayat. `covers` memuat rentang ayat yang dibahas bersama |
+| `/quran/verses/by-chapter/{chapter}/words` | Arti setiap kata untuk bacaan surah per kata. `page`, `per_page` (maks. 50) |
 | `/quran/verses/{verseKey}/words` | Arti, susunan, bentuk dasar, dan akar setiap kata |
 | `/quran/recitations/{id}/verses/{verseKey}` | Audio satu ayat |
 | `/quran/recitations/{id}/chapters/{chapter}/verses` | Audio semua ayat dalam satu surah, berurutan |

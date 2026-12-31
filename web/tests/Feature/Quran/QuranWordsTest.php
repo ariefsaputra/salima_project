@@ -183,6 +183,85 @@ class QuranWordsTest extends TestCase
         $this->getJson(sprintf(self::URL, '3:1'))->assertStatus(404);
     }
 
+    private function fakeChapter(array $verses, int $status = 200): void
+    {
+        Http::preventStrayRequests();
+        Http::fake([
+            'auth.test/*' => Http::response(['access_token' => 'secret-token', 'expires_in' => 3600]),
+            'api.test/*' => Http::response([
+                'verses' => $verses,
+                'pagination' => ['per_page' => 50, 'current_page' => 1, 'next_page' => null],
+            ], $status),
+        ]);
+    }
+
+    private function providerCalls(): int
+    {
+        return Http::recorded(fn (Request $request) => str_contains($request->url(), 'api.test'))->count();
+    }
+
+    public function test_chapter_words_hide_takwil_and_are_cached(): void
+    {
+        $this->fakeChapter([[
+            'verse_key' => '92:20',
+            'words' => [
+                $this->word(1, 'إِلَّا', 'kecuali'),
+                $this->word(2, 'ٱبۡتِغَآءَ', 'mencari'),
+                $this->word(3, 'وَجۡهِ', 'keridhaan'),
+                ['char_type_name' => 'end'] + $this->word(4, '٢٠', '(20)'),
+            ],
+        ]]);
+
+        $url = '/api/v1/quran/verses/by-chapter/92/words?per_page=50';
+        $response = $this->getJson($url)
+            ->assertOk()
+            ->assertJsonPath('data.chapter', 92)
+            ->assertJsonPath('data.verses.0.verse_key', '92:20')
+            ->assertJsonCount(3, 'data.verses.0.words')
+            ->assertJsonPath('data.verses.0.words.0', [
+                'position' => 1,
+                'text' => 'إِلَّا',
+                'transliteration' => 'latin 1',
+                'meaning' => 'kecuali',
+                'is_meaning_hidden' => false,
+            ])
+            ->assertJsonPath('data.verses.0.words.2.meaning', null)
+            ->assertJsonPath('data.verses.0.words.2.is_meaning_hidden', true)
+            ->assertJsonPath('data.pagination.per_page', 50);
+        $this->assertStringNotContainsString('keridhaan', $response->getContent());
+
+        // Daftar yang berubah berlaku tanpa menunggu cache habis.
+        config(['quran_words.hidden_meanings' => ['92:20:1']]);
+        $this->getJson($url)->assertJsonPath('data.verses.0.words.0.meaning', null);
+
+        $this->assertSame(1, $this->providerCalls());
+        Http::assertSent(fn (Request $request) => str_contains($request->url(), 'verses/by_chapter/92')
+            && $request['language'] === 'id' && $request['per_page'] == 50);
+    }
+
+    public function test_missing_chapter_words_are_not_cached(): void
+    {
+        $this->fakeChapter([]);
+
+        foreach ([1, 2] as $calls) {
+            $this->getJson('/api/v1/quran/verses/by-chapter/3/words')
+                ->assertOk()
+                ->assertJsonPath('data.verses', []);
+            $this->assertSame($calls, $this->providerCalls());
+        }
+    }
+
+    public function test_invalid_chapter_words_and_provider_errors(): void
+    {
+        $this->fakeChapter([], 500);
+
+        $this->getJson('/api/v1/quran/verses/by-chapter/115/words')->assertStatus(422);
+        $this->getJson('/api/v1/quran/verses/by-chapter/1/words?per_page=51')->assertStatus(422);
+        $this->getJson('/api/v1/quran/verses/by-chapter/1/words')
+            ->assertStatus(502)
+            ->assertExactJson(['success' => false, 'message' => 'Gagal mengambil arti per kata.']);
+    }
+
     public function test_failed_import_keeps_the_previous_words(): void
     {
         $this->import();

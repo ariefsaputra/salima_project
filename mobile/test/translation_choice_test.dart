@@ -74,13 +74,13 @@ void main() {
     tester,
   ) async {
     await open(tester, const SettingsScreen());
-    expect(find.text('King Fahad Quran Complex'), findsOneWidget);
+    expect(find.text('King Fahad Quran Complex · Per ayat'), findsOneWidget);
     await tester.tap(find.text('Terjemahan'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Kementerian Agama RI'));
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('Kementerian Agama RI'), findsOneWidget);
+    expect(find.text('Kementerian Agama RI · Per ayat'), findsOneWidget);
 
     await open(tester, SurahDetailScreen(surah: fatihah));
     expect(find.text('Terjemahan: Kementerian Agama RI'), findsOneWidget);
@@ -90,5 +90,86 @@ void main() {
     );
 
     expect(await searchedTranslation(tester), 33);
+  });
+
+  const verseTranslation = 'Segala puji bagi Allah, Tuhan semesta alam.';
+
+  void sendMeanings() => backend.wordMeanings.addAll({
+    '1:1': ['dengan nama', 'Allah', 'Maha Pengasih', 'Maha Penyayang'],
+    '1:2': ['segala puji', 'bagi Allah', null, 'seluruh alam'],
+    // Kurang satu kata.
+    '1:3': ['Maha Pengasih'],
+  });
+
+  Future<void> choosePerWord(WidgetTester tester) async {
+    await open(tester, const SettingsScreen());
+    await tester.tap(find.text('Terjemahan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Per kata'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('King Fahad Quran Complex · Per kata'), findsOneWidget);
+  }
+
+  testWidgets('pilihan per kata diingat dan mengubah bacaan surah', (
+    tester,
+  ) async {
+    sendMeanings();
+    await choosePerWord(tester);
+    await open(tester, SurahDetailScreen(surah: fatihah));
+
+    expect(find.text('بِسۡمِ'), findsOneWidget);
+    expect(find.text('dengan nama'), findsOneWidget);
+    expect(find.textContaining('Arti per kata: Quran Foundation'), findsOne);
+    expect(find.textContaining('Dengan menyebut'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ayat dengan arti yang disembunyikan memuat terjemahannya', (
+    tester,
+  ) async {
+    sendMeanings();
+    await choosePerWord(tester);
+    await open(tester, SurahDetailScreen(surah: fatihah));
+
+    expect(find.text('segala puji'), findsOneWidget);
+    expect(find.text('*'), findsOneWidget);
+    expect(find.textContaining('* Arti kata ini tidak'), findsOneWidget);
+    expect(find.text(verseTranslation), findsOneWidget);
+  });
+
+  testWidgets('arti yang jumlahnya tidak cocok tidak dipasangkan', (
+    tester,
+  ) async {
+    sendMeanings();
+    await choosePerWord(tester);
+    await open(tester, SurahDetailScreen(surah: fatihah));
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+
+    // Teks Arab 1:3 tetap satu baris utuh dengan terjemahan ayatnya.
+    final verse = ((backend.chapterVerses['1'] as List)[2] as Map);
+    final words = (verse['words'] as List).cast<Map<String, dynamic>>();
+    final text = words.map((word) => word['text_qpc_hafs']).join(' ');
+    expect(find.text(text), findsOneWidget);
+  });
+
+  testWidgets('server tanpa arti per kata kembali ke terjemahan ayat', (
+    tester,
+  ) async {
+    const path = '/quran/verses/by-chapter/1/words';
+    sendMeanings();
+    backend.failing[path] = (404, {'success': false});
+    await choosePerWord(tester);
+    await open(tester, SurahDetailScreen(surah: fatihah));
+
+    expect(find.textContaining('Arti per kata belum dapat dimuat'), findsOne);
+    expect(find.text(verseTranslation), findsOneWidget);
+
+    backend.failing.remove(path);
+    await tester.tap(find.text('Muat arti per kata'));
+    await tester.pumpAndSettle();
+    expect(find.text('dengan nama'), findsOneWidget);
   });
 }

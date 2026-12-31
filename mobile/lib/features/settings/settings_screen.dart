@@ -19,6 +19,7 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final reciter = ref.watch(selectedReciterProvider).value;
     final translation = ref.watch(selectedTranslationProvider).value;
+    final view = ref.watch(translationViewProvider).value;
     final downloads = ref.watch(recitationDownloadsProvider).value;
     final count = downloads?.items.length ?? 0;
 
@@ -35,7 +36,7 @@ class SettingsScreen extends ConsumerWidget {
           MenuCard(
             icon: AppIcons.translate,
             title: 'Terjemahan',
-            subtitle: translation?.label ?? '',
+            subtitle: [?translation?.label, ?view?.label].join(' · '),
             onTap: () => push(const TranslationScreen()),
           ),
           MenuCard(

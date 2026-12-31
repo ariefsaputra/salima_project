@@ -4,7 +4,7 @@ class QuranAyah {
     required this.surahNumber,
     required this.ayahNumber,
     required this.pageNumber,
-    required this.text,
+    required this.words,
     required this.translation,
   });
 
@@ -14,8 +14,10 @@ class QuranAyah {
   /// Halaman mushaf 604 tempat ayat ini dimulai.
   final int pageNumber;
 
-  /// Teks Uthmani Hafs, termasuk penanda nomor ayat.
-  final String text;
+  /// Kata dalam teks Uthmani Hafs. Yang terakhir adalah penanda nomor ayat.
+  final List<String> words;
+
+  String get text => words.join(' ');
 
   /// Kosong jika backend tidak mengirim terjemahan.
   final String translation;
@@ -29,7 +31,7 @@ class QuranAyah {
       surahNumber: key.first,
       ayahNumber: key.last,
       pageNumber: (words.first['v2_page'] ?? words.first['page_number']) as int,
-      text: words.map((word) => word['text_qpc_hafs'] as String).join(' '),
+      words: [for (final word in words) word['text_qpc_hafs'] as String],
       translation: translations.isEmpty
           ? ''
           : _withoutFootnotes((translations.first as Map)['text'] as String),
