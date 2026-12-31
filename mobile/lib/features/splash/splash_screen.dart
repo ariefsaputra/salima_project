@@ -1,25 +1,32 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/mosque_scene.dart';
+import '../intro/intro_screen.dart';
+import '../intro/intro_store.dart';
 import '../shell/main_shell.dart';
 import 'widgets/splash_logo.dart';
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends ConsumerState<SplashScreen> {
   late final Timer _timer;
+
+  /// Dibaca selagi splash tampil, supaya tidak menambah waktu tunggu.
+  late final Future<bool> _introDone;
 
   @override
   void initState() {
     super.initState();
+    _introDone = ref.read(introStoreProvider).isDone();
     _timer = Timer(const Duration(milliseconds: 1800), _openApp);
   }
 
@@ -29,13 +36,19 @@ class _SplashScreenState extends State<SplashScreen> {
     super.dispose();
   }
 
-  void _openApp() {
-    Navigator.of(context).pushReplacement(
-      PageRouteBuilder(
-        pageBuilder: (_, _, _) => const MainShell(),
-        transitionsBuilder: (_, animation, _, child) =>
-            FadeTransition(opacity: animation, child: child),
-        transitionDuration: const Duration(milliseconds: 500),
+  Future<void> _openApp() async {
+    final introDone = await _introDone;
+    if (!mounted) return;
+
+    unawaited(
+      Navigator.of(context).pushReplacement(
+        PageRouteBuilder(
+          pageBuilder: (_, _, _) =>
+              introDone ? const MainShell() : const IntroScreen(),
+          transitionsBuilder: (_, animation, _, child) =>
+              FadeTransition(opacity: animation, child: child),
+          transitionDuration: const Duration(milliseconds: 500),
+        ),
       ),
     );
   }

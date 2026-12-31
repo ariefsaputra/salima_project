@@ -9,6 +9,7 @@ import 'package:salima/core/network/api_exception.dart';
 import 'package:salima/core/network/network_status.dart';
 import 'package:salima/core/storage/json_cache.dart';
 import 'package:salima/core/storage/secure_store.dart';
+import 'package:salima/features/intro/intro_store.dart';
 import 'package:salima/features/prayer/data/repositories/device_location.dart';
 import 'package:salima/features/prayer/data/repositories/prayer_city_finder.dart';
 import 'package:salima/features/quran/data/repositories/mushaf_font_loader.dart';
@@ -665,6 +666,18 @@ class FakeGoogleIdentity extends GoogleIdentity {
     await whileChoosing?.call();
     return idToken ?? (throw const ApiException('Login Google dibatalkan.'));
   }
+}
+
+class MemoryIntroStore implements IntroStore {
+  MemoryIntroStore({this.done = true});
+
+  bool done;
+
+  @override
+  Future<bool> isDone() async => done;
+
+  @override
+  Future<void> markDone() async => done = true;
 }
 
 /// Lokasi HP tiruan. Bawaannya izin ditolak.

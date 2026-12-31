@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Unduhan murottal tidak ikut dicadangkan: ukurannya melewati batas 25 MB, dan
-     ketentuan Quran Foundation meminta berkasnya tetap di aplikasi ini. -->
+     ketentuan Quran Foundation meminta berkasnya tetap di aplikasi ini. Tanda perkenalan juga tidak, supaya tampil lagi
+     setelah aplikasi dipasang ulang. -->
 <full-backup-content>
     <exclude domain="file" path="murottal/"/>
+    <exclude domain="file" path="intro_done"/>
 </full-backup-content>
