@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../providers/quran_audio_provider.dart';
+import 'spoken_translation_switch.dart';
 
 /// Kendali murottal di bawah layar. Tidak tampil jika tidak ada yang diputar.
 class QuranAudioBar extends ConsumerWidget {
@@ -21,7 +22,9 @@ class QuranAudioBar extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final ayah = audio.ayahNumber == QuranAudio.basmalah
         ? 'Basmalah'
-        : 'Ayat ${audio.ayahNumber}';
+        : audio.translator == null
+        ? 'Ayat ${audio.ayahNumber}'
+        : 'Terjemahan ayat ${audio.ayahNumber}';
 
     return Material(
       color: AppColors.surface,
@@ -31,7 +34,7 @@ class QuranAudioBar extends ConsumerWidget {
         top: false,
         bottom: atScreenBottom,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -43,7 +46,9 @@ class QuranAudioBar extends ConsumerWidget {
               ),
               Text(
                 audio.error ??
-                    (audio.reciter.isEmpty
+                    (audio.translator != null
+                        ? 'Suara otomatis · ${audio.translator}'
+                        : audio.reciter.isEmpty
                         ? 'Menyiapkan audio…'
                         : audio.reciter),
                 maxLines: 2,
@@ -79,6 +84,7 @@ class QuranAudioBar extends ConsumerWidget {
                       ),
                       onPressed: player.toggleRepeat,
                     ),
+                    const SpokenTranslationButton(),
                     IconButton(
                       tooltip: 'Ayat sebelumnya',
                       color: AppColors.forestGreen,

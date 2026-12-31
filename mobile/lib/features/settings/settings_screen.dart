@@ -7,6 +7,7 @@ import '../prayer/presentation/widgets/prayer_reminder_card.dart';
 import '../quran/data/models/recitation_download.dart';
 import '../quran/presentation/providers/recitation_download_provider.dart';
 import '../quran/presentation/providers/reciter_provider.dart';
+import '../quran/presentation/providers/spoken_translation_provider.dart';
 import '../quran/presentation/providers/translation_provider.dart';
 import '../quran/presentation/screens/recitation_downloads_screen.dart';
 import '../quran/presentation/screens/reciter_screen.dart';
@@ -20,6 +21,7 @@ class SettingsScreen extends ConsumerWidget {
     final reciter = ref.watch(selectedReciterProvider).value;
     final translation = ref.watch(selectedTranslationProvider).value;
     final view = ref.watch(translationViewProvider).value;
+    final spoken = ref.watch(spokenTranslationProvider).value ?? false;
     final downloads = ref.watch(recitationDownloadsProvider).value;
     final count = downloads?.items.length ?? 0;
 
@@ -42,7 +44,10 @@ class SettingsScreen extends ConsumerWidget {
           MenuCard(
             icon: AppIcons.microphone,
             title: 'Qari murottal',
-            subtitle: reciter?.label ?? '',
+            subtitle: [
+              ?reciter?.label,
+              if (spoken) 'dengan terjemahan',
+            ].join(' · '),
             onTap: () => push(const ReciterScreen()),
           ),
           MenuCard(

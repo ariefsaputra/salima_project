@@ -30,8 +30,15 @@ class AudioSnapshot {
 abstract class QuranAudioEngine {
   Stream<AudioSnapshot> get snapshots;
 
+  /// Alamat khusus untuk jeda hening singkat.
+  static const silence = 'jeda:';
+
   /// Menyiapkan [urls] tanpa memutarnya. Melempar jika audio gagal dimuat.
   Future<void> open(List<String> urls, {required int index});
+
+  /// Menambah audio di akhir daftar. Jika daftarnya sudah habis diputar,
+  /// pemutaran berlanjut ke audio pertama yang ditambahkan.
+  Future<void> append(List<String> urls);
 
   Future<void> play();
 
@@ -98,10 +105,20 @@ class JustAudioEngine implements QuranAudioEngine {
     final session = await AudioSession.instance;
     await session.configure(const AudioSessionConfiguration.speech());
 
-    await player.setAudioSources([
-      for (final url in urls) AudioSource.uri(Uri.parse(url)),
-    ], initialIndex: index);
+    await player.setAudioSources(_sources(urls), initialIndex: index);
   }
+
+  /// Di Android, just_audio sendiri yang melanjutkan daftar yang sudah habis.
+  @override
+  Future<void> append(List<String> urls) async =>
+      _player?.addAudioSources(_sources(urls));
+
+  static List<AudioSource> _sources(List<String> urls) => [
+    for (final url in urls)
+      url == QuranAudioEngine.silence
+          ? SilenceAudioSource(duration: const Duration(milliseconds: 700))
+          : AudioSource.uri(Uri.parse(url)),
+  ];
 
   /// Future dari just_audio baru selesai saat pemutaran berhenti, jadi tidak
   /// ditunggu. Kegagalannya datang lewat [snapshots].
