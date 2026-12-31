@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  TAG: audio-terjemahan-m5-v1
+  TAG: audio-terjemahan-m3-v1
 
 jobs:
   buat:
