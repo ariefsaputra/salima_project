@@ -15,6 +15,7 @@ import 'package:salima/features/quran/data/repositories/mushaf_font_loader.dart'
 import 'package:salima/features/quran/data/models/recitation_download.dart';
 import 'package:salima/features/quran/data/repositories/quran_audio_engine.dart';
 import 'package:salima/features/quran/data/repositories/recitation_store.dart';
+import 'package:salima/features/quran/data/repositories/translation_voice.dart';
 
 Object? readFixture(String name) =>
     jsonDecode(File('test/fixtures/$name.json').readAsStringSync());
@@ -559,9 +560,14 @@ class FakeAudioEngine implements QuranAudioEngine {
     ),
   );
 
+  bool _ended = false;
+
   void finishAyah() {
     if (repeatOne) return _emit();
-    if (index == urls.length - 1) return _emit(completed: true);
+    if (index == urls.length - 1) {
+      _ended = true;
+      return _emit(completed: true);
+    }
     index++;
     _emit();
   }
@@ -578,6 +584,16 @@ class FakeAudioEngine implements QuranAudioEngine {
     if (openError case final error?) throw error;
     this.urls = urls;
     this.index = index;
+    _ended = false;
+    _emit();
+  }
+
+  @override
+  Future<void> append(List<String> urls) async {
+    this.urls = [...this.urls, ...urls];
+    if (!_ended) return;
+    _ended = false;
+    index++;
     _emit();
   }
 
@@ -607,6 +623,36 @@ class FakeAudioEngine implements QuranAudioEngine {
 
   @override
   Future<void> dispose() => _controller.close();
+}
+
+/// Suara HP tiruan. Nama berkasnya memuat awal teks yang dibacakan.
+class FakeTranslationVoice extends TranslationVoice {
+  bool available = true;
+  Object? error;
+
+  /// Terisi jika suara belum boleh selesai dibuat.
+  Completer<void>? synthesizing;
+  final files = <String>{};
+  final spoken = <String>[];
+
+  @override
+  Future<bool> isAvailable() async => available;
+
+  @override
+  Future<String> synthesize(String translation) async {
+    await synthesizing?.future;
+    if (error case final error?) throw error;
+    spoken.add(translation);
+    final uri = 'file:///terjemahan/${spoken.length}.wav';
+    files.add(uri);
+    return uri;
+  }
+
+  @override
+  Future<void> discard(String uri) async => files.remove(uri);
+
+  @override
+  Future<void> clear() async => files.clear();
 }
 
 /// Pilihan akun Google tiruan.

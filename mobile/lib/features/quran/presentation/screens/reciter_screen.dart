@@ -7,6 +7,7 @@ import '../../../../core/theme/app_icons.dart';
 import '../providers/reciter_provider.dart';
 import '../widgets/quran_audio_bar.dart';
 import '../widgets/quran_message.dart';
+import '../widgets/spoken_translation_switch.dart';
 
 /// Pilihan qari untuk semua murottal.
 class ReciterScreen extends ConsumerWidget {
@@ -35,6 +36,8 @@ class ReciterScreen extends ConsumerWidget {
             data: (reciters) => ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
               children: [
+                const SpokenTranslationSwitch(),
+                const SizedBox(height: 16),
                 Card(
                   clipBehavior: Clip.antiAlias,
                   child: Column(
