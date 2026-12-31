@@ -14,6 +14,8 @@ import 'package:salima/core/widgets/loaded_fade.dart';
 import 'package:salima/features/home/presentation/home_screen.dart';
 import 'package:salima/features/home/presentation/providers/daily_ayah_provider.dart';
 import 'package:salima/features/home/presentation/widgets/prayer_time_card.dart';
+import 'package:salima/features/intro/intro_screen.dart';
+import 'package:salima/features/intro/intro_store.dart';
 import 'package:salima/features/prayer/data/models/prayer_city.dart';
 import 'package:salima/features/prayer/data/models/prayer_schedule.dart';
 import 'package:salima/features/prayer/data/models/prayer_time_entry.dart';
@@ -52,6 +54,9 @@ const _schedule = PrayerSchedule(
 void main() {
   late FakeBackend backend;
   late FakeAudioEngine audio;
+  late MemoryIntroStore intro;
+  late FakeGoogleIdentity google;
+  late FakeDeviceLocation location;
 
   setUpAll(() async {
     for (final (family, asset) in [
@@ -71,6 +76,10 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     backend = FakeBackend();
     audio = FakeAudioEngine();
+    intro = MemoryIntroStore();
+    google = FakeGoogleIdentity();
+    location = FakeDeviceLocation()
+      ..at = (latitude: -7.8166, longitude: 112.0118);
   });
 
   Future<void> pumpApp(WidgetTester tester, {Widget? home}) async {
@@ -84,13 +93,12 @@ void main() {
           apiClientProvider.overrideWithValue(backend.client),
           jsonCacheProvider.overrideWithValue(MemoryCache()),
           secureStoreProvider.overrideWithValue(MemorySecureStore()),
-          googleIdentityProvider.overrideWithValue(FakeGoogleIdentity()),
+          introStoreProvider.overrideWithValue(intro),
+          googleIdentityProvider.overrideWithValue(google),
           mushafFontLoaderProvider.overrideWithValue(BundledFontsOnly()),
           quranAudioEngineProvider.overrideWithValue(audio),
           recitationStoreProvider.overrideWithValue(MemoryRecitationStore()),
-          deviceLocationProvider.overrideWithValue(
-            FakeDeviceLocation()..at = (latitude: -7.8166, longitude: 112.0118),
-          ),
+          deviceLocationProvider.overrideWithValue(location),
           prayerCityFinderProvider.overrideWithValue(_KediriFinder()),
           todayPrayerScheduleProvider.overrideWith((ref) async => _schedule),
           hijriDateProvider.overrideWith((ref) async => '20 Rajab 1448 H'),
@@ -138,6 +146,94 @@ void main() {
 
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(textContaining('Kota Kediri'), findsOneWidget);
+  });
+
+  Future<void> openIntro(WidgetTester tester) async {
+    intro.done = false;
+    await pumpApp(tester);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.byType(IntroScreen), findsOneWidget);
+  }
+
+  testWidgets('perkenalan digeser sekali saja setelah dipasang', (
+    tester,
+  ) async {
+    await openIntro(tester);
+    for (final title in ['Dekat dengan', 'Jaga Salat', 'Dzikir & Doa']) {
+      expect(textContaining(title), findsOneWidget);
+      await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
+      await tester.pumpAndSettle();
+    }
+
+    // Tombol kembali menuju halaman sebelumnya, bukan keluar.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(textContaining('Dzikir & Doa'), findsOneWidget);
+    await tester.tap(find.text('Lanjut'));
+    await tester.pumpAndSettle();
+
+    // Izin lokasi baru diminta setelah perkenalan selesai.
+    expect(location.asked, isEmpty);
+    expect(intro.done, isFalse);
+    await tester.tap(find.text('Mulai tanpa akun'));
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(location.asked, [true]);
+    expect(backend.accounts, isEmpty);
+    expect(intro.done, isTrue);
+
+    // Dibuka lagi: langsung ke Beranda.
+    await tester.pumpWidget(const SizedBox());
+    await pumpApp(tester);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.byType(IntroScreen), findsNothing);
+    expect(find.byType(HomeScreen), findsOneWidget);
+  });
+
+  testWidgets('masuk dari perkenalan', (tester) async {
+    await openIntro(tester);
+    await tester.tap(find.text('Lewati'));
+    await tester.pumpAndSettle();
+
+    google.idToken = null;
+    await tester.tap(find.text('Masuk dengan Google'));
+    await tester.pumpAndSettle();
+    expect(find.text('Login Google dibatalkan.'), findsOneWidget);
+    expect(find.byType(IntroScreen), findsOneWidget);
+    expect(intro.done, isFalse);
+
+    google.idToken = 'id-budi';
+    await tester.tap(find.text('Masuk dengan Google'));
+    // Tidak ditunggu sampai diam, karena snackbar hilang lebih dulu daripada
+    // animasi Beranda.
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Masuk sebagai Budi.'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.byType(IntroScreen), findsNothing);
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(intro.done, isTrue);
+  });
+
+  testWidgets('perkenalan muat di layar kecil dengan huruf besar', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await openIntro(tester);
+    for (final size in const [Size(880, 1500), Size(2340, 1080)]) {
+      tester.view.physicalSize = size;
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Lanjut').hitTestable(), findsOneWidget);
+    }
+    await tester.tap(find.text('Lewati'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mulai tanpa akun').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('surah dibuka dari daftar lalu tercatat di Home', (tester) async {

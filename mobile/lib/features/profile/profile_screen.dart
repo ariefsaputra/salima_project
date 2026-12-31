@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/account/account_repository.dart';
-import '../../core/network/api_exception.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/widgets/menu_card.dart';
@@ -11,6 +10,7 @@ import '../quran/presentation/providers/bookmark_provider.dart';
 import '../quran/presentation/screens/bookmark_list_screen.dart';
 import '../settings/settings_screen.dart';
 import 'account_controller.dart';
+import 'google_sign_in_button.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -62,7 +62,7 @@ class ProfileScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 24),
           if (google == null) ...[
-            _GoogleButton(busy: busy, onPressed: () => _signIn(context, ref)),
+            const GoogleSignInButton(),
             const SizedBox(height: 8),
             Text(
               'Opsional. Bookmark dan Terakhir Dibaca di HP ini ikut pindah, '
@@ -106,14 +106,6 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _signIn(BuildContext context, WidgetRef ref) =>
-      _report(context, () async {
-        final account = await ref
-            .read(accountControllerProvider.notifier)
-            .signIn();
-        return 'Masuk sebagai ${account.google!.name}.';
-      });
-
   Future<void> _signOut(BuildContext context, WidgetRef ref) async {
     final sure = await showDialog<bool>(
       context: context,
@@ -137,63 +129,9 @@ class ProfileScreen extends ConsumerWidget {
     );
     if (sure != true || !context.mounted) return;
 
-    await _report(context, () async {
+    await reportAccountAction(context, () async {
       await ref.read(accountControllerProvider.notifier).signOut();
       return 'Anda sudah keluar.';
     });
   }
-
-  /// Menampilkan hasil [action], atau alasan kegagalannya.
-  Future<void> _report(
-    BuildContext context,
-    Future<String> Function() action,
-  ) async {
-    final messenger = ScaffoldMessenger.of(context);
-    String message;
-    try {
-      message = await action();
-    } on ApiException catch (error) {
-      message = error.message;
-    } catch (error) {
-      debugPrint('Akun: $error');
-      message = 'Terjadi kesalahan. Coba lagi.';
-    }
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
-}
-
-/// Warna dan logonya mengikuti panduan merek Google.
-class _GoogleButton extends StatelessWidget {
-  const _GoogleButton({required this.busy, required this.onPressed});
-
-  final bool busy;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => OutlinedButton(
-    style: OutlinedButton.styleFrom(
-      backgroundColor: Colors.white,
-      foregroundColor: const Color(0xFF1F1F1F),
-      disabledForegroundColor: const Color(0xFF1F1F1F),
-      minimumSize: const Size(double.infinity, 52),
-      side: const BorderSide(color: Color(0xFF747775)),
-      shape: const StadiumBorder(),
-    ),
-    onPressed: busy ? null : onPressed,
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        busy
-            ? const SizedBox.square(
-                dimension: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : Image.asset('assets/images/google_g.png', width: 20, height: 20),
-        const SizedBox(width: 12),
-        Flexible(child: Text(busy ? 'Menghubungkan…' : 'Masuk dengan Google')),
-      ],
-    ),
-  );
 }
