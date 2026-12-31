@@ -9,6 +9,7 @@ import '../models/surah.dart';
 import '../models/surah_recitation.dart';
 import '../models/tafsir.dart';
 import '../models/verse_search.dart';
+import '../models/word_detail.dart';
 
 class QuranRepository {
   QuranRepository(this._api, this._cache);
@@ -152,6 +153,27 @@ class QuranRepository {
       );
     } on ApiException catch (error) {
       if (error.statusCode == 404) return null;
+      rethrow;
+    }
+  }
+
+  /// Kata-kata satu ayat. Kosong jika server belum menyediakannya.
+  Future<List<WordDetail>> getVerseWords(int surah, int ayah) async {
+    try {
+      return await _load(
+        key: 'words_${surah}_$ayah',
+        path: '/quran/verses/$surah:$ayah/words',
+        maxAge: _pagesMaxAge,
+        parse: (json) => [
+          for (final word in _data(json)['words'] as List)
+            WordDetail.fromJson(word as Map<String, dynamic>),
+        ],
+        isEmpty: (words) => words.isEmpty,
+        // Tersimpan sebelum susunan kata dimasukkan ke server.
+        isOutdated: (words) => words.every((word) => word.segments.isEmpty),
+      );
+    } on ApiException catch (error) {
+      if (error.statusCode == 404) return const [];
       rethrow;
     }
   }

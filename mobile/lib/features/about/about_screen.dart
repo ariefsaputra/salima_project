@@ -27,6 +27,15 @@ class AboutScreen extends StatelessWidget {
       'Quran fonts provided by Quran Foundation.',
     ),
     (
+      AppIcons.translate,
+      'Susunan dan akar kata',
+      // Kedua sumber dan tautannya diminta ketentuan korpus dan Tanzil.
+      'Quranic Arabic Corpus 0.4, hak cipta Kais Dukes, lisensi GNU GPL '
+          '(http://corpus.quran.com), dengan teks Arab dari Tanzil '
+          '(http://tanzil.info). Arti per kata disediakan oleh Quran '
+          'Foundation.',
+    ),
+    (
       AppIcons.bookBookmark,
       'Tafsir Al-Qur\'an',
       // Kredit ini diminta ketentuan QuranEnc: quranenc.com/en/home/api

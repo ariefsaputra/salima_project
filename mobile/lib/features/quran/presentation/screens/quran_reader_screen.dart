@@ -16,6 +16,7 @@ import '../providers/quran_provider.dart';
 import '../widgets/mushaf_page_view.dart';
 import '../widgets/quran_audio_bar.dart';
 import '../widgets/quran_message.dart';
+import '../widgets/word_detail_view.dart';
 import 'bookmark_list_screen.dart';
 import 'surah_detail_screen.dart';
 
@@ -142,6 +143,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
         title:
             '${_surahName(surahs, word.surahNumber)} · Ayat ${word.ayahNumber}',
         verse: (word.surahNumber, word.ayahNumber),
+        position: word.position,
       ),
     );
     if (!mounted) return;
@@ -477,10 +479,17 @@ class _IncompleteNotice extends StatelessWidget {
 }
 
 class _VerseSheet extends ConsumerWidget {
-  const _VerseSheet({required this.title, required this.verse});
+  const _VerseSheet({
+    required this.title,
+    required this.verse,
+    required this.position,
+  });
 
   final String title;
   final (int, int) verse;
+
+  /// Urutan kata yang diketuk di dalam ayat.
+  final int position;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -503,24 +512,29 @@ class _VerseSheet extends ConsumerWidget {
           Flexible(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: ref
-                  .watch(ayahProvider(verse))
-                  .when(
-                    loading: () => const Padding(
-                      padding: EdgeInsets.all(12),
-                      child: CircularProgressIndicator(),
-                    ),
-                    error: (_, _) => Text(
-                      'Terjemahan belum dapat dimuat.',
-                      style: text.bodySmall,
-                    ),
-                    data: (ayah) => Text(
-                      ayah == null || ayah.translation.isEmpty
-                          ? 'Terjemahan ayat ini belum tersedia.'
-                          : ayah.translation,
-                      style: text.bodyMedium,
-                    ),
-                  ),
+              child: Column(
+                children: [
+                  WordDetailView(verse: verse, position: position),
+                  ref
+                      .watch(ayahProvider(verse))
+                      .when(
+                        loading: () => const Padding(
+                          padding: EdgeInsets.all(12),
+                          child: CircularProgressIndicator(),
+                        ),
+                        error: (_, _) => Text(
+                          'Terjemahan belum dapat dimuat.',
+                          style: text.bodySmall,
+                        ),
+                        data: (ayah) => Text(
+                          ayah == null || ayah.translation.isEmpty
+                              ? 'Terjemahan ayat ini belum tersedia.'
+                              : ayah.translation,
+                          style: text.bodyMedium,
+                        ),
+                      ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 8),

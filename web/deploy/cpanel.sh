@@ -58,6 +58,9 @@ grep -qs 'RewriteRule ^ index.php' "$DOCROOT/.htaccess" \
 # Diambil ulang hanya jika daftar terjemahan di config/services.php berubah.
 "$PHP" artisan quran:search-sync --if-outdated
 
+# Susunan kata berasal dari berkas di repo, jadi tidak memerlukan jaringan.
+"$PHP" artisan quran:words-import --if-missing
+
 # Data ini jarang berubah. Hapus penandanya untuk mengambil ulang.
 if [ ! -f storage/app/quran-synced ]; then
     "$PHP" artisan quran:mushaf-sync
