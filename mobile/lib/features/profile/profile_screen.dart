@@ -107,20 +107,18 @@ class ProfileScreen extends ConsumerWidget {
           // saat ingin memilih menu lain.
           if (account != null) ...[
             const SizedBox(height: 32),
-            Center(
-              child: TextButton.icon(
-                style: TextButton.styleFrom(
-                  foregroundColor: Theme.of(context).colorScheme.error,
-                  textStyle: text.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                onPressed: busy
-                    ? null
-                    : () => _deleteAccount(context, ref, google),
-                icon: const Icon(AppIcons.trash, size: 16),
-                label: Text(google == null ? 'Hapus data tamu' : 'Hapus akun'),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.error,
+                foregroundColor: Theme.of(context).colorScheme.onError,
+                minimumSize: const Size(double.infinity, 52),
+                shape: const StadiumBorder(),
               ),
+              onPressed: busy
+                  ? null
+                  : () => _deleteAccount(context, ref, google),
+              icon: const Icon(AppIcons.trash, size: 20),
+              label: Text(google == null ? 'Hapus data tamu' : 'Hapus akun'),
             ),
           ],
         ],
@@ -180,9 +178,10 @@ class ProfileScreen extends ConsumerWidget {
             onPressed: () => Navigator.pop(context, false),
             child: const Text('Batal'),
           ),
-          TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
             ),
             onPressed: () => Navigator.pop(context, true),
             child: const Text('Ya, hapus'),
