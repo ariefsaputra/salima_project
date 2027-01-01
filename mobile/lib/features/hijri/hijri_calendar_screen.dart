@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,7 +11,7 @@ import '../../core/theme/app_typography.dart';
 import '../dzikir/presentation/widgets/hadith_source.dart';
 import 'hijri_calendar.dart';
 
-/// Warna tanda di kalender, keterangannya, dan daftar di bawahnya.
+/// Warna tanda di kalender dan judul penjelasannya.
 Color _colorOf(HijriEventKind kind) => switch (kind) {
   HijriEventKind.raya => AppColors.warning,
   HijriEventKind.sunnah => AppColors.success,
@@ -25,21 +27,22 @@ class HijriCalendarScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final calendar = ref.watch(hijriCalendarProvider);
+    if (calendar.value case final calendar?) {
+      return _Calendar(calendar: calendar, today: today ?? DateTime.now());
+    }
     return Scaffold(
       appBar: AppBar(title: const Text('Kalender Hijriah')),
-      body: ref
-          .watch(hijriCalendarProvider)
-          .when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (_, _) =>
-                const Center(child: Text('Kalender tidak dapat dibuka.')),
-            data: (calendar) =>
-                _Calendar(calendar: calendar, today: today ?? DateTime.now()),
-          ),
+      body: Center(
+        child: calendar.hasError
+            ? const Text('Kalender tidak dapat dibuka.')
+            : const CircularProgressIndicator(),
+      ),
     );
   }
 }
 
+/// Kalender memenuhi layar. Penjelasannya baru muncul saat tanggal diketuk.
 class _Calendar extends StatefulWidget {
   const _Calendar({required this.calendar, required this.today});
 
@@ -54,45 +57,82 @@ class _CalendarState extends State<_Calendar> {
   /// Null jika data kalender di aplikasi ini sudah habis.
   late final int? _current = widget.calendar.indexOf(widget.today);
   late int _index = _current ?? widget.calendar.months.length - 1;
-  late int? _selected = _month.dayOf(widget.today);
 
   HijriMonth get _month => widget.calendar.months[_index];
 
   void _open(int index) {
     if (index < 0 || index >= widget.calendar.months.length) return;
-    setState(() {
-      _index = index;
-      _selected = _month.dayOf(widget.today);
-    });
+    setState(() => _index = index);
   }
+
+  void _showDay(int day) {
+    final month = _month;
+    final date = month.dateOf(day);
+    _showNotes(
+      context,
+      title: '$day ${month.label}',
+      subtitle: '${dayName(date)}, ${dateLabel(date)}',
+      events: [
+        ...widget.calendar.eventsOn(month, day),
+        // Ramadan tidak ditandai, karena berlaku sebulan penuh.
+        for (final event in widget.calendar.eventsIn(month))
+          if (event.kind == HijriEventKind.wajib) event,
+      ],
+    );
+  }
+
+  void _showMonthNotes() => _showNotes(
+    context,
+    title: _month.label,
+    subtitle: 'Puasa yang harinya tidak ditandai di kalender',
+    events: [
+      for (final event in widget.calendar.eventsIn(_month))
+        if (!event.isMarked) event,
+    ],
+    footer:
+        'Kalender dihitung dengan kriteria Kementerian Agama (MABIMS). Awal '
+        'Ramadan, Syawal, dan Zulhijah ditetapkan lewat sidang isbat, '
+        'sehingga dapat berbeda sehari. Tanggal hijriah berganti saat '
+        'Magrib; di sini ditulis menurut siang harinya.',
+  );
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final month = _month;
-    final events = widget.calendar.eventsIn(month);
-    final marked = {
-      for (var day = 1; day <= month.length; day++)
-        day: widget.calendar.eventsOn(month, day),
-    };
     final awaitsIsbat =
         month.decidedByIsbat && month.start.isAfter(widget.today);
 
-    return SafeArea(
-      top: false,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        children: [
-          Card(
-            child: GestureDetector(
-              onHorizontalDragEnd: (details) {
-                final speed = details.primaryVelocity ?? 0;
-                if (speed.abs() > 200) _open(_index + (speed < 0 ? 1 : -1));
-              },
-              // Daerah kosong di kalender juga dapat digeser.
-              behavior: HitTestBehavior.opaque,
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Kalender Hijriah'),
+        actions: [
+          if (_current case final current? when current != _index)
+            TextButton(
+              onPressed: () => _open(current),
+              child: const Text('Hari ini'),
+            ),
+          IconButton(
+            tooltip: 'Keterangan bulan ini',
+            icon: const Icon(AppIcons.info),
+            color: AppColors.forestGreen,
+            onPressed: _showMonthNotes,
+          ),
+        ],
+      ),
+      body: SafeArea(
+        top: false,
+        child: GestureDetector(
+          onHorizontalDragEnd: (details) {
+            final speed = details.primaryVelocity ?? 0;
+            if (speed.abs() > 200) _open(_index + (speed < 0 ? 1 : -1));
+          },
+          // Daerah kosong di kalender juga dapat digeser.
+          behavior: HitTestBehavior.opaque,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+            child: Card(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 8, 8, 14),
+                padding: const EdgeInsets.all(8),
                 child: Column(
                   children: [
                     _MonthBar(
@@ -108,71 +148,31 @@ class _CalendarState extends State<_Calendar> {
                         child: Text(
                           'Perkiraan, menunggu sidang isbat',
                           textAlign: TextAlign.center,
-                          style: text.bodySmall?.copyWith(
-                            color: const Color(0xFF7A5A16),
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: const Color(0xFF7A5A16),
+                                fontWeight: FontWeight.w600,
+                              ),
                         ),
                       ),
-                    const SizedBox(height: 10),
-                    _MonthGrid(
-                      month: month,
-                      marked: marked,
-                      numbers: {
-                        for (final (index, event) in events.indexed)
-                          event: index + 1,
-                      },
-                      today: month.dayOf(widget.today),
-                      selected: _selected,
-                      onSelected: (day) => setState(() => _selected = day),
-                    ),
-                    if (_selected case final day?) ...[
-                      const Divider(height: 24),
-                      _SelectedDay(
+                    const SizedBox(height: 12),
+                    Expanded(
+                      child: _MonthGrid(
                         month: month,
-                        day: day,
-                        events: marked[day]!,
+                        events: {
+                          for (var day = 1; day <= month.length; day++)
+                            day: widget.calendar.eventsOn(month, day),
+                        },
+                        today: month.dayOf(widget.today),
+                        onTap: _showDay,
                       ),
-                    ],
+                    ),
                   ],
                 ),
               ),
             ),
           ),
-          if (_current case final current? when current != _index)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Center(
-                child: TextButton.icon(
-                  onPressed: () => _open(current),
-                  icon: const Icon(AppIcons.calendarDots),
-                  label: const Text('Kembali ke hari ini'),
-                ),
-              ),
-            ),
-          const SizedBox(height: 16),
-          // Garis pendek pemisah catatan kaki, seperti di buku.
-          const Align(
-            alignment: Alignment.centerLeft,
-            child: SizedBox(width: 96, child: Divider(height: 1)),
-          ),
-          const SizedBox(height: 4),
-          for (final (index, event) in events.indexed)
-            _Footnote(
-              number: event.isMarked ? index + 1 : null,
-              event: event,
-              month: month,
-              days: widget.calendar.daysOf(event, month),
-            ),
-          const SizedBox(height: 8),
-          Text(
-            'Dihitung dengan kriteria Kementerian Agama (MABIMS). Awal Ramadan, '
-            'Syawal, dan Zulhijah ditetapkan lewat sidang isbat, sehingga '
-            'dapat berbeda sehari. Tanggal hijriah berganti saat Magrib; '
-            'di sini ditulis menurut siang harinya.',
-            style: text.bodySmall?.copyWith(height: 1.5),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -238,23 +238,23 @@ class _MonthBar extends StatelessWidget {
 class _MonthGrid extends StatelessWidget {
   const _MonthGrid({
     required this.month,
-    required this.marked,
-    required this.numbers,
+    required this.events,
     required this.today,
-    required this.selected,
-    required this.onSelected,
+    required this.onTap,
   });
 
   static const _days = ['Ahd', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
-  final HijriMonth month;
-  final Map<int, List<HijriEvent>> marked;
+  /// Tinggi baris terkecil yang masih memuat isinya.
+  static const _minRow = 60.0;
 
-  /// Nomor catatan kaki setiap tanda.
-  final Map<HijriEvent, int> numbers;
+  /// Di layar tinggi barisnya merenggang, kotaknya tidak ikut memanjang.
+  static const _maxCell = 82.0;
+
+  final HijriMonth month;
+  final Map<int, List<HijriEvent>> events;
   final int? today;
-  final int? selected;
-  final ValueChanged<int> onSelected;
+  final ValueChanged<int> onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -275,7 +275,7 @@ class _MonthGrid extends StatelessWidget {
                       day,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textSecondary,
                       ),
@@ -285,28 +285,51 @@ class _MonthGrid extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          for (var row = 0; row < rows; row++)
-            Row(
-              children: [
-                for (var column = 1; column <= 7; column++)
-                  Expanded(child: _cell(row * 7 + column - lead)),
-              ],
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final height = (constraints.maxHeight / rows).clamp(
+                  _minRow,
+                  double.infinity,
+                );
+                // Hanya bergulir di layar yang terlalu pendek.
+                return SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      for (var row = 0; row < rows; row++)
+                        SizedBox(
+                          height: height,
+                          child: Row(
+                            children: [
+                              for (var column = 1; column <= 7; column++)
+                                Expanded(
+                                  child: SizedBox(
+                                    height: math.min(height, _maxCell),
+                                    child: _cell(row * 7 + column - lead),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
             ),
+          ),
         ],
       ),
     );
   }
 
   Widget _cell(int day) {
-    if (day < 1 || day > month.length) return const SizedBox(height: 54);
+    if (day < 1 || day > month.length) return const SizedBox();
     return _DayCell(
       day: day,
       date: month.dateOf(day),
-      events: marked[day]!,
-      notes: [for (final event in marked[day]!) numbers[event]].join(','),
+      events: events[day]!,
       isToday: day == today,
-      isSelected: day == selected,
-      onTap: () => onSelected(day),
+      onTap: () => onTap(day),
     );
   }
 }
@@ -316,31 +339,24 @@ class _DayCell extends StatelessWidget {
     required this.day,
     required this.date,
     required this.events,
-    required this.notes,
     required this.isToday,
-    required this.isSelected,
     required this.onTap,
   });
 
   final int day;
   final DateTime date;
   final List<HijriEvent> events;
-
-  /// Nomor catatan kakinya, misalnya "1,4".
-  final String notes;
   final bool isToday;
-  final bool isSelected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final mark = events.isEmpty ? null : _colorOf(events.first.kind);
-    // Puasa pekanan cukup bernomor, agar tanggal khusus tetap menonjol.
+    // Puasa pekanan cukup bertitik, agar tanggal khusus tetap menonjol.
     final highlighted = events.any((event) => event.days.isNotEmpty);
 
     return Semantics(
       button: true,
-      selected: isSelected,
       label: [
         '$day',
         dateLabel(date),
@@ -349,71 +365,54 @@ class _DayCell extends StatelessWidget {
       ].join(', '),
       excludeSemantics: true,
       onTap: onTap,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: Container(
-          height: 54,
-          margin: const EdgeInsets.all(1.5),
-          decoration: BoxDecoration(
-            color: isToday
-                ? AppColors.forestGreen
-                : highlighted
-                ? mark?.withValues(alpha: 0.14)
-                : null,
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            border: isSelected
-                ? Border.all(
-                    color: isToday ? AppColors.softGold : AppColors.forestGreen,
-                    width: 1.5,
-                  )
-                : null,
-          ),
-          child: Stack(
-            children: [
-              Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '$day',
-                      maxLines: 1,
-                      softWrap: false,
-                      style: TextStyle(
-                        fontFamily: AppTypography.headingFont,
-                        fontSize: 16,
-                        height: 1.2,
-                        fontWeight: FontWeight.w700,
-                        color: isToday ? Colors.white : AppColors.textPrimary,
-                      ),
-                    ),
-                    Text(
-                      '${date.day}',
-                      maxLines: 1,
-                      softWrap: false,
-                      style: TextStyle(
-                        fontSize: 10,
-                        height: 1.2,
-                        color: isToday ? Colors.white : AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Positioned(
-                top: 4,
-                right: 5,
-                child: Text(
-                  notes,
+      child: Padding(
+        padding: const EdgeInsets.all(2),
+        child: Material(
+          color: isToday
+              ? AppColors.forestGreen
+              : highlighted
+              ? mark?.withValues(alpha: 0.14)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  '$day',
+                  maxLines: 1,
+                  softWrap: false,
                   style: TextStyle(
-                    fontSize: 9,
-                    height: 1,
-                    fontWeight: FontWeight.w600,
-                    color: isToday ? AppColors.softGold : mark,
+                    fontFamily: AppTypography.headingFont,
+                    fontSize: 21,
+                    height: 1.2,
+                    fontWeight: FontWeight.w700,
+                    color: isToday ? Colors.white : AppColors.textPrimary,
                   ),
                 ),
-              ),
-            ],
+                Text(
+                  '${date.day}',
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1.2,
+                    color: isToday ? Colors.white : AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: isToday && mark != null ? AppColors.softGold : mark,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -421,151 +420,50 @@ class _DayCell extends StatelessWidget {
   }
 }
 
-class _SelectedDay extends StatelessWidget {
-  const _SelectedDay({
-    required this.month,
-    required this.day,
-    required this.events,
-  });
+/// Penjelasan dari bawah layar, berisi puasa atau hari raya dan hadisnya.
+void _showNotes(
+  BuildContext context, {
+  required String title,
+  required String subtitle,
+  required List<HijriEvent> events,
+  String? footer,
+}) {
+  final text = Theme.of(context).textTheme;
 
-  final HijriMonth month;
-  final int day;
-  final List<HijriEvent> events;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final date = month.dateOf(day);
-
-    return Column(
-      children: [
-        Text(
-          '$day ${month.label}',
-          textAlign: TextAlign.center,
-          style: text.labelLarge,
-        ),
-        const SizedBox(height: 2),
-        Text(
-          '${dayName(date)}, ${dateLabel(date)}',
-          textAlign: TextAlign.center,
-          style: text.bodySmall,
-        ),
-        for (final event in events) ...[
-          const SizedBox(height: 4),
-          Text(
-            event.title,
-            textAlign: TextAlign.center,
-            style: text.labelLarge?.copyWith(color: _colorOf(event.kind)),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// Penjelasan satu tanda di kalender. Hadisnya dibuka dengan ketukan.
-class _Footnote extends StatelessWidget {
-  const _Footnote({
-    required this.number,
-    required this.event,
-    required this.month,
-    required this.days,
-  });
-
-  /// Nomor yang sama dengan di kalender. Null jika harinya tidak ditandai.
-  final int? number;
-  final HijriEvent event;
-  final HijriMonth month;
-
-  /// Tanggalnya di bulan ini, tanpa hari yang dilarang berpuasa.
-  final List<int> days;
-
-  /// Contoh: "Ahad, 16 Mei 2027".
-  String get _time {
-    if (event.when case final time?) return time;
-    final first = month.dateOf(days.first);
-    if (days.length == 1) return '${dayName(first)}, ${dateLabel(first)}';
-    return '${dateLabel(first)} – ${dateLabel(month.dateOf(days.last))}';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final small = Theme.of(
-      context,
-    ).textTheme.bodySmall?.copyWith(height: 1.5, color: AppColors.textPrimary);
-    final color = _colorOf(event.kind);
-
-    return InkWell(
-      onTap: () => _showHadiths(context),
-      borderRadius: BorderRadius.circular(AppRadius.sm),
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 48),
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+  showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (_) => SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(
-              width: MediaQuery.textScalerOf(context).scale(16),
-              child: Text(
-                number == null ? '•' : '$number',
-                style: TextStyle(
-                  fontSize: 10,
-                  height: 1.3,
-                  fontWeight: FontWeight.w600,
-                  color: color,
-                ),
+            Text(title, style: text.titleLarge),
+            const SizedBox(height: 2),
+            Text(subtitle, style: text.bodySmall),
+            for (final event in events) ...[
+              const Divider(height: 28),
+              Text(
+                event.title,
+                style: text.titleMedium?.copyWith(color: _colorOf(event.kind)),
               ),
-            ),
-            Expanded(
-              child: Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: event.title,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: color,
-                      ),
-                    ),
-                    TextSpan(text: ' · $_time. ${event.note} '),
-                    const TextSpan(
-                      text: 'Lihat hadis',
-                      style: TextStyle(
-                        color: AppColors.forestGreen,
-                        decoration: TextDecoration.underline,
-                      ),
-                    ),
-                  ],
-                ),
-                style: small,
+              const SizedBox(height: 4),
+              Text(
+                [?event.when, event.note].join('. '),
+                style: text.bodyMedium,
               ),
-            ),
+              for (final hadith in event.hadiths) HadithSource(hadith),
+            ],
+            if (footer != null) ...[
+              const Divider(height: 28),
+              Text(footer, style: text.bodySmall?.copyWith(height: 1.5)),
+            ],
           ],
         ),
       ),
-    );
-  }
-
-  void _showHadiths(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(event.title, style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 8),
-              for (final hadith in event.hadiths)
-                HadithSource(hadith, expanded: true),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+    ),
+  );
 }

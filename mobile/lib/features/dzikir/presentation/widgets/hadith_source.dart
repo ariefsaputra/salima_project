@@ -34,12 +34,9 @@ class ArabicText extends StatelessWidget {
 
 /// Perawi dan derajat hadis. Dibuka untuk membaca hadis utuhnya.
 class HadithSource extends StatelessWidget {
-  const HadithSource(this.hadith, {super.key, this.expanded = false});
+  const HadithSource(this.hadith, {super.key});
 
   final Hadith hadith;
-
-  /// Hadisnya langsung terbuka.
-  final bool expanded;
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +45,6 @@ class HadithSource extends StatelessWidget {
     return Theme(
       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
       child: ExpansionTile(
-        initiallyExpanded: expanded,
         tilePadding: EdgeInsets.zero,
         childrenPadding: const EdgeInsets.only(bottom: 12),
         trailing: const Icon(AppIcons.caretDown, size: 20),

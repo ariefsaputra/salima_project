@@ -84,12 +84,6 @@ class HijriCalendar {
     ];
     return forbidden.isEmpty ? found : forbidden;
   }
-
-  /// Tanggal [event] yang benar-benar berlaku di [month].
-  List<int> daysOf(HijriEvent event, HijriMonth month) => [
-    for (var day = 1; day <= month.length; day++)
-      if (eventsOn(month, day).contains(event)) day,
-  ];
 }
 
 class HijriMonth {
@@ -195,7 +189,7 @@ class HijriEvent {
     when: json['when'] as String?,
   );
 
-  /// Ditandai di kalender, jadi catatannya bernomor.
+  /// Ada tanggal yang ditandai di kalender.
   bool get isMarked => days.isNotEmpty || weekdays.isNotEmpty;
 
   bool get forbidsFasting =>
