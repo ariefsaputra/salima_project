@@ -95,7 +95,7 @@
     email, dan bookmark Anda tidak dikirim ke sana.
 </p>
 <ul>
-    <li><strong>MyQuran</strong> (api.myquran.com): jadwal salat dan tanggal hijriah. Aplikasi mengirim kode kabupaten/kota dan tanggal.</li>
+    <li><strong>MyQuran</strong> (api.myquran.com): jadwal salat, dan tanggal hijriah pada versi sebelum 1.0.0-beta.12. Aplikasi mengirim kode kabupaten/kota dan tanggal.</li>
     <li><strong>Quran Foundation</strong>: berkas murottal dan font mushaf.</li>
     <li><strong>GitHub</strong>: berkas suara terjemahan.</li>
     <li><strong>Google</strong>: proses masuk akun, dan penentuan lokasi oleh Android, sesuai <a href="https://policies.google.com/privacy?hl=id">Kebijakan Privasi Google</a>.</li>
