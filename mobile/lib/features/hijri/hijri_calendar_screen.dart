@@ -118,6 +118,10 @@ class _CalendarState extends State<_Calendar> {
                     _MonthGrid(
                       month: month,
                       marked: marked,
+                      numbers: {
+                        for (final (index, event) in events.indexed)
+                          event: index + 1,
+                      },
                       today: month.dayOf(widget.today),
                       selected: _selected,
                       onSelected: (day) => setState(() => _selected = day),
@@ -146,18 +150,21 @@ class _CalendarState extends State<_Calendar> {
                 ),
               ),
             ),
-          const SizedBox(height: 20),
-          Text('Puasa dan hari raya bulan ini', style: text.titleMedium),
-          const SizedBox(height: 10),
-          for (final event in events)
-            _EventCard(
-              // Kartu yang terbuka tidak terbawa ke bulan lain.
-              key: ValueKey((_index, event.title)),
+          const SizedBox(height: 16),
+          // Garis pendek pemisah catatan kaki, seperti di buku.
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: SizedBox(width: 96, child: Divider(height: 1)),
+          ),
+          const SizedBox(height: 4),
+          for (final (index, event) in events.indexed)
+            _Footnote(
+              number: event.isMarked ? index + 1 : null,
               event: event,
               month: month,
               days: widget.calendar.daysOf(event, month),
             ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Text(
             'Dihitung dengan kriteria Kementerian Agama (MABIMS). Awal Ramadan, '
             'Syawal, dan Zulhijah ditetapkan lewat sidang isbat, sehingga '
@@ -232,6 +239,7 @@ class _MonthGrid extends StatelessWidget {
   const _MonthGrid({
     required this.month,
     required this.marked,
+    required this.numbers,
     required this.today,
     required this.selected,
     required this.onSelected,
@@ -241,6 +249,9 @@ class _MonthGrid extends StatelessWidget {
 
   final HijriMonth month;
   final Map<int, List<HijriEvent>> marked;
+
+  /// Nomor catatan kaki setiap tanda.
+  final Map<HijriEvent, int> numbers;
   final int? today;
   final int? selected;
   final ValueChanged<int> onSelected;
@@ -292,6 +303,7 @@ class _MonthGrid extends StatelessWidget {
       day: day,
       date: month.dateOf(day),
       events: marked[day]!,
+      notes: [for (final event in marked[day]!) numbers[event]].join(','),
       isToday: day == today,
       isSelected: day == selected,
       onTap: () => onSelected(day),
@@ -304,6 +316,7 @@ class _DayCell extends StatelessWidget {
     required this.day,
     required this.date,
     required this.events,
+    required this.notes,
     required this.isToday,
     required this.isSelected,
     required this.onTap,
@@ -312,6 +325,9 @@ class _DayCell extends StatelessWidget {
   final int day;
   final DateTime date;
   final List<HijriEvent> events;
+
+  /// Nomor catatan kakinya, misalnya "1,4".
+  final String notes;
   final bool isToday;
   final bool isSelected;
   final VoidCallback onTap;
@@ -319,7 +335,7 @@ class _DayCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mark = events.isEmpty ? null : _colorOf(events.first.kind);
-    // Puasa pekanan cukup bertitik, agar tanggal khusus tetap menonjol.
+    // Puasa pekanan cukup bernomor, agar tanggal khusus tetap menonjol.
     final highlighted = events.any((event) => event.days.isNotEmpty);
 
     return Semantics(
@@ -353,38 +369,48 @@ class _DayCell extends StatelessWidget {
                   )
                 : null,
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+          child: Stack(
             children: [
-              Text(
-                '$day',
-                maxLines: 1,
-                softWrap: false,
-                style: TextStyle(
-                  fontFamily: AppTypography.headingFont,
-                  fontSize: 16,
-                  height: 1.2,
-                  fontWeight: FontWeight.w700,
-                  color: isToday ? Colors.white : AppColors.textPrimary,
+              Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '$day',
+                      maxLines: 1,
+                      softWrap: false,
+                      style: TextStyle(
+                        fontFamily: AppTypography.headingFont,
+                        fontSize: 16,
+                        height: 1.2,
+                        fontWeight: FontWeight.w700,
+                        color: isToday ? Colors.white : AppColors.textPrimary,
+                      ),
+                    ),
+                    Text(
+                      '${date.day}',
+                      maxLines: 1,
+                      softWrap: false,
+                      style: TextStyle(
+                        fontSize: 10,
+                        height: 1.2,
+                        color: isToday ? Colors.white : AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              Text(
-                '${date.day}',
-                maxLines: 1,
-                softWrap: false,
-                style: TextStyle(
-                  fontSize: 10,
-                  height: 1.2,
-                  color: isToday ? Colors.white : AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Container(
-                width: 5,
-                height: 5,
-                decoration: BoxDecoration(
-                  color: isToday && mark != null ? AppColors.softGold : mark,
-                  shape: BoxShape.circle,
+              Positioned(
+                top: 4,
+                right: 5,
+                child: Text(
+                  notes,
+                  style: TextStyle(
+                    fontSize: 9,
+                    height: 1,
+                    fontWeight: FontWeight.w600,
+                    color: isToday ? AppColors.softGold : mark,
+                  ),
                 ),
               ),
             ],
@@ -437,73 +463,107 @@ class _SelectedDay extends StatelessWidget {
   }
 }
 
-class _EventCard extends StatelessWidget {
-  const _EventCard({
-    super.key,
+/// Penjelasan satu tanda di kalender. Hadisnya dibuka dengan ketukan.
+class _Footnote extends StatelessWidget {
+  const _Footnote({
+    required this.number,
     required this.event,
     required this.month,
     required this.days,
   });
 
+  /// Nomor yang sama dengan di kalender. Null jika harinya tidak ditandai.
+  final int? number;
   final HijriEvent event;
   final HijriMonth month;
 
   /// Tanggalnya di bulan ini, tanpa hari yang dilarang berpuasa.
   final List<int> days;
 
-  /// Contoh: "9 Zulhijah 1448 H · Ahad, 16 Mei 2027".
+  /// Contoh: "Ahad, 16 Mei 2027".
   String get _time {
     if (event.when case final time?) return time;
     final first = month.dateOf(days.first);
-    if (days.length == 1) {
-      return '${days.single} ${month.label} · '
-          '${dayName(first)}, ${dateLabel(first)}';
-    }
-    return '${days.first}–${days.last} ${month.label} · '
-        '${dateLabel(first)} – ${dateLabel(month.dateOf(days.last))}';
+    if (days.length == 1) return '${dayName(first)}, ${dateLabel(first)}';
+    return '${dateLabel(first)} – ${dateLabel(month.dateOf(days.last))}';
   }
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
+    final small = Theme.of(
+      context,
+    ).textTheme.bodySmall?.copyWith(height: 1.5, color: AppColors.textPrimary);
+    final color = _colorOf(event.kind);
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 10),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return InkWell(
+      onTap: () => _showHadiths(context),
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    color: _colorOf(event.kind),
-                    shape: BoxShape.circle,
-                  ),
+            SizedBox(
+              width: MediaQuery.textScalerOf(context).scale(16),
+              child: Text(
+                number == null ? '•' : '$number',
+                style: TextStyle(
+                  fontSize: 10,
+                  height: 1.3,
+                  fontWeight: FontWeight.w600,
+                  color: color,
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    event.title,
-                    style: text.titleMedium?.copyWith(fontSize: 15),
-                  ),
-                ),
-              ],
+              ),
             ),
-            const SizedBox(height: 6),
-            Text(_time, style: text.bodySmall),
-            const SizedBox(height: 4),
-            Text(event.note, style: text.bodyMedium),
-            const SizedBox(height: 8),
-            for (final hadith in event.hadiths) ...[
-              const Divider(height: 1),
-              HadithSource(hadith),
-            ],
+            Expanded(
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: event.title,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: color,
+                      ),
+                    ),
+                    TextSpan(text: ' · $_time. ${event.note} '),
+                    const TextSpan(
+                      text: 'Lihat hadis',
+                      style: TextStyle(
+                        color: AppColors.forestGreen,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                  ],
+                ),
+                style: small,
+              ),
+            ),
           ],
+        ),
+      ),
+    );
+  }
+
+  void _showHadiths(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(event.title, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 8),
+              for (final hadith in event.hadiths)
+                HadithSource(hadith, expanded: true),
+            ],
+          ),
         ),
       ),
     );

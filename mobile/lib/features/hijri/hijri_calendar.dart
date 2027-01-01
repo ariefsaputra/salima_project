@@ -61,9 +61,10 @@ class HijriCalendar {
     return '${month.dayOf(date)} ${month.label}';
   }
 
-  /// Yang bertanggal lebih dulu, menurut tanggalnya.
+  /// Yang bertanggal lebih dulu, lalu yang pekanan, lalu yang harinya bebas.
   List<HijriEvent> eventsIn(HijriMonth month) {
-    int order(HijriEvent event) => event.days.firstOrNull ?? 31;
+    int order(HijriEvent event) =>
+        event.days.firstOrNull ?? (event.weekdays.isEmpty ? 32 : 31);
     return [
       for (final event in events)
         if (event.appliesTo(month.month)) event,
@@ -193,6 +194,9 @@ class HijriEvent {
     weekdays: (json['weekdays'] as List? ?? const []).cast<int>(),
     when: json['when'] as String?,
   );
+
+  /// Ditandai di kalender, jadi catatannya bernomor.
+  bool get isMarked => days.isNotEmpty || weekdays.isNotEmpty;
 
   bool get forbidsFasting =>
       kind == HijriEventKind.raya || kind == HijriEventKind.dilarang;

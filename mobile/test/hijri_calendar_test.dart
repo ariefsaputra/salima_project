@@ -72,8 +72,8 @@ void main() {
         'Idul Adha',
         'Hari Tasyrik',
         'Puasa Ayyamul Bidh',
-        'Puasa tiga hari',
         'Puasa Senin dan Kamis',
+        'Puasa tiga hari',
       ],
     );
   });
@@ -136,7 +136,7 @@ void main() {
     await tester.tap(find.byTooltip('Bulan berikutnya'));
     await tester.pumpAndSettle();
     expect(find.text('Syakban 1448 H'), findsOneWidget);
-    expect(find.text('Puasa Ayyamul Bidh'), findsOneWidget);
+    expect(find.textContaining('Puasa Ayyamul Bidh ·'), findsOneWidget);
 
     await tester.fling(
       find.text('Syakban 1448 H'),
@@ -146,7 +146,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Ramadan 1448 H'), findsOneWidget);
     expect(find.text('Perkiraan, menunggu sidang isbat'), findsOneWidget);
-    expect(find.text('Puasa Ayyamul Bidh'), findsNothing);
+    expect(find.textContaining('Puasa Ayyamul Bidh ·'), findsNothing);
 
     await tester.tap(find.text('Kembali ke hari ini'));
     await tester.pumpAndSettle();
@@ -159,17 +159,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Selasa, 15 Juni 2027'), findsOneWidget);
 
-    await tester.scrollUntilVisible(find.text('HR. Muslim'), 200);
-    await tester.ensureVisible(find.text('HR. Muslim'));
+    // Tanggal 2 Muharam, 2 Juli, nomor di tanggal 10, dan catatan kakinya.
+    expect(find.text('2'), findsNWidgets(4));
+    // Senin yang juga Tasu'a menunjuk dua catatan.
+    expect(find.text('1,4'), findsOneWidget);
+    final note = find.textContaining('Puasa Asyura · Selasa, 15 Juni 2027.');
+    await tester.ensureVisible(note);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('HR. Muslim'));
+    await tester.tap(note);
     await tester.pumpAndSettle();
+    expect(find.text("Muttafaq 'alaih"), findsOneWidget);
     // Belum ada terjemahannya, jadi tautannya ke halaman Arab.
-    await tester.scrollUntilVisible(
+    expect(
       find.text('Sumber: hadeethenc.com/ar/browse/hadith/65874'),
-      200,
-      // Teks sumber yang dapat disalin juga Scrollable.
-      scrollable: find.byType(Scrollable).first,
+      findsOneWidget,
     );
     expect(find.textContaining('belum menyediakan terjemahan'), findsOneWidget);
   });
