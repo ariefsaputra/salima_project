@@ -20,7 +20,6 @@ import '../widgets/quran_audio_bar.dart';
 import '../widgets/quran_message.dart';
 import '../widgets/recitation_download_button.dart';
 import '../widgets/surah_heading.dart';
-import '../widgets/translation_credit.dart';
 import '../widgets/word_by_word_ayah.dart';
 import 'quran_reader_screen.dart';
 
@@ -106,8 +105,6 @@ class _SurahIntro extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-
     return Column(
       children: [
         SurahHeading(surah: surah),
@@ -126,23 +123,6 @@ class _SurahIntro extends StatelessWidget {
               RecitationDownloadButton(surah: surah),
             ],
           ),
-        ),
-        const SizedBox(height: 12),
-        const DefaultTextStyle(
-          style: TextStyle(),
-          textAlign: TextAlign.center,
-          child: TranslationCredit(),
-        ),
-        Consumer(
-          builder: (context, ref, _) =>
-              ref.watch(translationViewProvider).value ==
-                  TranslationView.perWord
-              ? Text(
-                  'Arti per kata: Quran Foundation, penerjemah tidak disebutkan',
-                  textAlign: TextAlign.center,
-                  style: text.bodySmall,
-                )
-              : const SizedBox.shrink(),
         ),
       ],
     );
@@ -202,7 +182,7 @@ class _AyahItemState extends ConsumerState<_AyahItem> {
       // Digambar di atas isi, supaya garisnya tidak tertutup kepala kartu.
       foregroundDecoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: MushafColors.gold.withValues(alpha: 0.4)),
+        border: Border.all(color: MushafColors.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

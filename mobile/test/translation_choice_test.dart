@@ -61,7 +61,6 @@ void main() {
     tester,
   ) async {
     await open(tester, SurahDetailScreen(surah: fatihah));
-    expect(find.text('Terjemahan: King Fahad Quran Complex'), findsOneWidget);
     expect(
       find.text('Segala puji bagi Allah, Tuhan semesta alam.'),
       findsOneWidget,
@@ -83,7 +82,6 @@ void main() {
     expect(find.text('Kementerian Agama RI · Per ayat'), findsOneWidget);
 
     await open(tester, SurahDetailScreen(surah: fatihah));
-    expect(find.text('Terjemahan: Kementerian Agama RI'), findsOneWidget);
     expect(
       find.text('Segala puji bagi Allah, Tuhan seluruh alam,'),
       findsOneWidget,
@@ -121,7 +119,6 @@ void main() {
 
     expect(find.text('بِسۡمِ'), findsOneWidget);
     expect(find.text('dengan nama'), findsOneWidget);
-    expect(find.textContaining('Arti per kata: Quran Foundation'), findsOne);
     // Terjemahan ayat tetap di bawahnya, seperti pada tampilan per ayat.
     expect(find.textContaining('Dengan menyebut'), findsOneWidget);
     expect(tester.takeException(), isNull);
