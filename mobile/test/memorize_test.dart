@@ -512,6 +512,27 @@ void main() {
       expect(isCounted(), isTrue);
     });
 
+    testWidgets('ayat yang dihafal digulir ke layar jika tidak muat', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        MemorizeVersesScreen(scope: MemorizeScope.surah(_surah(114))),
+      );
+      tester.view.physicalSize = const Size(1080, 950);
+      await tester.pumpAndSettle();
+      final page = tester.getRect(find.byType(PageView));
+      final firstLine = tester.getCenter(word(114, 1, 3).last);
+      expect(page.contains(firstLine), isTrue);
+      expect(page.contains(tester.getCenter(word(112, 2, 2))), isFalse);
+      // Mushafnya tetap di halaman yang sama.
+      expect(find.text('Hafalan An-Nas'), findsOneWidget);
+      expect(
+        tester.widget<PageView>(find.byType(PageView)).controller!.page,
+        603,
+      );
+    });
+
     testWidgets('murottal biasa berhenti saat mode hafalan dibuka', (
       tester,
     ) async {

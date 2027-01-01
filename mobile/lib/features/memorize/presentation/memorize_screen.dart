@@ -277,6 +277,9 @@ class _MemorizeScreenState extends ConsumerState<MemorizeScreen> {
   MushafVeil _veil(MushafPage page, MemorizeSettings settings, Verse? playing) {
     final first = _scope.firstOn(page);
     return MushafVeil(
+      focus: playing != null && page.words.any((word) => word.verse == playing)
+          ? playing
+          : first,
       hides: (word) => isWordHidden(
         word,
         level: _level,
