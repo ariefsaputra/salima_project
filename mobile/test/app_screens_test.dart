@@ -14,6 +14,7 @@ import 'package:salima/core/widgets/loaded_fade.dart';
 import 'package:salima/features/home/presentation/home_screen.dart';
 import 'package:salima/features/home/presentation/providers/daily_ayah_provider.dart';
 import 'package:salima/features/home/presentation/widgets/prayer_time_card.dart';
+import 'package:salima/features/hijri/hijri_calendar_screen.dart';
 import 'package:salima/features/intro/intro_screen.dart';
 import 'package:salima/features/intro/intro_store.dart';
 import 'package:salima/features/prayer/data/models/prayer_city.dart';
@@ -541,10 +542,11 @@ void main() {
   ) async {
     await pumpApp(tester, home: const MainShell());
     await openTab(tester, 'Ibadah');
-    // Fitur yang belum ada tidak dapat dibuka.
     await tester.tap(find.text('Kalender Hijriah'));
     await tester.pumpAndSettle();
-    expect(find.text('Belum tersedia'), findsOneWidget);
+    expect(find.byType(HijriCalendarScreen), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Jadwal Salat'));
     await tester.pumpAndSettle();
@@ -565,11 +567,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, home: const MainShell());
-    for (final label in [
-      'Kalender Hijriah',
-      'Ilmu & Artikel',
-      'Progress Mengaji',
-    ]) {
+    for (final label in ['Ilmu & Artikel', 'Progress Mengaji']) {
       await openFromHome(tester, label);
       expect(find.text('$label belum tersedia.'), findsOneWidget);
       expect(find.byType(HomeScreen), findsOneWidget);

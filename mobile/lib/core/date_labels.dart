@@ -17,6 +17,9 @@ const _months = [
 
 String dayName(DateTime date) => _days[date.weekday - 1];
 
+/// Contoh: "Desember 2026".
+String monthLabel(DateTime date) => '${_months[date.month - 1]} ${date.year}';
+
 /// Contoh: "29 Desember 2026".
 String dateLabel(DateTime date) =>
     '${date.day} ${_months[date.month - 1]} ${date.year}';

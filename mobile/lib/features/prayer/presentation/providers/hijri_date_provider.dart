@@ -1,44 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'prayer_provider.dart';
+import '../../../hijri/hijri_calendar.dart';
 
-/// Tanggal hijriah hari ini, contoh "20 Rajab 1448 H". Null jika tidak dapat
-/// dimuat; layar lalu cukup menampilkan tanggal masehi.
-///
-/// Hasil hitungan kalender Ummul Qura, jadi bisa berbeda sehari dari ketetapan
-/// Kementerian Agama.
+/// Tanggal hijriah hari ini, contoh "20 Rajab 1448 H", sama dengan yang di
+/// layar Kalender Hijriah. Null jika di luar rentang datanya; layar lalu cukup
+/// menampilkan tanggal masehi.
 final hijriDateProvider = FutureProvider<String?>((ref) async {
-  final now = DateTime.now();
-  final date = [
-    now.year,
-    now.month.toString().padLeft(2, '0'),
-    now.day.toString().padLeft(2, '0'),
-  ].join('-');
-
-  try {
-    final response = await ref
-        .watch(dioProvider)
-        .get<Map<String, dynamic>>(
-          'https://api.myquran.com/v3/cal/hijr/$date',
-          queryParameters: {'method': 'islamic-umalqura'},
-        );
-    return parseHijriDate(response.data);
-  } catch (_) {
-    return null;
-  }
+  final calendar = await ref.watch(hijriCalendarProvider.future);
+  return calendar.label(DateTime.now());
 });
-
-String? parseHijriDate(Map<String, dynamic>? json) => switch (json) {
-  {
-    'status': true,
-    'data': {
-      'hijr': {
-        'day': final int day,
-        'monthName': final String month,
-        'year': final int year,
-      },
-    },
-  } =>
-    '$day $month $year H',
-  _ => null,
-};

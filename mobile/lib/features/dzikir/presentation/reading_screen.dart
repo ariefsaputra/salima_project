@@ -4,11 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/number_badge.dart';
 import '../../quran/presentation/providers/quran_provider.dart';
 import '../../quran/presentation/widgets/mushaf_page_view.dart';
 import '../data/dzikir.dart';
+import 'widgets/hadith_source.dart';
 
 /// Satu bacaan per halaman, digeser ke samping.
 class ReadingScreen extends StatefulWidget {
@@ -197,7 +197,7 @@ class _ReadingCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
             ],
-            if (reading.arabic case final arabic?) _Arabic(arabic),
+            if (reading.arabic case final arabic?) ArabicText(arabic),
             if (reading.latin case final latin?) ...[
               const SizedBox(height: 12),
               Text(
@@ -221,7 +221,7 @@ class _ReadingCard extends StatelessWidget {
             const SizedBox(height: 8),
             const Divider(height: 1),
             if (reading.hadith case final hadith?)
-              _HadithSource(hadith)
+              HadithSource(hadith)
             else
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
@@ -232,32 +232,6 @@ class _ReadingCard extends StatelessWidget {
               ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _Arabic extends StatelessWidget {
-  const _Arabic(
-    this.text, {
-    this.font = AppTypography.arabicFont,
-    this.size = 24,
-  });
-
-  final String text;
-  final String font;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      textDirection: TextDirection.rtl,
-      style: TextStyle(
-        fontFamily: font,
-        fontSize: size,
-        height: 2,
-        color: AppColors.textPrimary,
       ),
     );
   }
@@ -302,7 +276,7 @@ class _Verses extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final range in ranges) ...[
-          _Arabic(
+          ArabicText(
             ayahs
                 .map((ayah) => ayah.value!)
                 .where((ayah) => ayah.surahNumber == range.surah)
@@ -364,40 +338,6 @@ class _CounterState extends State<_Counter> {
             onPressed: () => setState(() => _count = 0),
           ),
       ],
-    );
-  }
-}
-
-/// Perawi dan derajat hadis. Dibuka untuk membaca hadis utuhnya.
-class _HadithSource extends StatelessWidget {
-  const _HadithSource(this.hadith);
-
-  final Hadith hadith;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-
-    return Theme(
-      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-      child: ExpansionTile(
-        tilePadding: EdgeInsets.zero,
-        childrenPadding: const EdgeInsets.only(bottom: 12),
-        trailing: const Icon(AppIcons.caretDown, size: 20),
-        expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-        title: Text(hadith.attribution, style: text.labelLarge),
-        subtitle: Text(
-          '${hadith.grade} · Baca hadis lengkap',
-          style: text.bodySmall?.copyWith(color: AppColors.success),
-        ),
-        children: [
-          _Arabic(hadith.arabic, size: 20),
-          const SizedBox(height: 12),
-          Text(hadith.translation, style: text.bodyMedium),
-          const SizedBox(height: 12),
-          SelectableText('Sumber: ${hadith.url}', style: text.bodySmall),
-        ],
-      ),
     );
   }
 }

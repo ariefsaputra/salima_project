@@ -57,10 +57,15 @@ class AboutScreen extends StatelessWidget {
     ),
     (
       AppIcons.mosque,
-      'Jadwal salat dan tanggal hijriah',
-      'Disediakan oleh MyQuran (api.myquran.com). Tanggal hijriah memakai '
-          'hitungan kalender Ummul Qura dan dapat berbeda dari ketetapan '
-          'Kementerian Agama.',
+      'Jadwal salat',
+      'Disediakan oleh MyQuran (api.myquran.com).',
+    ),
+    (
+      AppIcons.calendarDots,
+      'Kalender hijriah',
+      'Dihitung dengan kriteria MABIMS yang dipakai Kementerian Agama, dan '
+          'dapat berbeda sehari dari hasil sidang isbat. Hadis tentang puasa '
+          'dari HadeethEnc.com, tanpa perubahan.',
     ),
     (
       AppIcons.handsPraying,
