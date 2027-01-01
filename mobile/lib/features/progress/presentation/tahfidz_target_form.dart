@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/widgets/choice_pill.dart';
 import '../../quran/data/models/surah.dart';
 import '../data/progress_targets.dart';
 import 'quran_progress_provider.dart';
@@ -161,12 +162,12 @@ class _TahfidzTargetFormState extends ConsumerState<TahfidzTargetForm> {
           Wrap(
             spacing: 8,
             children: [
-              _Choice(
+              ChoicePill(
                 label: 'Dari surah terakhir',
                 isSelected: _fromLast,
                 onTap: () => setState(() => _fromLast = true),
               ),
-              _Choice(
+              ChoicePill(
                 label: 'Dari surah awal',
                 isSelected: !_fromLast,
                 onTap: () => setState(() => _fromLast = false),
@@ -179,12 +180,12 @@ class _TahfidzTargetFormState extends ConsumerState<TahfidzTargetForm> {
           spacing: 8,
           children: [
             for (final amount in _amounts)
-              _Choice(
+              ChoicePill(
                 label: '$amount ayat',
                 isSelected: _daily == amount,
                 onTap: () => setState(() => _daily = amount),
               ),
-            _Choice(
+            ChoicePill(
               label: isCustom ? '$_daily ayat' : 'Lainnya',
               isSelected: isCustom,
               onTap: _chooseAmount,
@@ -199,33 +200,4 @@ class _TahfidzTargetFormState extends ConsumerState<TahfidzTargetForm> {
       ],
     );
   }
-}
-
-class _Choice extends StatelessWidget {
-  const _Choice({
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => ChoiceChip(
-    label: Text(label),
-    selected: isSelected,
-    showCheckmark: false,
-    onSelected: (_) => onTap(),
-    shape: const StadiumBorder(),
-    backgroundColor: AppColors.surface,
-    selectedColor: const Color(0xFFE1EAE0),
-    side: BorderSide(color: isSelected ? AppColors.sage : AppColors.border),
-    labelStyle: TextStyle(
-      fontSize: 13,
-      fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-      color: isSelected ? AppColors.forestGreen : AppColors.textPrimary,
-    ),
-  );
 }

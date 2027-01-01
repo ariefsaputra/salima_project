@@ -443,11 +443,13 @@ void main() {
       await tap(tester, find.text('Mulai'));
       expect(find.text('0 dari 37 surah sudah hafal'), findsOneWidget);
 
-      await tester.tap(find.text('Lanjut An-Nas ayat 1'));
-      await tester.pumpAndSettle();
+      expect(find.text('Lanjut An-Nas ayat 1'), findsOneWidget);
+      await tap(tester, find.text('An-Nas'));
       await tester.tap(find.text('Tandai seluruh surah ini'));
       await tester.pumpAndSettle();
       await tester.tapAt(const Offset(20, 20));
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(ListView), const Offset(0, 2000));
       await tester.pumpAndSettle();
       expect(find.text('1 dari 37 surah sudah hafal'), findsOneWidget);
       expect(find.text('Lanjut Al-Falaq ayat 1'), findsOneWidget);
@@ -487,7 +489,7 @@ void main() {
 
       await tester.tap(find.text('Tahfidz'));
       await tester.pumpAndSettle();
-      await tap(tester, find.textContaining('Lanjut Al-Fatihah'));
+      await tap(tester, find.text('Al-Baqarah'));
       expect(find.text('Tandai seluruh surah ini'), findsOneWidget);
     });
   });

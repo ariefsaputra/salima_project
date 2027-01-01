@@ -3,9 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
+import '../../../memorize/data/memorize_scope.dart';
+import '../../../memorize/presentation/memorize_screen.dart';
 import '../../../progress/presentation/quran_progress_provider.dart';
 import '../../data/models/last_read.dart';
 import '../../data/models/quran_page.dart';
@@ -14,10 +15,8 @@ import '../providers/bookmark_provider.dart';
 import '../providers/last_read_provider.dart';
 import '../providers/quran_audio_provider.dart';
 import '../providers/quran_provider.dart';
-import '../widgets/mushaf_ornaments.dart';
-import '../widgets/mushaf_page_view.dart';
+import '../widgets/mushaf_reader_page.dart';
 import '../widgets/quran_audio_bar.dart';
-import '../widgets/quran_message.dart';
 import '../widgets/word_detail_view.dart';
 import 'bookmark_list_screen.dart';
 import 'surah_detail_screen.dart';
@@ -345,6 +344,14 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
               onNext: _page < MushafPage.totalPages ? () => _turnPage(1) : null,
               onPrevious: _page > 1 ? () => _turnPage(-1) : null,
               onPlay: first == null ? null : () => _playPage(current!),
+              onMemorize: first == null
+                  ? null
+                  : () => _push(
+                      MemorizeScreen(
+                        initialPage: _page,
+                        scope: const MemorizeScope.page(),
+                      ),
+                    ),
             ),
       body: SafeArea(
         // Mushaf dibuka dari kanan ke kiri.
@@ -356,7 +363,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
             allowImplicitScrolling: true,
             itemCount: MushafPage.totalPages,
             onPageChanged: _onPageChanged,
-            itemBuilder: (context, index) => _ReaderPage(
+            itemBuilder: (context, index) => MushafReaderPage(
               number: index + 1,
               selectedVerse: _selectedVerse ?? playing ?? _foundVerse,
               onVerseTap: _onVerseTap,
@@ -374,11 +381,13 @@ class _ReaderBar extends StatelessWidget {
     required this.onNext,
     required this.onPrevious,
     required this.onPlay,
+    required this.onMemorize,
   });
 
   final VoidCallback? onNext;
   final VoidCallback? onPrevious;
   final VoidCallback? onPlay;
+  final VoidCallback? onMemorize;
 
   @override
   Widget build(BuildContext context) {
@@ -393,125 +402,56 @@ class _ReaderBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            spacing: 32,
             children: [
-              IconButton(
-                tooltip: 'Halaman berikutnya',
-                style: turn,
-                icon: const Icon(AppIcons.caretLeft),
-                onPressed: onNext,
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 112),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.forestGreen,
+                      backgroundColor: AppColors.cream,
+                      side: const BorderSide(color: AppColors.softGold),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                    ),
+                    onPressed: onMemorize,
+                    icon: const Icon(AppIcons.graduationCap, size: 20),
+                    label: const Text('Hafalan'),
+                  ),
+                ),
               ),
-              IconButton.filled(
-                tooltip: 'Putar murottal halaman ini',
-                iconSize: 26,
-                padding: const EdgeInsets.all(12),
-                icon: const Icon(AppIcons.playFill, color: Colors.white),
-                onPressed: onPlay,
-              ),
-              IconButton(
-                tooltip: 'Halaman sebelumnya',
-                style: turn,
-                icon: const Icon(AppIcons.caretRight),
-                onPressed: onPrevious,
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: 8,
+                  children: [
+                    IconButton(
+                      tooltip: 'Halaman berikutnya',
+                      style: turn,
+                      icon: const Icon(AppIcons.caretLeft),
+                      onPressed: onNext,
+                    ),
+                    IconButton.filled(
+                      tooltip: 'Putar murottal halaman ini',
+                      iconSize: 26,
+                      padding: const EdgeInsets.all(12),
+                      icon: const Icon(AppIcons.playFill, color: Colors.white),
+                      onPressed: onPlay,
+                    ),
+                    IconButton(
+                      tooltip: 'Halaman sebelumnya',
+                      style: turn,
+                      icon: const Icon(AppIcons.caretRight),
+                      onPressed: onPrevious,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _ReaderPage extends ConsumerWidget {
-  const _ReaderPage({
-    required this.number,
-    required this.selectedVerse,
-    required this.onVerseTap,
-  });
-
-  final int number;
-  final String? selectedVerse;
-  final ValueChanged<MushafWord> onVerseTap;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    void retry() {
-      if (ref.read(surahListProvider).hasError) {
-        ref.invalidate(surahListProvider);
-      }
-      ref.invalidate(mushafPageProvider(number));
-    }
-
-    final content = ref
-        .watch(mushafPageProvider(number))
-        .when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, _) => QuranMessage(
-            icon: AppIcons.cloudSlash,
-            title: 'Halaman $number belum dapat dimuat',
-            message: error is ApiException
-                ? error.message
-                : 'Terjadi kesalahan saat menyiapkan halaman.',
-            onRetry: retry,
-          ),
-          data: (page) {
-            if (page.isEmpty) {
-              return QuranMessage(
-                icon: AppIcons.bookOpen,
-                title: 'Halaman $number belum tersedia',
-                message: 'Teks halaman ini belum ada di server Salima.',
-                onRetry: retry,
-              );
-            }
-
-            final font = ref.watch(mushafFontProvider(number)).value;
-            if (font == null) {
-              return const Center(child: CircularProgressIndicator());
-            }
-
-            return Column(
-              children: [
-                if (!page.isComplete) const _IncompleteNotice(),
-                Expanded(
-                  child: MushafPageView(
-                    page: page,
-                    font: font,
-                    selectedVerse: selectedVerse,
-                    bookmarkedVerses:
-                        ref.watch(bookmarksProvider).value?.verseKeys ??
-                        const {},
-                    onVerseTap: onVerseTap,
-                  ),
-                ),
-              ],
-            );
-          },
-        );
-
-    return MushafSheet(number: number, child: content);
-  }
-}
-
-class _IncompleteNotice extends StatelessWidget {
-  const _IncompleteNotice();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 4),
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: AppColors.softGold.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: const Text(
-        'Halaman ini belum lengkap. Sebagian ayat belum ada di server.',
-        textDirection: TextDirection.ltr,
-        style: TextStyle(fontSize: 12),
       ),
     );
   }

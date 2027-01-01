@@ -25,6 +25,25 @@ final quranAudioProvider = NotifierProvider<QuranAudioNotifier, QuranAudio?>(
   QuranAudioNotifier.new,
 );
 
+/// Murottal satu surah dari unduhan di HP. Null jika belum lengkap diunduh.
+Future<List<AyahAudio>?> downloadedRecitation(
+  Ref ref,
+  Reciter reciter,
+  int surahNumber,
+) async {
+  final downloads = await ref.read(recitationDownloadsProvider.future);
+  final item =
+      downloads.items[(reciterId: reciter.id, surahNumber: surahNumber)];
+  if (item == null || !item.isComplete) return null;
+
+  final files = await ref.read(recitationStoreProvider).playlist(item);
+  if (files == null) return null;
+  return [
+    for (final MapEntry(:key, :value) in files.entries)
+      AyahAudio(ayahNumber: key, url: value),
+  ];
+}
+
 enum QuranAudioPhase { loading, playing, paused, failed }
 
 class QuranAudio {
@@ -204,7 +223,7 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
       final reciter = await ref.read(selectedReciterProvider.future);
       final withTranslation = await ref.read(spokenTranslationProvider.future);
       final audios =
-          await _downloaded(reciter, surah) ??
+          await downloadedRecitation(ref, reciter, surah.number) ??
           await _streamed(reciter, surah, hasBasmalah: _hasBasmalah(surah));
       if (request != _request) return;
 
@@ -299,21 +318,6 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
     _withTranslation = false;
     _spoken.clear();
     await _voice.clear();
-  }
-
-  /// Null jika surah ini belum lengkap diunduh.
-  Future<List<AyahAudio>?> _downloaded(Reciter reciter, Surah surah) async {
-    final downloads = await ref.read(recitationDownloadsProvider.future);
-    final item =
-        downloads.items[(reciterId: reciter.id, surahNumber: surah.number)];
-    if (item == null || !item.isComplete) return null;
-
-    final files = await ref.read(recitationStoreProvider).playlist(item);
-    if (files == null) return null;
-    return [
-      for (final MapEntry(:key, :value) in files.entries)
-        AyahAudio(ayahNumber: key, url: value),
-    ];
   }
 
   Future<List<AyahAudio>> _streamed(
