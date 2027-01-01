@@ -31,6 +31,7 @@ class PrayerReminderPlugin(private val activity: Activity) :
                 mapOf(
                     "notifications" to reminders.notificationsAllowed,
                     "exact" to reminders.exactAllowed,
+                    "autostart" to reminders.autostartAllowed,
                 ),
             )
             "replace" -> reminders.replace(call.arguments<List<Map<String, Any>>>()!!)
@@ -50,10 +51,23 @@ class PrayerReminderPlugin(private val activity: Activity) :
             "openAlarmSettings" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 open(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
             }
+            "openAutostartSettings" -> openAutostartSettings()
             "openAppSettings" -> open(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
             else -> return result.notImplemented()
         }
         result.success(null)
+    }
+
+    private fun openAutostartSettings() = try {
+        activity.startActivity(
+            Intent().setClassName(
+                "com.miui.securitycenter",
+                "com.miui.permcenter.autostart.AutoStartManagementActivity",
+            ),
+        )
+    } catch (_: Exception) {
+        // Layar ini bukan API resmi dan bisa tidak ada di versi MIUI lain.
+        open(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
     }
 
     private fun open(action: String) =

@@ -17,15 +17,21 @@ class PrayerReminderCard extends ConsumerWidget {
     final device = ref.read(reminderDeviceProvider);
     final text = Theme.of(context).textTheme;
     final (problem, action, onAction) = switch (settings.permissions) {
-      (notifications: false, exact: _) => (
+      (notifications: false, exact: _, autostart: _) => (
         'Notifikasi Salima sedang dimatikan di HP ini.',
         'Buka pengaturan notifikasi',
         device.openNotificationSettings,
       ),
-      (notifications: _, exact: false) => (
+      (notifications: _, exact: false, autostart: _) => (
         'Pengingat bisa terlambat, karena izin alarm belum diberikan.',
         'Izinkan alarm',
         device.openAlarmSettings,
+      ),
+      (notifications: _, exact: _, autostart: false) => (
+        'Izin "Mulai otomatis" mati. Setelah HP dinyalakan ulang atau Salima '
+            'diperbarui, pengingat berhenti sampai aplikasi dibuka.',
+        'Nyalakan "Mulai otomatis"',
+        device.openAutostartSettings,
       ),
       _ => (
         null,

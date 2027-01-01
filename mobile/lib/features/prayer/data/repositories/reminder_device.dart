@@ -57,7 +57,12 @@ List<PrayerReminder> planReminders(
   return reminders;
 }
 
-typedef ReminderPermissions = ({bool notifications, bool exact});
+/// `autostart` adalah izin "Mulai otomatis" di HP Xiaomi, dan null di HP lain.
+typedef ReminderPermissions = ({
+  bool notifications,
+  bool exact,
+  bool? autostart,
+});
 
 /// Alarm dan notifikasi HP lewat `PrayerReminderPlugin.kt`.
 class ReminderDevice {
@@ -66,10 +71,11 @@ class ReminderDevice {
   /// Null di platform selain Android, yang belum didukung.
   Future<ReminderPermissions?> permissions() async {
     try {
-      final status = await _methods.invokeMapMethod<String, bool>('status');
+      final status = await _methods.invokeMapMethod<String, bool?>('status');
       return (
         notifications: status!['notifications']!,
         exact: status['exact']!,
+        autostart: status['autostart'],
       );
     } on MissingPluginException {
       return null;
@@ -94,6 +100,9 @@ class ReminderDevice {
 
   Future<void> openAlarmSettings() =>
       _methods.invokeMethod('openAlarmSettings');
+
+  Future<void> openAutostartSettings() =>
+      _methods.invokeMethod('openAutostartSettings');
 
   Future<void> openAppSettings() => _methods.invokeMethod('openAppSettings');
 }

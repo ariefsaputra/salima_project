@@ -158,14 +158,14 @@ void main() {
     });
 
     test('izin notifikasi hanya diminta sekali', () async {
-      device.granted = (notifications: false, exact: true);
+      device.granted = (notifications: false, exact: true, autostart: null);
       await open();
       await open();
       expect(device.asked, 1);
     });
 
     testWidgets('kartu menjelaskan izin yang kurang', (tester) async {
-      device.granted = (notifications: false, exact: false);
+      device.granted = (notifications: false, exact: false, autostart: null);
       await tester.pumpWidget(
         ProviderScope(
           overrides: overrides().cast(),
@@ -180,7 +180,7 @@ void main() {
       expect(device.opened, ['notifications']);
 
       // Izin diberikan di pengaturan HP, lalu pengguna kembali.
-      device.granted = (notifications: true, exact: false);
+      device.granted = (notifications: true, exact: false, autostart: null);
       for (final state in [
         AppLifecycleState.inactive,
         AppLifecycleState.resumed,
@@ -191,10 +191,21 @@ void main() {
       await tester.tap(find.text('Izinkan alarm'));
       expect(device.opened, ['notifications', 'alarm']);
 
+      device.granted = (notifications: true, exact: true, autostart: false);
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Nyalakan "Mulai otomatis"'));
+      expect(device.opened, ['notifications', 'alarm', 'autostart']);
+
       await tester.tap(find.byType(Switch));
       await tester.pumpAndSettle();
       expect(device.installed, isEmpty);
-      expect(find.text('Izinkan alarm'), findsNothing);
+      expect(find.textContaining('Mulai otomatis'), findsNothing);
     });
 
     testWidgets('diatur dari Profil, menu Pengaturan', (tester) async {
@@ -241,7 +252,11 @@ void main() {
 }
 
 class FakeReminderDevice extends ReminderDevice {
-  ReminderPermissions? granted = (notifications: true, exact: true);
+  ReminderPermissions? granted = (
+    notifications: true,
+    exact: true,
+    autostart: null,
+  );
   List<PrayerReminder>? installed;
   int asked = 0;
   final opened = <String>[];
@@ -261,6 +276,9 @@ class FakeReminderDevice extends ReminderDevice {
 
   @override
   Future<void> openAlarmSettings() async => opened.add('alarm');
+
+  @override
+  Future<void> openAutostartSettings() async => opened.add('autostart');
 
   @override
   Future<void> openAppSettings() async => opened.add('app');
