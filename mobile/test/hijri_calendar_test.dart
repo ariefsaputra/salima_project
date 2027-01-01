@@ -192,11 +192,10 @@ void main() {
     expect(find.textContaining('belum menyediakan terjemahan'), findsOneWidget);
     await close(tester);
 
-    // Tanggal tanpa tanda tetap menampilkan tanggal masehinya.
+    // Tanggal tanpa puasa atau hari raya tidak memunculkan pesan.
     await tester.tap(find.bySemanticsLabel('11, 16 Juni 2027'));
     await tester.pumpAndSettle();
-    expect(find.text('Rabu, 16 Juni 2027'), findsOneWidget);
-    expect(find.textContaining('Puasa'), findsNothing);
+    expect(find.byType(Dialog), findsNothing);
   });
 
   testWidgets('puasa tanpa tanggal tertentu ada di keterangan bulan', (
@@ -231,11 +230,18 @@ void main() {
       await tester.tap(find.byTooltip('Keterangan bulan ini'));
       await tester.pumpAndSettle();
       await close(tester);
-      await tester.ensureVisible(find.bySemanticsLabel(RegExp('^29, ')));
+      // Setiap bulan punya hari Senin bertanda, kecuali Ramadan, yang setiap
+      // harinya memunculkan pesan.
+      final day = [
+        for (var day = 20; day <= 29; day++)
+          if (month.month == 9 || calendar.eventsOn(month, day).isNotEmpty) day,
+      ].last;
+      final cell = find.bySemanticsLabel(RegExp('^$day, '));
+      await tester.ensureVisible(cell);
       await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel(RegExp('^29, ')));
+      await tester.tap(cell);
       await tester.pumpAndSettle();
-      expect(find.text('29 ${month.label}'), findsOneWidget);
+      expect(find.text('$day ${month.label}'), findsOneWidget);
       expect(tester.takeException(), isNull, reason: month.label);
     }
   });

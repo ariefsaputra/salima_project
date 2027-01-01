@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -42,7 +40,7 @@ class HijriCalendarScreen extends ConsumerWidget {
   }
 }
 
-/// Kalender memenuhi layar. Penjelasannya baru muncul saat tanggal diketuk.
+/// Penjelasan baru muncul saat tanggal yang ada puasa atau hari rayanya diketuk.
 class _Calendar extends StatefulWidget {
   const _Calendar({required this.calendar, required this.today});
 
@@ -65,23 +63,26 @@ class _CalendarState extends State<_Calendar> {
     setState(() => _index = index);
   }
 
+  /// Isi pesan sebuah tanggal. Kosong jika tidak ada yang perlu dijelaskan.
+  List<HijriEvent> _messageOf(int day) => [
+    ...widget.calendar.eventsOn(_month, day),
+    // Ramadan tidak ditandai, karena berlaku sebulan penuh.
+    for (final event in widget.calendar.eventsIn(_month))
+      if (event.kind == HijriEventKind.wajib) event,
+  ];
+
   void _showDay(int day) {
     final month = _month;
     final date = month.dateOf(day);
-    _showNotes(
+    _showMessage(
       context,
       title: '$day ${month.label}',
       subtitle: '${dayName(date)}, ${dateLabel(date)}',
-      events: [
-        ...widget.calendar.eventsOn(month, day),
-        // Ramadan tidak ditandai, karena berlaku sebulan penuh.
-        for (final event in widget.calendar.eventsIn(month))
-          if (event.kind == HijriEventKind.wajib) event,
-      ],
+      events: _messageOf(day),
     );
   }
 
-  void _showMonthNotes() => _showNotes(
+  void _showMonthNotes() => _showMessage(
     context,
     title: _month.label,
     subtitle: 'Puasa yang harinya tidak ditandai di kalender',
@@ -128,8 +129,8 @@ class _CalendarState extends State<_Calendar> {
           },
           // Daerah kosong di kalender juga dapat digeser.
           behavior: HitTestBehavior.opaque,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             child: Card(
               child: Padding(
                 padding: const EdgeInsets.all(8),
@@ -156,16 +157,15 @@ class _CalendarState extends State<_Calendar> {
                         ),
                       ),
                     const SizedBox(height: 12),
-                    Expanded(
-                      child: _MonthGrid(
-                        month: month,
-                        events: {
-                          for (var day = 1; day <= month.length; day++)
-                            day: widget.calendar.eventsOn(month, day),
-                        },
-                        today: month.dayOf(widget.today),
-                        onTap: _showDay,
-                      ),
+                    _MonthGrid(
+                      month: month,
+                      events: {
+                        for (var day = 1; day <= month.length; day++)
+                          day: widget.calendar.eventsOn(month, day),
+                      },
+                      today: month.dayOf(widget.today),
+                      onTap: (day) =>
+                          _messageOf(day).isEmpty ? null : () => _showDay(day),
                     ),
                   ],
                 ),
@@ -245,16 +245,12 @@ class _MonthGrid extends StatelessWidget {
 
   static const _days = ['Ahd', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
-  /// Tinggi baris terkecil yang masih memuat isinya.
-  static const _minRow = 60.0;
-
-  /// Di layar tinggi barisnya merenggang, kotaknya tidak ikut memanjang.
-  static const _maxCell = 82.0;
-
   final HijriMonth month;
   final Map<int, List<HijriEvent>> events;
   final int? today;
-  final ValueChanged<int> onTap;
+
+  /// Null untuk tanggal yang tidak punya pesan.
+  final VoidCallback? Function(int day) onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -285,38 +281,18 @@ class _MonthGrid extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final height = (constraints.maxHeight / rows).clamp(
-                  _minRow,
-                  double.infinity,
-                );
-                // Hanya bergulir di layar yang terlalu pendek.
-                return SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      for (var row = 0; row < rows; row++)
-                        SizedBox(
-                          height: height,
-                          child: Row(
-                            children: [
-                              for (var column = 1; column <= 7; column++)
-                                Expanded(
-                                  child: SizedBox(
-                                    height: math.min(height, _maxCell),
-                                    child: _cell(row * 7 + column - lead),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                    ],
+          for (var row = 0; row < rows; row++)
+            Row(
+              children: [
+                for (var column = 1; column <= 7; column++)
+                  Expanded(
+                    child: SizedBox(
+                      height: 56,
+                      child: _cell(row * 7 + column - lead),
+                    ),
                   ),
-                );
-              },
+              ],
             ),
-          ),
         ],
       ),
     );
@@ -329,7 +305,7 @@ class _MonthGrid extends StatelessWidget {
       date: month.dateOf(day),
       events: events[day]!,
       isToday: day == today,
-      onTap: () => onTap(day),
+      onTap: onTap(day),
     );
   }
 }
@@ -347,7 +323,7 @@ class _DayCell extends StatelessWidget {
   final DateTime date;
   final List<HijriEvent> events;
   final bool isToday;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -356,7 +332,9 @@ class _DayCell extends StatelessWidget {
     final highlighted = events.any((event) => event.days.isNotEmpty);
 
     return Semantics(
-      button: true,
+      // Tanpa ini, tanggal yang tidak dapat diketuk dibaca menyatu.
+      container: true,
+      button: onTap != null,
       label: [
         '$day',
         dateLabel(date),
@@ -386,7 +364,7 @@ class _DayCell extends StatelessWidget {
                   softWrap: false,
                   style: TextStyle(
                     fontFamily: AppTypography.headingFont,
-                    fontSize: 21,
+                    fontSize: 16,
                     height: 1.2,
                     fontWeight: FontWeight.w700,
                     color: isToday ? Colors.white : AppColors.textPrimary,
@@ -420,8 +398,8 @@ class _DayCell extends StatelessWidget {
   }
 }
 
-/// Penjelasan dari bawah layar, berisi puasa atau hari raya dan hadisnya.
-void _showNotes(
+/// Pesan kecil di atas kalender, berisi puasa atau hari raya dan hadisnya.
+void _showMessage(
   BuildContext context, {
   required String title,
   required String subtitle,
@@ -430,38 +408,67 @@ void _showNotes(
 }) {
   final text = Theme.of(context).textTheme;
 
-  showModalBottomSheet<void>(
+  showDialog<void>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    useSafeArea: true,
-    builder: (_) => SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(title, style: text.titleLarge),
-            const SizedBox(height: 2),
-            Text(subtitle, style: text.bodySmall),
-            for (final event in events) ...[
-              const Divider(height: 28),
-              Text(
-                event.title,
-                style: text.titleMedium?.copyWith(color: _colorOf(event.kind)),
+    builder: (context) => Dialog(
+      backgroundColor: AppColors.surface,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 360),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 8, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: Text(title, style: text.labelLarge)),
+                  IconButton(
+                    tooltip: 'Tutup',
+                    icon: const Icon(AppIcons.x, size: 20),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
               ),
-              const SizedBox(height: 4),
-              Text(
-                [?event.when, event.note].join('. '),
-                style: text.bodyMedium,
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(subtitle, style: text.bodySmall),
+                    for (final event in events) ...[
+                      const SizedBox(height: 14),
+                      Text(
+                        event.title,
+                        style: text.titleMedium?.copyWith(
+                          color: _colorOf(event.kind),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        [?event.when, event.note].join('. '),
+                        style: text.bodyMedium,
+                      ),
+                      for (final hadith in event.hadiths) HadithSource(hadith),
+                    ],
+                    if (footer != null) ...[
+                      const Divider(height: 24),
+                      Text(
+                        footer,
+                        style: text.bodySmall?.copyWith(height: 1.5),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                  ],
+                ),
               ),
-              for (final hadith in event.hadiths) HadithSource(hadith),
             ],
-            if (footer != null) ...[
-              const Divider(height: 28),
-              Text(footer, style: text.bodySmall?.copyWith(height: 1.5)),
-            ],
-          ],
+          ),
         ),
       ),
     ),

@@ -103,7 +103,13 @@ QATADAH = {
     "attribution": "HR. Abu Daud, Nasa'i, dan Ibnu Majah",
 }
 
-ATTRIBUTIONS = {"رواه مسلم": "HR. Muslim", "متفق عليه": "Muttafaq 'alaih"}
+# Sebutan singkat, agar muat di pesan kecil.
+ATTRIBUTIONS = {
+    "رواه مسلم": "HR. Muslim",
+    "متفق عليه": "Muttafaq 'alaih",
+    "رواه الترمذي والنسائي وابن ماجه وأحمد":
+        "HR. Tirmizi, Nasa'i, Ibnu Majah, dan Ahmad",
+}
 
 
 def crescent_visible(day):
@@ -183,8 +189,7 @@ def hadiths():
             "arabic": source["hadeeth"].strip(),
             "translation": translated and translated["hadeeth"].strip(),
             "grade": translated["grade"] if translated else "Sahih",
-            "attribution": translated["attribution"] if translated
-            else ATTRIBUTIONS[source["attribution"]],
+            "attribution": ATTRIBUTIONS[source["attribution"]],
         }
     return result
 
