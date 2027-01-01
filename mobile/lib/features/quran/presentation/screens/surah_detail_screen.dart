@@ -4,9 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
-import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/app_radius.dart';
 import '../../../../core/widgets/number_badge.dart';
-import '../../../../core/widgets/ornament_frame.dart';
 import '../../../tafsir/presentation/tafsir_verse_screen.dart';
 import '../../data/models/quran_ayah.dart';
 import '../../data/models/surah.dart';
@@ -16,10 +15,11 @@ import '../providers/quran_provider.dart';
 import '../providers/translation_provider.dart';
 import '../widgets/ayah_with_translation.dart';
 import '../widgets/bookmark_button.dart';
-import '../widgets/mushaf_page_view.dart';
+import '../widgets/mushaf_ornaments.dart';
 import '../widgets/quran_audio_bar.dart';
 import '../widgets/quran_message.dart';
 import '../widgets/recitation_download_button.dart';
+import '../widgets/surah_heading.dart';
 import '../widgets/translation_credit.dart';
 import '../widgets/word_by_word_ayah.dart';
 import 'quran_reader_screen.dart';
@@ -81,9 +81,8 @@ class SurahDetailScreen extends ConsumerWidget {
                 : ListView.separated(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
                     itemCount: surah.numberOfAyahs + 1,
-                    separatorBuilder: (_, index) => index == 0
-                        ? const SizedBox(height: 8)
-                        : const Divider(height: 1),
+                    separatorBuilder: (_, index) =>
+                        SizedBox(height: index == 0 ? 16 : 12),
                     itemBuilder: (context, index) => index == 0
                         ? _SurahIntro(surah: surah)
                         : _AyahItem(
@@ -111,51 +110,7 @@ class _SurahIntro extends StatelessWidget {
 
     return Column(
       children: [
-        OrnamentFrame(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(28, 16, 28, 18),
-            child: Column(
-              children: [
-                Text(
-                  surah.nameArabic,
-                  textDirection: TextDirection.rtl,
-                  style: const TextStyle(
-                    fontFamily: AppTypography.arabicFont,
-                    fontSize: 30,
-                    color: AppColors.forestGreen,
-                  ),
-                ),
-                if (surah.translation.isNotEmpty)
-                  Text(surah.translation, style: text.titleMedium),
-                const SizedBox(height: 4),
-                SizedBox(
-                  width: double.infinity,
-                  child: Text(
-                    [
-                      if (surah.revelation.isNotEmpty) surah.revelation,
-                      '${surah.numberOfAyahs} Ayat',
-                    ].join(' · '),
-                    textAlign: TextAlign.center,
-                    style: text.bodyMedium,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        // Basmalah Al-Fatihah adalah ayat 1, dan At-Taubah tanpa basmalah.
-        if (surah.number != 1 && surah.number != 9) ...[
-          const SizedBox(height: 20),
-          const Text(
-            MushafPageView.basmalah,
-            textDirection: TextDirection.rtl,
-            style: TextStyle(
-              fontFamily: MushafFont.uthmani,
-              fontSize: 26,
-              color: AppColors.textPrimary,
-            ),
-          ),
-        ],
+        SurahHeading(surah: surah),
         const SizedBox(height: 16),
         Consumer(
           builder: (context, ref, _) => Wrap(
@@ -173,7 +128,11 @@ class _SurahIntro extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        const TranslationCredit(),
+        const DefaultTextStyle(
+          style: TextStyle(),
+          textAlign: TextAlign.center,
+          child: TranslationCredit(),
+        ),
         Consumer(
           builder: (context, ref, _) =>
               ref.watch(translationViewProvider).value ==
@@ -231,78 +190,105 @@ class _AyahItemState extends ConsumerState<_AyahItem> {
       if (current) _scrollHere();
     });
 
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+    final isPlaying = ref.watch(isCurrent);
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: ref.watch(isCurrent) ? AppColors.cream : null,
-        borderRadius: BorderRadius.circular(12),
+        color: isPlaying ? AppColors.cream : MushafColors.paper,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
+      // Digambar di atas isi, supaya garisnya tidak tertutup kepala kartu.
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: MushafColors.gold.withValues(alpha: 0.4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Semantics(
-                label: 'Ayat $ayahNumber',
-                excludeSemantics: true,
-                child: NumberBadge(ayahNumber, color: AppColors.softGold),
+          ColoredBox(
+            color: AppColors.sage.withValues(alpha: 0.16),
+            // Supaya riak sentuhan tombol tidak tertutup latar kartu.
+            child: Material(
+              type: MaterialType.transparency,
+              child: Padding(
+                padding: const EdgeInsets.only(left: 12, right: 4),
+                child: Row(
+                  children: [
+                    Semantics(
+                      label: 'Ayat $ayahNumber',
+                      excludeSemantics: true,
+                      child: NumberBadge(ayahNumber, color: MushafColors.gold),
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      tooltip: 'Putar dari ayat $ayahNumber',
+                      icon: const Icon(AppIcons.play, size: 20),
+                      onPressed: () => ref
+                          .read(quranAudioProvider.notifier)
+                          .playFrom(widget.surah, ayahNumber),
+                    ),
+                    IconButton(
+                      tooltip: 'Tafsir ayat $ayahNumber',
+                      icon: const Icon(AppIcons.tafsir, size: 20),
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => TafsirVerseScreen(
+                            surah: widget.surah,
+                            ayahNumber: ayahNumber,
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (ayah.value case final value?) ...[
+                      BookmarkButton(
+                        surahNumber: surahNumber,
+                        ayahNumber: ayahNumber,
+                        pageNumber: value.pageNumber,
+                      ),
+                      IconButton(
+                        tooltip: 'Buka ayat $ayahNumber di mushaf',
+                        icon: const Icon(AppIcons.bookOpenText, size: 20),
+                        onPressed: () => widget.onOpenMushaf(value),
+                      ),
+                    ],
+                  ],
+                ),
               ),
-              const Spacer(),
-              IconButton(
-                tooltip: 'Putar dari ayat $ayahNumber',
-                icon: const Icon(AppIcons.play, size: 20),
-                onPressed: () => ref
-                    .read(quranAudioProvider.notifier)
-                    .playFrom(widget.surah, ayahNumber),
-              ),
-              IconButton(
-                tooltip: 'Tafsir ayat $ayahNumber',
-                icon: const Icon(AppIcons.tafsir, size: 20),
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => TafsirVerseScreen(
-                      surah: widget.surah,
-                      ayahNumber: ayahNumber,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: ayah.when(
+                // Tinggi tetap, supaya gulir cepat tidak meminta banyak bagian.
+                loading: () => const [SizedBox(height: 120)],
+                error: (_, _) => [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: () => ref.invalidate(
+                        surahChunkProvider((
+                          surahNumber,
+                          ayahChunk(ayahNumber),
+                        )),
+                      ),
+                      icon: const Icon(AppIcons.arrowClockwise),
+                      label: const Text('Ayat gagal dimuat. Coba lagi'),
                     ),
                   ),
-                ),
+                ],
+                data: (value) => value == null
+                    ? [Text('Ayat ini belum tersedia.', style: text.bodySmall)]
+                    : ref.watch(translationViewProvider).value ==
+                          TranslationView.perWord
+                    ? [WordByWordAyah(ayah: value)]
+                    : [AyahWithTranslation(ayah: value)],
               ),
-              if (ayah.value case final value?) ...[
-                BookmarkButton(
-                  surahNumber: surahNumber,
-                  ayahNumber: ayahNumber,
-                  pageNumber: value.pageNumber,
-                ),
-                IconButton(
-                  tooltip: 'Buka ayat $ayahNumber di mushaf',
-                  icon: const Icon(AppIcons.bookOpenText, size: 20),
-                  onPressed: () => widget.onOpenMushaf(value),
-                ),
-              ],
-            ],
-          ),
-          ...ayah.when(
-            // Tinggi tetap, supaya gulir cepat tidak meminta banyak bagian.
-            loading: () => const [SizedBox(height: 120)],
-            error: (_, _) => [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: () => ref.invalidate(
-                    surahChunkProvider((surahNumber, ayahChunk(ayahNumber))),
-                  ),
-                  icon: const Icon(AppIcons.arrowClockwise),
-                  label: const Text('Ayat gagal dimuat. Coba lagi'),
-                ),
-              ),
-            ],
-            data: (value) => value == null
-                ? [Text('Ayat ini belum tersedia.', style: text.bodySmall)]
-                : ref.watch(translationViewProvider).value ==
-                      TranslationView.perWord
-                ? [WordByWordAyah(ayah: value)]
-                : [AyahWithTranslation(ayah: value)],
+            ),
           ),
         ],
       ),

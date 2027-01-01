@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../data/models/quran_ayah.dart';
 import '../../data/models/word_meaning.dart';
@@ -9,10 +8,10 @@ import '../../data/repositories/quran_repository.dart';
 import '../providers/quran_provider.dart';
 import '../providers/translation_provider.dart';
 import 'ayah_with_translation.dart';
-import 'mushaf_page_view.dart';
+import 'uthmani_text.dart';
 
-/// Teks ayat dengan arti di bawah setiap kata. Jika artinya tidak dapat dimuat,
-/// ayat tetap tampil dengan terjemahan biasa.
+/// Teks ayat dengan arti di bawah setiap kata, lalu terjemahan ayatnya. Jika
+/// arti per kata tidak dapat dimuat, ayat tampil seperti biasa.
 class WordByWordAyah extends ConsumerWidget {
   const WordByWordAyah({super.key, required this.ayah});
 
@@ -60,7 +59,6 @@ class WordByWordAyah extends ConsumerWidget {
     }
 
     final isAnyHidden = meanings?.any((word) => word.isHidden) ?? false;
-    final isAnyMissing = meanings?.any((word) => word.text == null) ?? false;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -72,10 +70,9 @@ class WordByWordAyah extends ConsumerWidget {
           children: [
             for (var index = 0; index < wordsCount; index++)
               _Word(
+                text: ayah.words[index],
                 // Penanda nomor ayat tidak boleh terpisah ke baris sendiri.
-                text: index == wordsCount - 1
-                    ? '${ayah.words[index]} ${ayah.words.last}'
-                    : ayah.words[index],
+                ayahNumber: index == wordsCount - 1 ? ayah.words.last : null,
                 meaning: meanings?[index],
               ),
           ],
@@ -90,9 +87,9 @@ class WordByWordAyah extends ConsumerWidget {
             style: text.bodySmall,
           ),
         ],
-        // Supaya ayat yang artinya tidak lengkap tetap dapat dipahami.
-        if (isAnyMissing && ayah.translation.isNotEmpty) ...[
-          const SizedBox(height: 6),
+        // Susunannya sama dengan tampilan per ayat.
+        if (ayah.translation.isNotEmpty) ...[
+          SizedBox(height: isAnyHidden ? 6 : 16),
           Text(ayah.translation, style: text.bodyMedium),
         ],
       ],
@@ -101,9 +98,14 @@ class WordByWordAyah extends ConsumerWidget {
 }
 
 class _Word extends StatelessWidget {
-  const _Word({required this.text, required this.meaning});
+  const _Word({
+    required this.text,
+    required this.ayahNumber,
+    required this.meaning,
+  });
 
   final String text;
+  final String? ayahNumber;
 
   /// Null selama dimuat.
   final WordMeaning? meaning;
@@ -114,16 +116,7 @@ class _Word extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            text,
-            textDirection: TextDirection.rtl,
-            style: const TextStyle(
-              fontFamily: MushafFont.uthmani,
-              fontSize: 26,
-              height: 1.8,
-              color: AppColors.textPrimary,
-            ),
-          ),
+          UthmaniText(text, ayahNumber: ayahNumber, height: 1.8),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 120),
             child: Text(

@@ -122,7 +122,8 @@ void main() {
     expect(find.text('بِسۡمِ'), findsOneWidget);
     expect(find.text('dengan nama'), findsOneWidget);
     expect(find.textContaining('Arti per kata: Quran Foundation'), findsOne);
-    expect(find.textContaining('Dengan menyebut'), findsNothing);
+    // Terjemahan ayat tetap di bawahnya, seperti pada tampilan per ayat.
+    expect(find.textContaining('Dengan menyebut'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -145,13 +146,16 @@ void main() {
     sendMeanings();
     await choosePerWord(tester);
     await open(tester, SurahDetailScreen(surah: fatihah));
-    await tester.drag(find.byType(ListView), const Offset(0, -400));
-    await tester.pumpAndSettle();
 
     // Teks Arab 1:3 tetap satu baris utuh dengan terjemahan ayatnya.
     final verse = ((backend.chapterVerses['1'] as List)[2] as Map);
     final words = (verse['words'] as List).cast<Map<String, dynamic>>();
     final text = words.map((word) => word['text_qpc_hafs']).join(' ');
+    await tester.scrollUntilVisible(
+      find.text(text),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text(text), findsOneWidget);
   });
 

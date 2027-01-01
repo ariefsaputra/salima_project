@@ -6,6 +6,7 @@ import '../../data/models/surah.dart';
 import '../providers/recitation_download_provider.dart';
 import '../providers/reciter_provider.dart';
 import '../screens/recitation_downloads_screen.dart';
+import 'mushaf_ornaments.dart';
 
 /// Mengunduh surah ini dari qari yang sedang dipilih.
 class RecitationDownloadButton extends ConsumerWidget {
@@ -57,6 +58,10 @@ class RecitationDownloadButton extends ConsumerWidget {
     };
 
     return OutlinedButton.icon(
+      style: OutlinedButton.styleFrom(
+        backgroundColor: MushafColors.paper,
+        side: const BorderSide(color: MushafColors.gold),
+      ),
       onPressed: onPressed,
       icon: Icon(icon, size: 18),
       label: Text(label),
