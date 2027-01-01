@@ -11,6 +11,7 @@ import '../../../../core/widgets/pressable_card.dart';
 import '../../../about/about_screen.dart';
 import '../../../dzikir/presentation/dzikir_screen.dart';
 import '../../../dzikir/presentation/tasbih_screen.dart';
+import '../../../hijri/hijri_calendar_screen.dart';
 import '../../../prayer/presentation/screens/prayer_schedule_screen.dart';
 import '../../../qibla/qibla_screen.dart';
 import '../../../quran/presentation/providers/bookmark_provider.dart';
@@ -63,9 +64,10 @@ class QuickAccessGrid extends ConsumerWidget {
         label: 'Dzikir & Doa',
         onTap: () => push(const DzikirScreen()),
       ),
-      const _QuickAccessTile(
+      _QuickAccessTile(
         icon: AppIcons.calendarDots,
         label: 'Kalender Hijriah',
+        onTap: () => push(const HijriCalendarScreen()),
       ),
       const _QuickAccessTile(
         icon: AppIcons.graduationCap,

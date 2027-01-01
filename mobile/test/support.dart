@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:salima/core/account/google_identity.dart';
@@ -164,7 +165,14 @@ class FakeBackend implements HttpClientAdapter {
       _signedOut[token] = accounts.remove(token)!;
       return (200, {'success': true, 'data': null});
     }
-    if (!options.path.startsWith('/me/') && options.path != '/auth/logout') {
+    if (options.path == '/me' && accounts.containsKey(token)) {
+      assert(options.method == 'DELETE');
+      accounts.remove(token);
+      lastReads.remove(token);
+      googleAccounts.removeWhere((_, owner) => owner == token);
+      return (200, {'success': true, 'data': null});
+    }
+    if (!options.path.startsWith('/me') && options.path != '/auth/logout') {
       return null;
     }
 
@@ -213,7 +221,9 @@ class FakeBackend implements HttpClientAdapter {
       ...?guest,
       if (known != null) ...?(accounts.remove(known) ?? _signedOut[known]),
     };
-    if (lastReads[known] ?? lastReads[guestToken] case final position?) {
+    // Akun tamu dilebur ke akun Google, jadi tidak ada posisi yang tertinggal.
+    final guestPosition = lastReads.remove(guestToken);
+    if (lastReads[known] ?? guestPosition case final position?) {
       lastReads[token] = position;
     }
     googleAccounts[idToken] = token;
@@ -655,16 +665,18 @@ class FakeTranslationVoice extends TranslationVoice {
 /// Pilihan akun Google tiruan.
 class FakeGoogleIdentity extends GoogleIdentity {
   String? idToken = 'id-budi';
+  Uint8List? photo;
   final clientIds = <String>[];
 
   /// Dipanggil saat pilihan akun terbuka.
   Future<void> Function()? whileChoosing;
 
   @override
-  Future<String> requestIdToken(String clientId) async {
+  Future<GoogleLogin> requestLogin(String clientId) async {
     clientIds.add(clientId);
     await whileChoosing?.call();
-    return idToken ?? (throw const ApiException('Login Google dibatalkan.'));
+    if (idToken case final token?) return (idToken: token, photo: photo);
+    throw const ApiException('Login Google dibatalkan.');
   }
 }
 

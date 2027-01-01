@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/account/account_repository.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/widgets/menu_card.dart';
 import '../about/about_screen.dart';
@@ -10,6 +9,7 @@ import '../quran/presentation/providers/bookmark_provider.dart';
 import '../quran/presentation/screens/bookmark_list_screen.dart';
 import '../settings/settings_screen.dart';
 import 'account_controller.dart';
+import 'account_photo.dart';
 import 'google_sign_in_button.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -20,7 +20,8 @@ class ProfileScreen extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final bookmarks = ref.watch(bookmarksProvider).value?.items.length ?? 0;
 
-    final google = ref.watch(accountProvider).value?.google;
+    final account = ref.watch(accountProvider).value;
+    final google = account?.google;
     final busy = ref.watch(accountControllerProvider);
 
     void push(Widget screen) =>
@@ -33,15 +34,7 @@ class ProfileScreen extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const CircleAvatar(
-                radius: 32,
-                backgroundColor: AppColors.sage,
-                child: Icon(
-                  AppIcons.userFill,
-                  size: 44,
-                  color: AppColors.forestGreen,
-                ),
-              ),
+              const AccountAvatar(),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -97,10 +90,29 @@ class ProfileScreen extends ConsumerWidget {
               icon: AppIcons.signOut,
               title: 'Keluar',
               subtitle: busy
-                  ? 'Sedang keluar…'
+                  ? 'Mohon tunggu…'
                   : 'Kembali memakai Salima sebagai tamu',
               onTap: busy ? null : () => _signOut(context, ref),
             ),
+          // Tamu baru punya data di server setelah akun tamunya dibuat.
+          // Sengaja bukan kartu menu dan diberi jarak, supaya tidak tertekan
+          // saat ingin memilih menu lain.
+          if (account != null) ...[
+            const SizedBox(height: 32),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.error,
+                foregroundColor: Theme.of(context).colorScheme.onError,
+                minimumSize: const Size(double.infinity, 52),
+                shape: const StadiumBorder(),
+              ),
+              onPressed: busy
+                  ? null
+                  : () => _deleteAccount(context, ref, google),
+              icon: const Icon(AppIcons.trash, size: 20),
+              label: Text(google == null ? 'Hapus data tamu' : 'Hapus akun'),
+            ),
+          ],
         ],
       ),
     );
@@ -132,6 +144,50 @@ class ProfileScreen extends ConsumerWidget {
     await reportAccountAction(context, () async {
       await ref.read(accountControllerProvider.notifier).signOut();
       return 'Anda sudah keluar.';
+    });
+  }
+
+  Future<void> _deleteAccount(
+    BuildContext context,
+    WidgetRef ref,
+    GoogleProfile? google,
+  ) async {
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(google == null ? 'Hapus data tamu?' : 'Hapus akun Salima?'),
+        content: Text(
+          google == null
+              ? 'Bookmark dan Terakhir Dibaca dihapus dari HP ini dan dari '
+                    'server Salima. Data ini tidak bisa dikembalikan.'
+              : 'Akun ${google.email ?? google.name}, Bookmark, dan Terakhir '
+                    'Dibaca dihapus dari HP ini dan dari server Salima. Data '
+                    'ini tidak bisa dikembalikan.\n\n'
+                    'Akun Google Anda sendiri tidak terhapus.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Ya, hapus'),
+          ),
+        ],
+      ),
+    );
+    if (sure != true || !context.mounted) return;
+
+    await reportAccountAction(context, () async {
+      await ref.read(accountControllerProvider.notifier).deleteAccount();
+      return google == null
+          ? 'Data tamu sudah dihapus.'
+          : 'Akun Salima sudah dihapus.';
     });
   }
 }

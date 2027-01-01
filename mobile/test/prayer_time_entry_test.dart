@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:salima/features/prayer/data/models/prayer_time_entry.dart';
-import 'package:salima/features/prayer/presentation/providers/hijri_date_provider.dart';
 
 void main() {
   const schedule = [
@@ -26,19 +25,5 @@ void main() {
     expect(remainingLabel(const Duration(minutes: 42)), '42 menit lagi');
     expect(remainingLabel(const Duration(minutes: 60)), '1 jam lagi');
     expect(remainingLabel(const Duration(minutes: 65)), '1 jam 5 menit lagi');
-  });
-
-  test('tanggal hijriah', () {
-    expect(
-      parseHijriDate({
-        'status': true,
-        'data': {
-          'hijr': {'day': 20, 'monthName': 'Rajab', 'year': 1448},
-        },
-      }),
-      '20 Rajab 1448 H',
-    );
-    expect(parseHijriDate({'status': false}), isNull);
-    expect(parseHijriDate(null), isNull);
   });
 }

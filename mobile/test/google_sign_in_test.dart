@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_sign_in/google_sign_in.dart'
@@ -80,6 +82,37 @@ void main() {
     ]) {
       expect(message(cancelled), 'Login Google dibatalkan.');
     }
+  });
+
+  test('foto hanya diambil dari Google, dengan ukuran untuk Profil', () {
+    expect(
+      GoogleIdentity.photoUri(
+        'https://lh3.googleusercontent.com/a/abc=s96-c',
+      ).toString(),
+      'https://lh3.googleusercontent.com/a/abc=s192-c',
+    );
+    for (final url in [
+      null,
+      '',
+      'http://lh3.googleusercontent.com/a/abc=s96-c',
+      'https://googleusercontent.com.contoh.test/a/abc=s96-c',
+    ]) {
+      expect(GoogleIdentity.photoUri(url), isNull);
+    }
+  });
+
+  test('foto Google tersimpan di HP sampai akun keluar', () async {
+    final photo = google.photo = Uint8List.fromList([1, 2, 3]);
+    final app = await open();
+    await controllerOf(app).signIn();
+    app.dispose();
+
+    final reopened = await open();
+    expect((await reopened.read(accountProvider.future))!.photo, photo);
+
+    await controllerOf(reopened).signOut();
+    expect((await reopened.read(accountProvider.future))?.photo, isNull);
+    expect(secure.values, isEmpty);
   });
 
   test('data tamu ikut pindah ke akun Google', () async {
@@ -202,6 +235,98 @@ void main() {
       throwsA(isA<ApiException>()),
     );
     expect(await nameIn(app), 'Budi');
+    expect(bookmarksIn(app), {'1:1'});
+  });
+
+  test('hapus akun mengosongkan server dan HP', () async {
+    final app = await open();
+    await app.read(bookmarksProvider.notifier).add(1, 1);
+    await app.read(lastReadProvider.notifier).save(position(3));
+    await controllerOf(app).signIn();
+
+    await controllerOf(app).deleteAccount();
+    await app.read(bookmarksProvider.notifier).sync();
+    await app.read(lastReadProvider.notifier).sync();
+
+    expect(await nameIn(app), isNull);
+    expect(bookmarksIn(app), isEmpty);
+    expect(app.read(lastReadProvider).requireValue, isNull);
+    expect(backend.accounts, isEmpty);
+    expect(backend.lastReads, isEmpty);
+    expect(secure.values, isEmpty);
+
+    // Masuk lagi membuka akun baru yang kosong.
+    await controllerOf(app).signIn();
+    expect(bookmarksIn(app), isEmpty);
+    expect(app.read(lastReadProvider).requireValue, isNull);
+  });
+
+  test(
+    'sinkronisasi yang sedang berjalan tidak bocor saat hapus akun',
+    () async {
+      final app = await open();
+      await app.read(bookmarksProvider.notifier).add(1, 1);
+      await app.read(lastReadProvider.notifier).save(position(3));
+      await controllerOf(app).signIn();
+
+      backend.beforeSyncReply = () async {
+        backend.beforeSyncReply = null;
+        await controllerOf(app).deleteAccount();
+      };
+      await app.read(bookmarksProvider.notifier).sync();
+      await app.read(lastReadProvider.notifier).sync();
+
+      expect(bookmarksIn(app), isEmpty);
+      expect(app.read(lastReadProvider).requireValue, isNull);
+      expect(backend.accounts, isEmpty);
+    },
+  );
+
+  test('tamu dapat menghapus datanya', () async {
+    final app = await open();
+    await app.read(bookmarksProvider.notifier).add(1, 1);
+    await app.read(bookmarksProvider.notifier).sync();
+    expect(backend.accounts, hasLength(1));
+
+    await controllerOf(app).deleteAccount();
+
+    expect(backend.accounts, isEmpty);
+    expect(bookmarksIn(app), isEmpty);
+    expect(secure.values, isEmpty);
+  });
+
+  test('hapus akun yang gagal tidak mengubah isi HP', () async {
+    final app = await open();
+    await app.read(bookmarksProvider.notifier).add(1, 1);
+    await controllerOf(app).signIn();
+
+    backend.offline = true;
+    await expectLater(
+      controllerOf(app).deleteAccount(),
+      throwsA(isA<ApiException>()),
+    );
+    expect(await nameIn(app), 'Budi');
+    expect(bookmarksIn(app), {'1:1'});
+    expect(app.read(accountControllerProvider), isFalse);
+  });
+
+  test('sesi berakhir tidak dilaporkan sebagai akun terhapus', () async {
+    final app = await open();
+    await app.read(bookmarksProvider.notifier).add(1, 1);
+    await controllerOf(app).signIn();
+
+    backend.accounts.clear();
+    await expectLater(
+      controllerOf(app).deleteAccount(),
+      throwsA(
+        isA<ApiException>().having(
+          (error) => error.message,
+          'message',
+          contains('Masuk lagi'),
+        ),
+      ),
+    );
+    expect(await nameIn(app), isNull);
     expect(bookmarksIn(app), {'1:1'});
   });
 

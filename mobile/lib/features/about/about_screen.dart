@@ -9,7 +9,7 @@ class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
   /// Samakan dengan `version` di pubspec.yaml; ada tes yang memeriksanya.
-  static const version = '1.0.0-beta.10';
+  static const version = '1.0.0-beta.12';
 
   static const _sources = [
     (
@@ -58,10 +58,15 @@ class AboutScreen extends StatelessWidget {
     ),
     (
       AppIcons.mosque,
-      'Jadwal salat dan tanggal hijriah',
-      'Disediakan oleh MyQuran (api.myquran.com). Tanggal hijriah memakai '
-          'hitungan kalender Ummul Qura dan dapat berbeda dari ketetapan '
-          'Kementerian Agama.',
+      'Jadwal salat',
+      'Disediakan oleh MyQuran (api.myquran.com).',
+    ),
+    (
+      AppIcons.calendarDots,
+      'Kalender hijriah',
+      'Dihitung dengan kriteria MABIMS yang dipakai Kementerian Agama, dan '
+          'dapat berbeda sehari dari hasil sidang isbat. Hadis tentang puasa '
+          'dari HadeethEnc.com, tanpa perubahan.',
     ),
     (
       AppIcons.handsPraying,

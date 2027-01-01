@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -24,7 +25,12 @@ final accountProvider = FutureProvider<Account?>((ref) {
 });
 
 class Account {
-  const Account({required this.key, required this.token, this.google});
+  const Account({
+    required this.key,
+    required this.token,
+    this.google,
+    this.photo,
+  });
 
   /// Penanda akun ini di HP. Bukan id dari server, karena id yang sama bisa
   /// muncul lagi untuk akun lain setelah database server dibuat ulang.
@@ -34,11 +40,16 @@ class Account {
   /// Null untuk akun tamu.
   final GoogleProfile? google;
 
+  /// Foto akun Google. Disimpan bersama akunnya, supaya tampil tanpa internet
+  /// dan ikut terhapus saat akun keluar atau dihapus. Tidak dikirim ke server.
+  final Uint8List? photo;
+
   Map<String, dynamic> toJson() => {
     'key': key,
     'token': token,
     if (google case final google?)
       'google': {'name': google.name, 'email': google.email},
+    if (photo case final photo?) 'photo': base64Encode(photo),
   };
 
   factory Account.fromJson(Map<String, dynamic> json) => Account(
@@ -49,6 +60,10 @@ class Account {
         name: name,
         email: email,
       ),
+      _ => null,
+    },
+    photo: switch (json['photo']) {
+      final String photo => base64Decode(photo),
       _ => null,
     },
   );
@@ -111,16 +126,18 @@ class AccountRepository {
 
   /// Menukar [idToken] dari Google dengan akun Salima. Data tamu di server ikut
   /// pindah ke akun itu.
-  Future<Account> signInWithGoogle(String idToken) => _inTurn(() async {
-    final guest = await _read();
-    return _save(
-      await _api.post(
-        '/auth/google',
-        token: guest?.token,
-        body: {'id_token': idToken},
-      ),
-    );
-  });
+  Future<Account> signInWithGoogle(String idToken, {Uint8List? photo}) =>
+      _inTurn(() async {
+        final guest = await _read();
+        return _save(
+          await _api.post(
+            '/auth/google',
+            token: guest?.token,
+            body: {'id_token': idToken},
+          ),
+          photo: photo,
+        );
+      });
 
   /// Keluar dari akun Google di HP ini. [clearData] dijalankan sebelum
   /// penyimpan data lain sempat membuat akun tamu baru dan mengirim data
@@ -139,7 +156,32 @@ class AccountRepository {
     await _delete();
   });
 
-  Future<Account> _save(Map<String, dynamic> json) async {
+  /// Menghapus akun ini beserta datanya di server, lalu [clearData] di HP.
+  /// Jika server gagal menghapus, isi HP tidak diubah.
+  Future<void> deleteAccount(Future<void> Function() clearData) => _inTurn(
+    () async {
+      final account = await _read();
+      if (account == null) return;
+
+      try {
+        await _api.delete('/me', token: account.token);
+      } on ApiException catch (error) {
+        if (error.statusCode != 401) rethrow;
+        // Token tamu hanya hilang bersama akunnya. Akun Google bisa saja masih
+        // ada di server, jadi jangan dilaporkan sudah terhapus.
+        if (account.google != null) {
+          await _delete();
+          throw const ApiException(
+            'Sesi akun Google sudah berakhir. Masuk lagi, lalu hapus akun.',
+          );
+        }
+      }
+      await clearData();
+      await _delete();
+    },
+  );
+
+  Future<Account> _save(Map<String, dynamic> json, {Uint8List? photo}) async {
     final data = json['data'];
     final token = data is Map ? data['token'] : null;
     if (token is! String) {
@@ -160,6 +202,7 @@ class AccountRepository {
           (name: name, email: email),
         _ => null,
       },
+      photo: photo,
     );
     _changes.add(null);
     await _store.write(_storageKey, jsonEncode(account.toJson()));
