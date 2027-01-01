@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\Auth\GoogleController;
 use App\Http\Controllers\Api\V1\Auth\GuestController;
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
+use App\Http\Controllers\Api\V1\Me\AccountController;
 use App\Http\Controllers\Api\V1\Me\BookmarkController;
 use App\Http\Controllers\Api\V1\Me\LastReadController;
 use App\Http\Controllers\Api\V1\Quran\AudioController;
@@ -44,6 +45,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::post('/auth/logout', LogoutController::class)
         ->middleware(['auth:sanctum', 'throttle:me'])
         ->name('auth.logout');
+
+    Route::delete('/me', [AccountController::class, 'destroy'])
+        ->middleware(['auth:sanctum', 'throttle:me'])
+        ->name('me.destroy');
 
     // Data milik pengguna
     Route::prefix('me/quran')->name('me.quran.')->middleware(['auth:sanctum', 'throttle:me'])->group(function () {

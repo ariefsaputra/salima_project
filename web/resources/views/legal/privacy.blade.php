@@ -104,20 +104,28 @@
 
 <h2 id="hapus-akun">Penyimpanan dan penghapusan data</h2>
 <p>
-    Data akun, bookmark, dan terakhir dibaca disimpan sampai Anda meminta
-    penghapusan. Keluar dari akun menghapus bookmark dan terakhir dibaca dari HP,
-    tetapi tidak menghapusnya dari server.
+    Data akun, bookmark, dan terakhir dibaca disimpan sampai Anda menghapus akun.
+    Keluar dari akun menghapus bookmark dan terakhir dibaca dari HP, tetapi tidak
+    menghapusnya dari server.
 </p>
 <p>
-    Untuk menghapus akun Salima beserta semua datanya di server, kirim email ke
+    Mulai versi 1.0.0-beta.11, Anda dapat menghapus akun sendiri di aplikasi: buka
+    <strong>Profil</strong>, lalu pilih <strong>Hapus akun</strong>, atau
+    <strong>Hapus data tamu</strong> jika tidak masuk dengan Google. Akun, sesi
+    masuk, bookmark, dan terakhir dibaca langsung dihapus dari server dan dari HP
+    itu, dan tidak dapat dikembalikan.
+</p>
+<p>
+    HP lain yang memakai akun yang sama ikut keluar. Bookmark dan terakhir dibaca
+    yang sudah tersimpan di HP itu tetap ada di sana sebagai data tamu, sampai Anda
+    menghapusnya di HP itu juga.
+</p>
+<p>
+    Jika tidak dapat membuka aplikasi, kirim email ke
     <a href="mailto:{{ $email }}?subject=Hapus%20akun%20Salima">{{ $email }}</a>
     dari alamat Google yang Anda pakai untuk masuk. Lewat alamat yang sama, Anda
-    juga dapat meminta salinan atau perbaikan data.
-</p>
-<p>
-    Akun tamu tidak memuat nama atau email, jadi kami tidak dapat mengenali
-    pemiliknya. Jika Anda ingin data tamu dihapus, masuk dengan Google dulu supaya
-    datanya pindah ke akun itu, lalu kirim permintaan di atas.
+    juga dapat meminta salinan atau perbaikan data. Akun tamu hanya dapat dihapus
+    dari aplikasi, karena tidak memuat nama atau email yang dapat kami kenali.
 </p>
 <p>
     Anda juga dapat mencabut akses Salima di

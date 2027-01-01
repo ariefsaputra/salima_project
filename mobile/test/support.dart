@@ -164,7 +164,14 @@ class FakeBackend implements HttpClientAdapter {
       _signedOut[token] = accounts.remove(token)!;
       return (200, {'success': true, 'data': null});
     }
-    if (!options.path.startsWith('/me/') && options.path != '/auth/logout') {
+    if (options.path == '/me' && accounts.containsKey(token)) {
+      assert(options.method == 'DELETE');
+      accounts.remove(token);
+      lastReads.remove(token);
+      googleAccounts.removeWhere((_, owner) => owner == token);
+      return (200, {'success': true, 'data': null});
+    }
+    if (!options.path.startsWith('/me') && options.path != '/auth/logout') {
       return null;
     }
 
@@ -213,7 +220,9 @@ class FakeBackend implements HttpClientAdapter {
       ...?guest,
       if (known != null) ...?(accounts.remove(known) ?? _signedOut[known]),
     };
-    if (lastReads[known] ?? lastReads[guestToken] case final position?) {
+    // Akun tamu dilebur ke akun Google, jadi tidak ada posisi yang tertinggal.
+    final guestPosition = lastReads.remove(guestToken);
+    if (lastReads[known] ?? guestPosition case final position?) {
       lastReads[token] = position;
     }
     googleAccounts[idToken] = token;
