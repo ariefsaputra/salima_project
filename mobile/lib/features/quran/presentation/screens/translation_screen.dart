@@ -38,9 +38,10 @@ class TranslationScreen extends ConsumerWidget {
             TranslationView.perAyah =>
               'Terjemahan satu ayat penuh di bawah teks Arabnya.',
             TranslationView.perWord =>
-              'Arti di bawah setiap kata Arab. Arti per kata berasal dari Quran '
-                  'Foundation, bukan dari terjemahan yang dipilih di bawah, dan '
-                  'nama penerjemahnya tidak disebutkan.',
+              'Arti di bawah setiap kata Arab, lalu terjemahan ayatnya. Arti '
+                  'per kata berasal dari Quran Foundation, bukan dari '
+                  'terjemahan yang dipilih di bawah, dan nama penerjemahnya '
+                  'tidak disebutkan.',
           }, style: text.bodySmall),
           const SizedBox(height: 24),
           Text('Terjemahan ayat', style: text.titleMedium),

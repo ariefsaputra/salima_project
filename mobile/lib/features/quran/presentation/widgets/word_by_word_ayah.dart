@@ -10,8 +10,8 @@ import '../providers/translation_provider.dart';
 import 'ayah_with_translation.dart';
 import 'uthmani_text.dart';
 
-/// Teks ayat dengan arti di bawah setiap kata. Jika artinya tidak dapat dimuat,
-/// ayat tetap tampil dengan terjemahan biasa.
+/// Teks ayat dengan arti di bawah setiap kata, lalu terjemahan ayatnya. Jika
+/// arti per kata tidak dapat dimuat, ayat tampil seperti biasa.
 class WordByWordAyah extends ConsumerWidget {
   const WordByWordAyah({super.key, required this.ayah});
 
@@ -59,7 +59,6 @@ class WordByWordAyah extends ConsumerWidget {
     }
 
     final isAnyHidden = meanings?.any((word) => word.isHidden) ?? false;
-    final isAnyMissing = meanings?.any((word) => word.text == null) ?? false;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -88,9 +87,9 @@ class WordByWordAyah extends ConsumerWidget {
             style: text.bodySmall,
           ),
         ],
-        // Supaya ayat yang artinya tidak lengkap tetap dapat dipahami.
-        if (isAnyMissing && ayah.translation.isNotEmpty) ...[
-          const SizedBox(height: 6),
+        // Susunannya sama dengan tampilan per ayat.
+        if (ayah.translation.isNotEmpty) ...[
+          SizedBox(height: isAnyHidden ? 6 : 16),
           Text(ayah.translation, style: text.bodyMedium),
         ],
       ],
@@ -117,7 +116,7 @@ class _Word extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          UthmaniText(text, ayahNumber: ayahNumber, fontSize: 27, height: 1.8),
+          UthmaniText(text, ayahNumber: ayahNumber, height: 1.8),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 120),
             child: Text(

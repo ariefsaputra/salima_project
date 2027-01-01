@@ -199,21 +199,16 @@ class _AyahItemState extends ConsumerState<_AyahItem> {
         color: isPlaying ? AppColors.cream : MushafColors.paper,
         borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
-      // Digambar di atas isi, supaya tebal garis tidak menggeser teks.
+      // Digambar di atas isi, supaya garisnya tidak tertutup kepala kartu.
       foregroundDecoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(
-          color: MushafColors.gold.withValues(alpha: isPlaying ? 1 : 0.4),
-          width: isPlaying ? 1.6 : 1,
-        ),
+        border: Border.all(color: MushafColors.gold.withValues(alpha: 0.4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ColoredBox(
-            color: isPlaying
-                ? AppColors.softGold.withValues(alpha: 0.6)
-                : AppColors.sage.withValues(alpha: 0.16),
+            color: AppColors.sage.withValues(alpha: 0.16),
             // Supaya riak sentuhan tombol tidak tertutup latar kartu.
             child: Material(
               type: MaterialType.transparency,
