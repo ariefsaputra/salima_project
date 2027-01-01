@@ -30,6 +30,9 @@ class AudioSnapshot {
 abstract class QuranAudioEngine {
   Stream<AudioSnapshot> get snapshots;
 
+  /// Panjang audio yang sedang dibuka, jika sudah diketahui.
+  Duration? get duration;
+
   /// Alamat khusus untuk jeda hening singkat.
   static const silence = 'jeda:';
 
@@ -66,6 +69,9 @@ class JustAudioEngine implements QuranAudioEngine {
 
   @override
   Stream<AudioSnapshot> get snapshots => _snapshots.stream;
+
+  @override
+  Duration? get duration => _player?.duration;
 
   AudioPlayer _ensurePlayer() {
     if (_player case final player?) return player;

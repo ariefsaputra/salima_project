@@ -5,9 +5,10 @@ import '../../../core/date_labels.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/widgets/number_badge.dart';
+import '../../memorize/data/memorize_scope.dart';
+import '../../memorize/presentation/memorize_screen.dart';
 import '../../quran/data/models/surah.dart';
 import '../../quran/presentation/providers/quran_provider.dart';
-import '../../quran/presentation/screens/surah_detail_screen.dart';
 import '../../quran/presentation/widgets/quran_message.dart';
 import '../data/quran_progress.dart';
 import '../data/tahfidz_progress.dart';
@@ -56,7 +57,7 @@ class _Content extends ConsumerWidget {
       surahs: surahs,
       today: ref.watch(clockProvider)(),
     );
-    final next = tahfidz.next;
+    final portion = tahfidz.portion;
 
     final top = [
       ProgressHero(
@@ -90,11 +91,18 @@ class _Content extends ConsumerWidget {
               daily: tahfidz.target.dailyVerses,
               unit: 'ayat',
             ),
-            if (next != null)
+            if (portion != null)
               ElevatedButton(
-                onPressed: () => _openSurah(context, next.part.surah),
+                onPressed: () => _memorize(
+                  context,
+                  MemorizeScope.verses(
+                    portion.surah,
+                    portion.first,
+                    portion.last,
+                  ),
+                ),
                 child: Text(
-                  'Lanjut ${next.part.surah.nameLatin} ayat ${next.ayah}',
+                  'Lanjut ${portion.surah.nameLatin} ayat ${portion.first}',
                 ),
               ),
           ],
@@ -116,7 +124,11 @@ class _Content extends ConsumerWidget {
                     for (final item in tahfidz.reviews.take(_reviewsShown))
                       _ReviewRow(
                         item,
-                        onOpen: () => _openDetail(context, item.surah),
+                        onOpen: () => _memorize(
+                          context,
+                          MemorizeScope.surah(item.surah),
+                          level: MemorizeLevel.firstAyah,
+                        ),
                         onDone: () => _review(context, ref, item.surah),
                       ),
                     if (tahfidz.reviews.length > _reviewsShown)
@@ -170,9 +182,15 @@ class _Content extends ConsumerWidget {
     ),
   );
 
-  void _openDetail(BuildContext context, Surah surah) => Navigator.push(
+  void _memorize(
+    BuildContext context,
+    MemorizeScope scope, {
+    MemorizeLevel level = MemorizeLevel.full,
+  }) => Navigator.push(
     context,
-    MaterialPageRoute<void>(builder: (_) => SurahDetailScreen(surah: surah)),
+    MaterialPageRoute<void>(
+      builder: (_) => MemorizeVersesScreen(scope: scope, level: level),
+    ),
   );
 
   void _openSurah(BuildContext context, Surah surah) => showMarkSheet(
@@ -184,8 +202,8 @@ class _Content extends ConsumerWidget {
     items: [for (var ayah = 1; ayah <= surah.numberOfAyahs; ayah++) ayah],
     unit: 'ayat hafal',
     whole: 'surah ini',
-    openLabel: (_) => 'Buka dan dengarkan surah ini',
-    onOpen: (_) => _openDetail(context, surah),
+    openLabel: (_) => 'Hafalkan surah ini',
+    onOpen: (_) => _memorize(context, MemorizeScope.surah(surah)),
   );
 
   void _review(BuildContext context, WidgetRef ref, Surah surah) {

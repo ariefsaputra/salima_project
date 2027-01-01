@@ -129,6 +129,24 @@ class TahfidzProgress {
     return null;
   }();
 
+  /// Ayat baru untuk sekali duduk: dari [next] sampai target hari ini terpenuhi.
+  /// Setelah target tercapai, jatahnya kembali penuh.
+  late final ({Surah surah, int first, int last})? portion = () {
+    final next = this.next;
+    if (next == null) return null;
+    final (:part, :ayah) = next;
+    final left = target.dailyVerses - todayCount;
+    final count = left > 0 ? left : target.dailyVerses;
+
+    var last = ayah;
+    while (last < part.lastAyah &&
+        last - ayah + 1 < count &&
+        !part.memorized.containsKey(last + 1)) {
+      last++;
+    }
+    return (surah: part.surah, first: ayah, last: last);
+  }();
+
   bool get hasMemorized => _progress
       .groupsOf(MarkKind.tahfidz)
       .values

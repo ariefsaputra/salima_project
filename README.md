@@ -18,6 +18,7 @@
 - Pencarian ayat menurut kata dalam terjemahan, teks Arab, atau nomor ayat, serta pencarian surah.
 - Bookmark dan terakhir dibaca. Keduanya tersimpan di HP, lalu disinkronkan ke server tanpa perlu login.
 - Progress Mengaji: khatam, target harian, hafalan (tahfidz), dan murajaah. Tersimpan dan disinkronkan seperti bookmark.
+- Mode hafalan di mushaf: tulisan ditutup bertahap (kata awal, ayat awal, atau seluruhnya), ayat diulang dengan jeda untuk menirukan, lalu ayat yang hafal ditandai ke Tahfidz.
 - Login Google yang opsional dari Profil, supaya bookmark, terakhir dibaca, dan progres mengaji bisa dibuka di HP lain.
 - Surah dan halaman yang pernah dibuka tetap bisa dibaca saat offline.
 

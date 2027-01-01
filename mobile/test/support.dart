@@ -632,6 +632,9 @@ class FakeAudioEngine implements QuranAudioEngine {
   Object? openError;
   Completer<void>? opening;
 
+  @override
+  Duration? duration;
+
   /// Nama berkas yang sedang diputar, misalnya `002001`.
   String get current => urls[index].split('/').last.replaceFirst('.mp3', '');
 

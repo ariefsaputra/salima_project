@@ -7,6 +7,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../data/models/quran_page.dart';
 import 'mushaf_ornaments.dart';
 
+const _outOfScope = 0.3;
+
 /// Font yang dipakai untuk satu halaman mushaf.
 class MushafFont {
   /// [family] harus font QCF V2 milik halaman yang ditampilkan: glyph yang sama
@@ -25,6 +27,30 @@ class MushafFont {
   String textOf(MushafWord word) => isQcf ? word.codeV2 : word.text;
 }
 
+/// Cara mode hafalan menampilkan halaman. Susunan barisnya tidak berubah.
+class MushafVeil {
+  const MushafVeil({
+    required this.hides,
+    required this.isInScope,
+    required this.isSurahInScope,
+    required this.markOf,
+    this.focus,
+  });
+
+  /// Ayat `(surah, ayat)` yang dibawa ke layar jika halamannya tidak muat.
+  final (int, int)? focus;
+
+  /// True jika kata ini ditutup.
+  final bool Function(MushafWord word) hides;
+
+  /// Kata di luar yang sedang dihafal ditampilkan samar.
+  final bool Function(MushafWord word) isInScope;
+  final bool Function(int surahNumber) isSurahInScope;
+
+  /// Latar ayat.
+  final Color? Function(MushafWord word) markOf;
+}
+
 class MushafPageView extends StatelessWidget {
   const MushafPageView({
     super.key,
@@ -33,6 +59,7 @@ class MushafPageView extends StatelessWidget {
     this.selectedVerse,
     this.bookmarkedVerses = const {},
     this.onVerseTap,
+    this.veil,
   });
 
   static const basmalah = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
@@ -49,6 +76,7 @@ class MushafPageView extends StatelessWidget {
   final String? selectedVerse;
   final Set<String> bookmarkedVerses;
   final ValueChanged<MushafWord>? onVerseTap;
+  final MushafVeil? veil;
 
   @override
   Widget build(BuildContext context) {
@@ -72,6 +100,17 @@ class MushafPageView extends StatelessWidget {
         // lanskap, halaman digulir ke bawah.
         final lineHeight = available.clamp(fontSize * 1.7, fontSize * 2.6);
 
+        final focus = veil?.focus;
+        final focusLine = focus == null
+            ? -1
+            : page.lines.indexWhere(
+                (line) =>
+                    line is WordsLine &&
+                    line.words.any(
+                      (word) => (word.surahNumber, word.ayahNumber) == focus,
+                    ),
+              );
+
         return SingleChildScrollView(
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: constraints.maxHeight),
@@ -82,35 +121,46 @@ class MushafPageView extends StatelessWidget {
                   SizedBox(
                     height: lineHeight,
                     width: width,
-                    child: switch (line) {
-                      WordsLine(:final words) => _WordsRow(
-                        words: words,
-                        widths: [
-                          for (final width in widths[index]) width * fontSize,
-                        ],
-                        font: font,
-                        fontSize: fontSize,
-                        gap:
-                            page.number > 2 &&
-                                lengths[index] >= widest * _justifyFrom
-                            ? null
-                            : _gapOf(font) * fontSize,
-                        selectedVerse: selectedVerse,
-                        bookmarkedVerses: bookmarkedVerses,
-                        onVerseTap: onVerseTap,
-                      ),
-                      SurahHeaderLine(:final surah) => Center(
-                        child: SizedBox(
-                          width: width,
-                          height: math.min(lineHeight - 4, fontSize * 1.9),
-                          child: SurahBanner(surah: surah, fontSize: fontSize),
+                    child: _ScrollTarget(
+                      trigger: index == focusLine
+                          ? (focus, constraints.biggest)
+                          : null,
+                      child: switch (line) {
+                        WordsLine(:final words) => _WordsRow(
+                          words: words,
+                          widths: [
+                            for (final width in widths[index]) width * fontSize,
+                          ],
+                          font: font,
+                          fontSize: fontSize,
+                          gap:
+                              page.number > 2 &&
+                                  lengths[index] >= widest * _justifyFrom
+                              ? null
+                              : _gapOf(font) * fontSize,
+                          selectedVerse: selectedVerse,
+                          bookmarkedVerses: bookmarkedVerses,
+                          onVerseTap: onVerseTap,
+                          veil: veil,
                         ),
-                      ),
-                      BasmalahLine() => Center(
-                        child: Basmalah(fontSize: fontSize),
-                      ),
-                      MissingLine() => const SizedBox.shrink(),
-                    },
+                        SurahHeaderLine(:final surah) => _faded(
+                          surah.number,
+                          child: SizedBox(
+                            width: width,
+                            height: math.min(lineHeight - 4, fontSize * 1.9),
+                            child: SurahBanner(
+                              surah: surah,
+                              fontSize: fontSize,
+                            ),
+                          ),
+                        ),
+                        BasmalahLine() => _faded(
+                          _surahAfter(index),
+                          child: Basmalah(fontSize: fontSize),
+                        ),
+                        MissingLine() => const SizedBox.shrink(),
+                      },
+                    ),
                   ),
               ],
             ),
@@ -118,6 +168,27 @@ class MushafPageView extends StatelessWidget {
         );
       },
     );
+  }
+
+  Widget _faded(int? surahNumber, {required Widget child}) => Center(
+    child: Opacity(
+      opacity:
+          surahNumber == null || (veil?.isSurahInScope(surahNumber) ?? true)
+          ? 1
+          : _outOfScope,
+      child: child,
+    ),
+  );
+
+  /// Surah pemilik basmalah di baris [index].
+  int? _surahAfter(int index) {
+    for (final line in page.lines.skip(index + 1)) {
+      if (line is WordsLine) return line.words.first.surahNumber;
+    }
+    return switch (page.lines.elementAtOrNull(index - 1)) {
+      SurahHeaderLine(:final surah) => surah.number,
+      _ => null,
+    };
   }
 
   static double _gapOf(MushafFont font) => font.isQcf ? 0 : _wordGap;
@@ -152,6 +223,47 @@ class MushafPageView extends StatelessWidget {
         }(),
     ];
   }
+}
+
+/// Menggulir halaman ke baris ini setiap kali [trigger] berubah. Null berarti
+/// baris ini bukan tujuan.
+class _ScrollTarget extends StatefulWidget {
+  const _ScrollTarget({required this.trigger, required this.child});
+
+  final Object? trigger;
+  final Widget child;
+
+  @override
+  State<_ScrollTarget> createState() => _ScrollTargetState();
+}
+
+class _ScrollTargetState extends State<_ScrollTarget> {
+  @override
+  void initState() {
+    super.initState();
+    _schedule();
+  }
+
+  @override
+  void didUpdateWidget(_ScrollTarget old) {
+    super.didUpdateWidget(old);
+    if (old.trigger != widget.trigger) _schedule();
+  }
+
+  void _schedule() {
+    if (widget.trigger == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // Bukan Scrollable.ensureVisible, yang juga membalik halaman mushaf.
+      final target = context.findRenderObject();
+      if (target != null) {
+        Scrollable.of(context).position.ensureVisible(target);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// Basmalah dari Al-Fatihah ayat 1, dengan font halaman 1 yang selalu ada di
@@ -203,6 +315,7 @@ class _WordsRow extends StatelessWidget {
     required this.selectedVerse,
     required this.bookmarkedVerses,
     required this.onVerseTap,
+    required this.veil,
   });
 
   final List<MushafWord> words;
@@ -218,7 +331,26 @@ class _WordsRow extends StatelessWidget {
   final Set<String> bookmarkedVerses;
   final ValueChanged<MushafWord>? onVerseTap;
 
-  Color? _markOf(MushafWord word) => word.verseKey == selectedVerse
+  final MushafVeil? veil;
+
+  bool _isHidden(MushafWord word) => veil?.hides(word) ?? false;
+
+  /// Kata yang ditutup tidak ikut dibacakan pembaca layar.
+  String get _label {
+    final parts = <String>[];
+    for (final word in words) {
+      if (!_isHidden(word)) {
+        parts.add(word.text);
+      } else if (parts.lastOrNull != '…') {
+        parts.add('…');
+      }
+    }
+    return parts.join(' ');
+  }
+
+  Color? _markOf(MushafWord word) => veil != null
+      ? veil!.markOf(word)
+      : word.verseKey == selectedVerse
       ? AppColors.softGold.withValues(alpha: 0.5)
       : bookmarkedVerses.contains(word.verseKey)
       ? AppColors.sage.withValues(alpha: 0.32)
@@ -227,7 +359,7 @@ class _WordsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: words.map((word) => word.text).join(' '),
+      label: _label,
       textDirection: TextDirection.rtl,
       excludeSemantics: true,
       child: CustomPaint(
@@ -244,24 +376,56 @@ class _WordsRow extends StatelessWidget {
               : MainAxisAlignment.center,
           spacing: gap ?? 0,
           children: [
-            for (final word in words)
+            for (final (index, word) in words.indexed)
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: onVerseTap == null ? null : () => onVerseTap!(word),
-                child: _line(
-                  font.textOf(word),
-                  font.family,
-                  fontSize,
-                  color: word.isAyahNumber
-                      ? MushafColors.ayahNumber
-                      : MushafColors.ink,
-                ),
+                child: _isHidden(word)
+                    ? _CoveredWord(width: widths[index], fontSize: fontSize)
+                    : _line(
+                        font.textOf(word),
+                        font.family,
+                        fontSize,
+                        color:
+                            (word.isAyahNumber
+                                    ? MushafColors.ayahNumber
+                                    : MushafColors.ink)
+                                .withValues(
+                                  alpha: veil?.isInScope(word) ?? true
+                                      ? 1
+                                      : _outOfScope,
+                                ),
+                      ),
               ),
           ],
         ),
       ),
     );
   }
+}
+
+/// Pengganti kata yang ditutup, selebar kata aslinya.
+class _CoveredWord extends StatelessWidget {
+  const _CoveredWord({required this.width, required this.fontSize});
+
+  final double width;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: width,
+    height: fontSize * 1.5,
+    child: Center(
+      child: Container(
+        height: fontSize * 0.58,
+        margin: EdgeInsets.symmetric(horizontal: fontSize * 0.08),
+        decoration: BoxDecoration(
+          color: const Color(0xFFCFDCCF),
+          borderRadius: BorderRadius.circular(fontSize * 0.22),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Latar ayat yang ditandai: satu bidang utuh per ayat, termasuk di sela kata.
