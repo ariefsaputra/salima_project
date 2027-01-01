@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -8,25 +11,71 @@ final googleIdentityProvider = Provider<GoogleIdentity>(
   (ref) => GoogleIdentity(),
 );
 
+/// [photo] null jika tidak ada atau gagal diunduh.
+typedef GoogleLogin = ({String idToken, Uint8List? photo});
+
 /// Pilihan akun Google dari Android.
 class GoogleIdentity {
+  static const _maxPhotoBytes = 300 * 1024;
+
   Future<void>? _ready;
 
-  /// ID token dari akun yang dipilih pengguna. [clientId] adalah milik backend,
-  /// karena backend yang akan memeriksa tokennya.
-  Future<String> requestIdToken(String clientId) async {
+  /// ID token dan foto dari akun yang dipilih pengguna. [clientId] adalah milik
+  /// backend, karena backend yang akan memeriksa tokennya.
+  Future<GoogleLogin> requestLogin(String clientId) async {
     final google = GoogleSignIn.instance;
 
     try {
       // Plugin ini hanya boleh disiapkan sekali.
       await (_ready ??= google.initialize(serverClientId: clientId));
       final account = await google.authenticate();
-      if (account.authentication.idToken case final token?) return token;
+      if (account.authentication.idToken case final token?) {
+        return (idToken: token, photo: await _downloadPhoto(account.photoUrl));
+      }
       throw const ApiException('Google tidak mengirim data login. Coba lagi.');
     } on GoogleSignInException catch (error) {
       debugPrint('Login Google: $error');
       throw ApiException(messageFor(error));
     }
+  }
+
+  /// Login tidak boleh gagal hanya karena fotonya.
+  Future<Uint8List?> _downloadPhoto(String? url) async {
+    final uri = photoUri(url);
+    if (uri == null) return null;
+
+    final dio = Dio();
+    try {
+      final response = await dio
+          .getUri<Uint8List>(
+            uri,
+            options: Options(responseType: ResponseType.bytes),
+          )
+          .timeout(const Duration(seconds: 5));
+      final bytes = response.data;
+      return bytes == null || bytes.isEmpty || bytes.length > _maxPhotoBytes
+          ? null
+          : bytes;
+    } catch (error) {
+      debugPrint('Foto profil Google tidak terunduh: $error');
+      return null;
+    } finally {
+      dio.close(force: true);
+    }
+  }
+
+  /// Google menyebut foto 96 piksel, yang buram di Profil.
+  @visibleForTesting
+  static Uri? photoUri(String? url) {
+    final uri = Uri.tryParse(url ?? '');
+    if (uri == null ||
+        uri.scheme != 'https' ||
+        !uri.host.endsWith('.googleusercontent.com')) {
+      return null;
+    }
+    return Uri.parse(
+      uri.toString().replaceFirst(RegExp(r'=s\d+(-c)?$'), '=s192-c'),
+    );
   }
 
   /// Google juga melaporkan "dibatalkan" jika login ditolaknya, misalnya karena

@@ -10,6 +10,7 @@ import '../quran/presentation/providers/bookmark_provider.dart';
 import '../quran/presentation/screens/bookmark_list_screen.dart';
 import '../settings/settings_screen.dart';
 import 'account_controller.dart';
+import 'account_photo.dart';
 import 'google_sign_in_button.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -34,13 +35,16 @@ class ProfileScreen extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const CircleAvatar(
-                radius: 32,
-                backgroundColor: AppColors.sage,
-                child: Icon(
-                  AppIcons.userFill,
-                  size: 44,
-                  color: AppColors.forestGreen,
+              const AccountPhoto(
+                size: 64,
+                fallback: CircleAvatar(
+                  radius: 32,
+                  backgroundColor: AppColors.sage,
+                  child: Icon(
+                    AppIcons.userFill,
+                    size: 44,
+                    color: AppColors.forestGreen,
+                  ),
                 ),
               ),
               const SizedBox(width: 16),

@@ -18,14 +18,15 @@ class AccountController extends Notifier<bool> {
   Future<Account> signIn() => _busy(() async {
     final accounts = ref.read(accountRepositoryProvider);
     final clientId = await accounts.googleClientId();
-    final idToken = await ref
-        .read(googleIdentityProvider)
-        .requestIdToken(clientId);
+    final login = await ref.read(googleIdentityProvider).requestLogin(clientId);
 
     // Penghapusan bookmark yang belum terkirim harus sampai ke akun tamu dulu,
     // supaya bookmark itu tidak ikut pindah.
     await _sync();
-    final account = await accounts.signInWithGoogle(idToken);
+    final account = await accounts.signInWithGoogle(
+      login.idToken,
+      photo: login.photo,
+    );
     await _sync();
     return account;
   });

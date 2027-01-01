@@ -23,6 +23,7 @@ import 'package:salima/features/prayer/data/repositories/prayer_city_finder.dart
 import 'package:salima/features/prayer/presentation/providers/hijri_date_provider.dart';
 import 'package:salima/features/prayer/presentation/providers/prayer_location_provider.dart';
 import 'package:salima/features/prayer/presentation/providers/prayer_provider.dart';
+import 'package:salima/features/profile/account_photo.dart';
 import 'package:salima/features/quran/data/repositories/last_read_repository.dart';
 import 'package:salima/features/quran/presentation/providers/quran_audio_provider.dart';
 import 'package:salima/features/quran/presentation/providers/quran_provider.dart';
@@ -522,6 +523,29 @@ void main() {
     expect(find.text('Akun Salima sudah dihapus.'), findsOneWidget);
     expect(find.text('Tamu'), findsOneWidget);
     expect(backend.accounts, isEmpty);
+  });
+
+  testWidgets('foto Google tampil di menu bawah dan Profil', (tester) async {
+    google.photo = (await rootBundle.load(
+      'assets/images/google_g.png',
+    )).buffer.asUint8List();
+    await pumpApp(tester, home: const MainShell());
+    await openTab(tester, 'Profil');
+    final photos = find.descendant(
+      of: find.byType(AccountPhoto),
+      matching: find.byType(Image),
+    );
+    expect(photos, findsNothing);
+
+    await tester.tap(find.text('Masuk dengan Google'));
+    await tester.pumpAndSettle();
+    expect(photos, findsNWidgets(2));
+
+    await tester.tap(find.text('Keluar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ya, keluar'));
+    await tester.pumpAndSettle();
+    expect(photos, findsNothing);
   });
 
   testWidgets('kredit font mushaf terlihat dari Home', (tester) async {

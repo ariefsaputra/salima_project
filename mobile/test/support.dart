@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:salima/core/account/google_identity.dart';
@@ -664,16 +665,18 @@ class FakeTranslationVoice extends TranslationVoice {
 /// Pilihan akun Google tiruan.
 class FakeGoogleIdentity extends GoogleIdentity {
   String? idToken = 'id-budi';
+  Uint8List? photo;
   final clientIds = <String>[];
 
   /// Dipanggil saat pilihan akun terbuka.
   Future<void> Function()? whileChoosing;
 
   @override
-  Future<String> requestIdToken(String clientId) async {
+  Future<GoogleLogin> requestLogin(String clientId) async {
     clientIds.add(clientId);
     await whileChoosing?.call();
-    return idToken ?? (throw const ApiException('Login Google dibatalkan.'));
+    if (idToken case final token?) return (idToken: token, photo: photo);
+    throw const ApiException('Login Google dibatalkan.');
   }
 }
 
