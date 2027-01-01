@@ -5,6 +5,7 @@ import 'package:salima/core/network/api_exception.dart';
 import 'package:salima/core/storage/json_cache.dart';
 import 'package:salima/features/quran/data/models/indonesian_translation.dart';
 import 'package:salima/features/quran/data/models/juz.dart';
+import 'package:salima/features/quran/data/models/quran_ayah.dart';
 import 'package:salima/features/quran/data/models/quran_page.dart';
 import 'package:salima/features/quran/data/models/surah.dart';
 import 'package:salima/features/quran/data/repositories/quran_repository.dart';
@@ -239,5 +240,31 @@ void main() {
         .singleWhere((file) => file.path.endsWith('chapters.json'));
     file.writeAsStringSync('{"saved_at"');
     expect(await files.read('chapters'), isNull);
+  });
+
+  test('spasi bekas nomor catatan kaki dibuang, kata tetap utuh', () {
+    String shown(String html) => QuranAyah.fromJson({
+      'verse_key': '18:1',
+      'words': [
+        {'text_qpc_hafs': '١', 'v2_page': 293},
+      ],
+      'translations': [
+        {'text': html},
+      ],
+    }).translation;
+    const note = '<sup foot_note=210639>1</sup>';
+
+    expect(
+      shown('mengadakan kebengkokan $note di dalamnya;'),
+      'mengadakan kebengkokan di dalamnya;',
+    );
+    expect(shown('kepada mereka $note, "Tahanlah'), 'kepada mereka, "Tahanlah');
+    expect(shown('yang amat sulit $note".'), 'yang amat sulit".');
+    expect(shown('menjauhkan diri$note dari'), 'menjauhkan diri dari');
+    // Spasi pemisah kata tidak boleh hilang.
+    expect(shown('dia berkata $note"Ini'), 'dia berkata "Ini');
+    expect(shown('ayat $note$note ini'), 'ayat ini');
+    // Spasi yang memang ada di sumbernya tidak disentuh.
+    expect(shown('di rumahmu.  Dan'), 'di rumahmu.  Dan');
   });
 }
