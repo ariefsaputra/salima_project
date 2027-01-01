@@ -20,7 +20,8 @@ class ProfileScreen extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final bookmarks = ref.watch(bookmarksProvider).value?.items.length ?? 0;
 
-    final google = ref.watch(accountProvider).value?.google;
+    final account = ref.watch(accountProvider).value;
+    final google = account?.google;
     final busy = ref.watch(accountControllerProvider);
 
     void push(Widget screen) =>
@@ -97,9 +98,19 @@ class ProfileScreen extends ConsumerWidget {
               icon: AppIcons.signOut,
               title: 'Keluar',
               subtitle: busy
-                  ? 'Sedang keluar…'
+                  ? 'Mohon tunggu…'
                   : 'Kembali memakai Salima sebagai tamu',
               onTap: busy ? null : () => _signOut(context, ref),
+            ),
+          // Tamu baru punya data di server setelah akun tamunya dibuat.
+          if (account != null)
+            MenuCard(
+              icon: AppIcons.trash,
+              title: google == null ? 'Hapus data tamu' : 'Hapus akun',
+              subtitle: busy
+                  ? 'Mohon tunggu…'
+                  : 'Hapus bookmark dan Terakhir Dibaca untuk selamanya',
+              onTap: busy ? null : () => _deleteAccount(context, ref, google),
             ),
         ],
       ),
@@ -132,6 +143,49 @@ class ProfileScreen extends ConsumerWidget {
     await reportAccountAction(context, () async {
       await ref.read(accountControllerProvider.notifier).signOut();
       return 'Anda sudah keluar.';
+    });
+  }
+
+  Future<void> _deleteAccount(
+    BuildContext context,
+    WidgetRef ref,
+    GoogleProfile? google,
+  ) async {
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(google == null ? 'Hapus data tamu?' : 'Hapus akun Salima?'),
+        content: Text(
+          google == null
+              ? 'Bookmark dan Terakhir Dibaca dihapus dari HP ini dan dari '
+                    'server Salima. Data ini tidak bisa dikembalikan.'
+              : 'Akun ${google.email ?? google.name}, Bookmark, dan Terakhir '
+                    'Dibaca dihapus dari HP ini dan dari server Salima. Data '
+                    'ini tidak bisa dikembalikan.\n\n'
+                    'Akun Google Anda sendiri tidak terhapus.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+            ),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Ya, hapus'),
+          ),
+        ],
+      ),
+    );
+    if (sure != true || !context.mounted) return;
+
+    await reportAccountAction(context, () async {
+      await ref.read(accountControllerProvider.notifier).deleteAccount();
+      return google == null
+          ? 'Data tamu sudah dihapus.'
+          : 'Akun Salima sudah dihapus.';
     });
   }
 }

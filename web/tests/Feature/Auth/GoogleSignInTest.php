@@ -8,6 +8,7 @@ use App\Services\Quran\VerseKey;
 use Firebase\JWT\JWT;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Factory;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use OpenSSLAsymmetricKey;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -224,6 +225,59 @@ class GoogleSignInTest extends TestCase
 
         $this->withToken($token)->postJson('/api/v1/auth/logout')->assertUnprocessable();
         $this->assertDatabaseCount('personal_access_tokens', 1);
+    }
+
+    public function test_deleting_the_account_removes_its_data_on_every_device(): void
+    {
+        $first = $this->signIn()->json('data.token');
+        $second = $this->signIn()->json('data.token');
+        $user = User::query()->where('google_id', 'google-1')->sole();
+        $this->bookmark($user, '2:255', '2026-12-01T00:00:00Z');
+        $this->lastRead($user, '2:1', '2026-12-01T00:00:00Z');
+
+        [$other, $otherToken] = $this->guest();
+        $this->bookmark($other, '1:1', '2026-12-01T00:00:00Z');
+
+        $this->deleteAccount($first)->assertOk()->assertExactJson(['success' => true, 'data' => null]);
+
+        $this->assertTokenRejected($first);
+        $this->assertTokenRejected($second);
+        $this->assertSame([$other->id], User::query()->pluck('id')->all());
+        $this->assertDatabaseCount('personal_access_tokens', 1);
+        $this->assertSame([$other->id], DB::table('quran_bookmarks')->pluck('user_id')->all());
+        $this->assertDatabaseCount('quran_last_reads', 0);
+
+        // Masuk lagi dengan akun Google yang sama membuat akun kosong.
+        $again = $this->signIn()->assertOk()->json('data.token');
+        $this->withToken($again)->getJson('/api/v1/me/quran/bookmarks')->assertJsonPath('data', []);
+    }
+
+    public function test_guest_can_delete_the_account(): void
+    {
+        [$guest, $token] = $this->guest();
+        $this->bookmark($guest, '1:1', '2026-12-01T00:00:00Z');
+
+        $this->deleteAccount($token)->assertOk();
+
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('quran_bookmarks', 0);
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
+
+    public function test_deleting_an_account_needs_a_valid_token(): void
+    {
+        $this->guest();
+
+        $this->deleteJson('/api/v1/me')->assertUnauthorized()->assertJsonPath('success', false);
+        $this->deleteAccount('1|tidak-berlaku')->assertUnauthorized();
+        $this->assertDatabaseCount('users', 1);
+    }
+
+    private function deleteAccount(string $token)
+    {
+        $this->forgetUser();
+
+        return $this->withToken($token)->deleteJson('/api/v1/me');
     }
 
     private function signIn(?string $token = null, array $claims = [])
