@@ -1,6 +1,6 @@
 # Salima: Backend
 
-API Laravel 13 untuk aplikasi Salima. Backend mengambil data dari Quran Foundation, menyimpannya di cache, dan mengelola bookmark serta posisi terakhir dibaca. Gambaran proyek ada di [README utama](../README.md).
+API Laravel 13 untuk aplikasi Salima. Backend mengambil data dari Quran Foundation, menyimpannya di cache, dan mengelola bookmark, posisi terakhir dibaca, dan progres mengaji. Gambaran proyek ada di [README utama](../README.md).
 
 ## Memasang
 
@@ -134,7 +134,7 @@ ID dari `recitations` dan `chapter-reciters` **tidak dapat dipertukarkan**, kare
 
 Memerlukan header `Authorization: Bearer <token>` dari `/auth/guest` atau `/auth/google`.
 
-Saat tamu masuk ke akun Google yang sudah punya data, bookmark keduanya digabung dan posisi baca terbaru yang dipakai. Akun tamunya lalu dihapus.
+Saat tamu masuk ke akun Google yang sudah punya data, bookmark keduanya digabung dan posisi baca terbaru yang dipakai. Bacaan tamu masuk ke khatam yang sedang berjalan di akun itu. Akun tamunya lalu dihapus.
 
 | Metode | Alamat | Fungsi |
 | --- | --- | --- |
@@ -144,8 +144,20 @@ Saat tamu masuk ke akun Google yang sudah punya data, bookmark keduanya digabung
 | POST | `/me/quran/bookmarks/sync` | Mengirim perubahan yang dibuat saat offline (`changes`, maksimum 500) |
 | GET | `/me/quran/last-read` | Posisi terakhir dibaca, atau `null` |
 | PUT | `/me/quran/last-read` | Menyimpan posisi (`verse_key`, `page_number`, `updated_at`) |
+| GET | `/me/quran/progress` | Progres mengaji: `khatam`, `tahfidz`, `murajaah`, dan `targets` |
+| POST | `/me/quran/progress/sync` | Mengirim perubahan yang dibuat saat offline (`changes`, maksimum 500, dan `targets`) |
 
 Jika ada dua perubahan, `updated_at` yang terbaru menang. Waktunya wajib ISO 8601 dengan zona waktu, misalnya `2026-12-29T04:24:05Z`.
+
+Setiap perubahan progres berisi `kind`, `group`, `item`, `marked`, `date` (tanggal di HP), dan `updated_at`:
+
+| `kind` | `group` | `item` |
+| --- | --- | --- |
+| `khatam` | Khatam ke berapa, mulai dari 1 | Halaman mushaf, 1 sampai 604 |
+| `tahfidz` | Nomor surah | Ayat yang sudah dihafal |
+| `murajaah` | Nomor surah | Selalu 0; `date` adalah hari terakhir diulang |
+
+Khatam berikutnya dimulai setelah 604 halaman khatam sebelumnya ditandai, jadi nomor yang sama di dua HP adalah khatam yang sama.
 
 ### Bentuk respons
 

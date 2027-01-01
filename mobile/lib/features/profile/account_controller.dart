@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/account/account_repository.dart';
 import '../../core/account/google_identity.dart';
 import '../../core/network/api_exception.dart';
+import '../progress/presentation/quran_progress_provider.dart';
 import '../quran/presentation/providers/bookmark_provider.dart';
 import '../quran/presentation/providers/last_read_provider.dart';
 
@@ -49,6 +50,14 @@ class AccountController extends Notifier<bool> {
       );
     }
 
+    final progress = ref.read(quranProgressProvider).requireValue;
+    if (progress.syncFailed || progress.hasPending) {
+      throw const ApiException(
+        'Progres mengaji belum tersimpan di akun Anda. Periksa koneksi '
+        'internet, lalu coba keluar lagi.',
+      );
+    }
+
     await accounts.signOut(_clearPhone);
   });
 
@@ -60,11 +69,13 @@ class AccountController extends Notifier<bool> {
   Future<void> _clearPhone() async {
     await ref.read(bookmarksProvider.notifier).clear();
     await ref.read(lastReadProvider.notifier).clear();
+    await ref.read(quranProgressProvider.notifier).clear();
   }
 
   Future<void> _sync() => Future.wait([
     ref.read(bookmarksProvider.notifier).resync(),
     ref.read(lastReadProvider.notifier).resync(),
+    ref.read(quranProgressProvider.notifier).resync(),
   ]);
 
   Future<T> _busy<T>(Future<T> Function() action) async {

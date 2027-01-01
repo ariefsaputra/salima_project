@@ -3,6 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
+use App\Services\Me\QuranProgressService;
 use App\Services\Me\QuranReadingService;
 use App\Services\Quran\VerseKey;
 use Firebase\JWT\JWT;
@@ -93,6 +94,8 @@ class GoogleSignInTest extends TestCase
         $this->bookmark($guest, '1:3', '2026-12-04T00:00:00.123Z');
         $this->lastRead($account, '2:1', '2026-12-02T00:00:00Z');
         $this->lastRead($guest, '3:1', '2026-12-03T00:00:00Z');
+        $this->readPage($account, 1);
+        $this->readPage($guest, 2);
 
         $response = $this->signIn($guestToken)->assertOk()->assertJsonPath('data.user.id', $account->id);
 
@@ -103,6 +106,7 @@ class GoogleSignInTest extends TestCase
             ->assertJsonPath('data.*.verse_key', ['1:3', '1:1'])
             ->assertJsonPath('data.0.updated_at', '2026-12-04T00:00:00.123Z');
         $this->getJson('/api/v1/me/quran/last-read')->assertJsonPath('data.verse_key', '3:1');
+        $this->getJson('/api/v1/me/quran/progress')->assertJsonPath('data.khatam.0.days.0.items', [1, 2]);
         $this->assertDatabaseMissing('users', ['id' => $guest->id]);
         $this->assertTokenRejected($guestToken);
     }
@@ -234,6 +238,8 @@ class GoogleSignInTest extends TestCase
         $user = User::query()->where('google_id', 'google-1')->sole();
         $this->bookmark($user, '2:255', '2026-12-01T00:00:00Z');
         $this->lastRead($user, '2:1', '2026-12-01T00:00:00Z');
+        $this->readPage($user, 1);
+        app(QuranProgressService::class)->saveTarget($user, 'khatam', ['daily_pages' => 7], '2026-12-01T00:00:00Z');
 
         [$other, $otherToken] = $this->guest();
         $this->bookmark($other, '1:1', '2026-12-01T00:00:00Z');
@@ -246,6 +252,8 @@ class GoogleSignInTest extends TestCase
         $this->assertDatabaseCount('personal_access_tokens', 1);
         $this->assertSame([$other->id], DB::table('quran_bookmarks')->pluck('user_id')->all());
         $this->assertDatabaseCount('quran_last_reads', 0);
+        $this->assertDatabaseCount('quran_progress_marks', 0);
+        $this->assertDatabaseCount('quran_progress_targets', 0);
 
         // Masuk lagi dengan akun Google yang sama membuat akun kosong.
         $again = $this->signIn()->assertOk()->json('data.token');
@@ -319,6 +327,13 @@ class GoogleSignInTest extends TestCase
     private function lastRead(User $user, string $verseKey, string $at): void
     {
         app(QuranReadingService::class)->saveLastRead($user, VerseKey::tryParse($verseKey), 1, $at);
+    }
+
+    private function readPage(User $user, int $page): void
+    {
+        app(QuranProgressService::class)->applyChanges($user, [[
+            'kind' => 'khatam', 'group' => 1, 'item' => $page, 'marked' => true, 'date' => '2026-12-01', 'updated_at' => '2026-12-01T00:00:00Z',
+        ]]);
     }
 
     private function idToken(array $claims = []): string

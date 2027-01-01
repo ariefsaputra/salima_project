@@ -22,8 +22,8 @@ class AccountController extends Controller
             // Dikunci supaya tidak bersamaan dengan login atau sinkronisasi.
             $user = User::query()->lockForUpdate()->find($request->user()->id);
 
-            // Token tidak punya foreign key. Bookmark dan posisi baca terhapus
-            // lewat foreign key.
+            // Token tidak punya foreign key. Bookmark, posisi baca, dan
+            // progres mengaji terhapus lewat foreign key.
             $user?->tokens()->delete();
             $user?->delete();
         });

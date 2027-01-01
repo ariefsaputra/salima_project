@@ -5,10 +5,9 @@ namespace App\Services\Me;
 use App\Models\QuranBookmark;
 use App\Models\QuranLastRead;
 use App\Models\User;
+use App\Services\Me\Concerns\ResolvesClientChanges;
 use App\Services\Quran\VerseKey;
-use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Bookmark dan posisi terakhir baca milik satu pengguna.
@@ -18,6 +17,8 @@ use Illuminate\Support\Facades\DB;
  */
 class QuranReadingService
 {
+    use ResolvesClientChanges;
+
     /**
      * @return Collection<int, QuranBookmark>
      */
@@ -136,39 +137,5 @@ class QuranReadingService
                 $last->changed_at->format('Y-m-d\TH:i:s.vP'),
             );
         }
-    }
-
-    /**
-     * Jam HP yang terlalu maju dibatasi ke waktu server. Jika tidak, perubahan
-     * itu akan mengalahkan semua perubahan berikutnya.
-     */
-    private function changedAt(?string $value): CarbonImmutable
-    {
-        $now = CarbonImmutable::now();
-
-        if ($value !== null) {
-            $given = CarbonImmutable::parse($value)->setTimezone($now->getTimezone());
-            $now = $given->lt($now) ? $given : $now;
-        }
-
-        // Samakan dengan presisi kolom agar perubahan yang dikirim ulang tetap setara.
-        return $now->startOfMillisecond();
-    }
-
-    /**
-     * Kunci baris pengguna agar dua perangkat tidak menulis bersamaan.
-     *
-     * @template T
-     *
-     * @param  callable(): T  $write
-     * @return T
-     */
-    private function serialized(User $user, callable $write): mixed
-    {
-        return DB::transaction(function () use ($user, $write) {
-            User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
-
-            return $write();
-        });
     }
 }

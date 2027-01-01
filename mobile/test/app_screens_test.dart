@@ -651,11 +651,9 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, home: const MainShell());
-    for (final label in ['Ilmu & Artikel', 'Progress Mengaji']) {
-      await openFromHome(tester, label);
-      expect(find.text('$label belum tersedia.'), findsOneWidget);
-      expect(find.byType(HomeScreen), findsOneWidget);
-    }
+    await openFromHome(tester, 'Ilmu & Artikel');
+    expect(find.text('Ilmu & Artikel belum tersedia.'), findsOneWidget);
+    expect(find.byType(HomeScreen), findsOneWidget);
   });
 
   testWidgets('Ayat Hari Ini memakai pengganti jika ayatnya belum ada', (

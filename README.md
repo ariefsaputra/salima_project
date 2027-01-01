@@ -17,7 +17,8 @@
 - Ketuk kata di mushaf untuk melihat arti, susunan, dan akar katanya.
 - Pencarian ayat menurut kata dalam terjemahan, teks Arab, atau nomor ayat, serta pencarian surah.
 - Bookmark dan terakhir dibaca. Keduanya tersimpan di HP, lalu disinkronkan ke server tanpa perlu login.
-- Login Google yang opsional dari Profil, supaya bookmark dan terakhir dibaca bisa dibuka di HP lain.
+- Progress Mengaji: khatam, target harian, hafalan (tahfidz), dan murajaah. Tersimpan dan disinkronkan seperti bookmark.
+- Login Google yang opsional dari Profil, supaya bookmark, terakhir dibaca, dan progres mengaji bisa dibuka di HP lain.
 - Surah dan halaman yang pernah dibuka tetap bisa dibaca saat offline.
 
 **Ibadah**

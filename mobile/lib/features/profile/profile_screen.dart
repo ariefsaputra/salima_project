@@ -58,8 +58,8 @@ class ProfileScreen extends ConsumerWidget {
             const GoogleSignInButton(),
             const SizedBox(height: 8),
             Text(
-              'Opsional. Bookmark dan Terakhir Dibaca di HP ini ikut pindah, '
-              'dan bisa dibuka lagi saat berganti HP.',
+              'Opsional. Bookmark, Terakhir Dibaca, dan Progress Mengaji di '
+              'HP ini ikut pindah, dan bisa dibuka lagi saat berganti HP.',
               style: text.bodySmall,
               textAlign: TextAlign.center,
             ),
@@ -124,8 +124,9 @@ class ProfileScreen extends ConsumerWidget {
       builder: (context) => AlertDialog(
         title: const Text('Keluar dari akun?'),
         content: const Text(
-          'Bookmark dan Terakhir Dibaca dihapus dari HP ini, tetapi tetap '
-          'tersimpan di akun Google Anda. Masuk lagi untuk membukanya.',
+          'Bookmark, Terakhir Dibaca, dan Progress Mengaji dihapus dari HP '
+          'ini, tetapi tetap tersimpan di akun Google Anda. Masuk lagi untuk '
+          'membukanya.',
         ),
         actions: [
           TextButton(
@@ -158,11 +159,12 @@ class ProfileScreen extends ConsumerWidget {
         title: Text(google == null ? 'Hapus data tamu?' : 'Hapus akun Salima?'),
         content: Text(
           google == null
-              ? 'Bookmark dan Terakhir Dibaca dihapus dari HP ini dan dari '
-                    'server Salima. Data ini tidak bisa dikembalikan.'
-              : 'Akun ${google.email ?? google.name}, Bookmark, dan Terakhir '
-                    'Dibaca dihapus dari HP ini dan dari server Salima. Data '
-                    'ini tidak bisa dikembalikan.\n\n'
+              ? 'Bookmark, Terakhir Dibaca, dan Progress Mengaji dihapus dari '
+                    'HP ini dan dari server Salima. Data ini tidak bisa '
+                    'dikembalikan.'
+              : 'Akun ${google.email ?? google.name}, Bookmark, Terakhir '
+                    'Dibaca, dan Progress Mengaji dihapus dari HP ini dan '
+                    'dari server Salima. Data ini tidak bisa dikembalikan.\n\n'
                     'Akun Google Anda sendiri tidak terhapus.',
         ),
         actions: [
