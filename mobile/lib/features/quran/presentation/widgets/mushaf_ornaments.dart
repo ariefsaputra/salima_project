@@ -126,6 +126,15 @@ class SurahBanner extends StatelessWidget {
   }
 }
 
+/// Garis emas tipis dengan bunga di tengahnya.
+class OrnamentDivider extends StatelessWidget {
+  const OrnamentDivider({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      const CustomPaint(painter: _DividerPainter(), size: Size(180, 14));
+}
+
 Paint _stroke(double width, [Color color = MushafColors.gold]) => Paint()
   ..style = PaintingStyle.stroke
   ..strokeWidth = width
@@ -317,6 +326,30 @@ class _CartouchePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CartouchePainter old) => false;
+}
+
+class _DividerPainter extends CustomPainter {
+  const _DividerPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final ornament = Paint()..color = MushafColors.gold;
+
+    _flower(canvas, center, size.height / 2, size.height / 2, ornament);
+    for (final side in [-1.0, 1.0]) {
+      final start = center + Offset(side * (size.height / 2 + 6), 0);
+      canvas.drawCircle(start, 1.5, ornament);
+      canvas.drawLine(
+        start + Offset(side * 6, 0),
+        center + Offset(side * size.width / 2, 0),
+        _stroke(0.8),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DividerPainter old) => false;
 }
 
 class _BannerPainter extends CustomPainter {

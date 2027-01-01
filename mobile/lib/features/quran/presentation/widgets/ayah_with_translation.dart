@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../data/models/quran_ayah.dart';
-import 'mushaf_page_view.dart';
+import 'uthmani_text.dart';
 
 /// Teks ayat dengan terjemahan satu ayat penuh di bawahnya.
 class AyahWithTranslation extends StatelessWidget {
@@ -15,15 +14,9 @@ class AyahWithTranslation extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          ayah.text,
-          textDirection: TextDirection.rtl,
-          style: const TextStyle(
-            fontFamily: MushafFont.uthmani,
-            fontSize: 26,
-            height: 2,
-            color: AppColors.textPrimary,
-          ),
+        UthmaniText(
+          ayah.words.take(ayah.words.length - 1).join(' '),
+          ayahNumber: ayah.words.last,
         ),
         if (ayah.translation.isNotEmpty) ...[
           const SizedBox(height: 12),

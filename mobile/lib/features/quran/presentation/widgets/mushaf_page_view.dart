@@ -37,11 +37,6 @@ class MushafPageView extends StatelessWidget {
 
   static const basmalah = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
 
-  /// Basmalah dari Al-Fatihah ayat 1, dengan font halaman 1 yang selalu ada di
-  /// aplikasi, supaya tulisannya sama dengan ayat-ayat di bawahnya.
-  static const _basmalahGlyphs = 'ﱁﱂﱃﱄ';
-  static const _basmalahFont = 'QcfPage1';
-
   /// Jarak minimum antarkata, relatif terhadap ukuran huruf.
   static const _wordGap = 0.18;
 
@@ -112,15 +107,7 @@ class MushafPageView extends StatelessWidget {
                         ),
                       ),
                       BasmalahLine() => Center(
-                        child: Semantics(
-                          label: basmalah,
-                          excludeSemantics: true,
-                          child: _line(
-                            _basmalahGlyphs,
-                            _basmalahFont,
-                            fontSize,
-                          ),
-                        ),
+                        child: Basmalah(fontSize: fontSize),
                       ),
                       MissingLine() => const SizedBox.shrink(),
                     },
@@ -164,6 +151,26 @@ class MushafPageView extends StatelessWidget {
           return width;
         }(),
     ];
+  }
+}
+
+/// Basmalah dari Al-Fatihah ayat 1, dengan font halaman 1 yang selalu ada di
+/// aplikasi, supaya tulisannya sama dengan ayat-ayat di mushaf.
+class Basmalah extends StatelessWidget {
+  const Basmalah({super.key, required this.fontSize});
+
+  final double fontSize;
+
+  static const _glyphs = 'ﱁﱂﱃﱄ';
+  static const _font = 'QcfPage1';
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: MushafPageView.basmalah,
+      excludeSemantics: true,
+      child: _line(_glyphs, _font, fontSize),
+    );
   }
 }
 
