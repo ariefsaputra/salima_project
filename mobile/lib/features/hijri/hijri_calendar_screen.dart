@@ -72,8 +72,8 @@ class _CalendarState extends State<_Calendar> {
     final month = _month;
     final events = widget.calendar.eventsIn(month);
     final marked = {
-      for (final event in events)
-        for (final day in event.days) day: event,
+      for (var day = 1; day <= month.length; day++)
+        day: widget.calendar.eventsOn(month, day),
     };
     final awaitsIsbat =
         month.decidedByIsbat && month.start.isAfter(widget.today);
@@ -124,7 +124,11 @@ class _CalendarState extends State<_Calendar> {
                     ),
                     if (_selected case final day?) ...[
                       const Divider(height: 24),
-                      _SelectedDay(month: month, day: day, event: marked[day]),
+                      _SelectedDay(
+                        month: month,
+                        day: day,
+                        events: marked[day]!,
+                      ),
                     ],
                   ],
                 ),
@@ -151,6 +155,7 @@ class _CalendarState extends State<_Calendar> {
               key: ValueKey((_index, event.title)),
               event: event,
               month: month,
+              days: widget.calendar.daysOf(event, month),
             ),
           const SizedBox(height: 10),
           Text(
@@ -235,7 +240,7 @@ class _MonthGrid extends StatelessWidget {
   static const _days = ['Ahd', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
   final HijriMonth month;
-  final Map<int, HijriEvent> marked;
+  final Map<int, List<HijriEvent>> marked;
   final int? today;
   final int? selected;
   final ValueChanged<int> onSelected;
@@ -286,7 +291,7 @@ class _MonthGrid extends StatelessWidget {
     return _DayCell(
       day: day,
       date: month.dateOf(day),
-      event: marked[day],
+      events: marked[day]!,
       isToday: day == today,
       isSelected: day == selected,
       onTap: () => onSelected(day),
@@ -298,7 +303,7 @@ class _DayCell extends StatelessWidget {
   const _DayCell({
     required this.day,
     required this.date,
-    required this.event,
+    required this.events,
     required this.isToday,
     required this.isSelected,
     required this.onTap,
@@ -306,14 +311,16 @@ class _DayCell extends StatelessWidget {
 
   final int day;
   final DateTime date;
-  final HijriEvent? event;
+  final List<HijriEvent> events;
   final bool isToday;
   final bool isSelected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final mark = event == null ? null : _colorOf(event!.kind);
+    final mark = events.isEmpty ? null : _colorOf(events.first.kind);
+    // Puasa pekanan cukup bertitik, agar tanggal khusus tetap menonjol.
+    final highlighted = events.any((event) => event.days.isNotEmpty);
 
     return Semantics(
       button: true,
@@ -322,7 +329,7 @@ class _DayCell extends StatelessWidget {
         '$day',
         dateLabel(date),
         if (isToday) 'hari ini',
-        ?event?.title,
+        for (final event in events) event.title,
       ].join(', '),
       excludeSemantics: true,
       onTap: onTap,
@@ -335,7 +342,9 @@ class _DayCell extends StatelessWidget {
           decoration: BoxDecoration(
             color: isToday
                 ? AppColors.forestGreen
-                : mark?.withValues(alpha: 0.14),
+                : highlighted
+                ? mark?.withValues(alpha: 0.14)
+                : null,
             borderRadius: BorderRadius.circular(AppRadius.md),
             border: isSelected
                 ? Border.all(
@@ -390,12 +399,12 @@ class _SelectedDay extends StatelessWidget {
   const _SelectedDay({
     required this.month,
     required this.day,
-    required this.event,
+    required this.events,
   });
 
   final HijriMonth month;
   final int day;
-  final HijriEvent? event;
+  final List<HijriEvent> events;
 
   @override
   Widget build(BuildContext context) {
@@ -415,7 +424,7 @@ class _SelectedDay extends StatelessWidget {
           textAlign: TextAlign.center,
           style: text.bodySmall,
         ),
-        if (event case final event?) ...[
+        for (final event in events) ...[
           const SizedBox(height: 4),
           Text(
             event.title,
@@ -429,21 +438,29 @@ class _SelectedDay extends StatelessWidget {
 }
 
 class _EventCard extends StatelessWidget {
-  const _EventCard({super.key, required this.event, required this.month});
+  const _EventCard({
+    super.key,
+    required this.event,
+    required this.month,
+    required this.days,
+  });
 
   final HijriEvent event;
   final HijriMonth month;
 
+  /// Tanggalnya di bulan ini, tanpa hari yang dilarang berpuasa.
+  final List<int> days;
+
   /// Contoh: "9 Zulhijah 1448 H · Ahad, 16 Mei 2027".
   String get _time {
-    if (event.days.isEmpty) return event.when!;
-    final first = month.dateOf(event.days.first);
-    if (event.days.length == 1) {
-      return '${event.days.single} ${month.label} · '
+    if (event.when case final time?) return time;
+    final first = month.dateOf(days.first);
+    if (days.length == 1) {
+      return '${days.single} ${month.label} · '
           '${dayName(first)}, ${dateLabel(first)}';
     }
-    return '${event.days.first}–${event.days.last} ${month.label} · '
-        '${dateLabel(first)} – ${dateLabel(month.dateOf(event.days.last))}';
+    return '${days.first}–${days.last} ${month.label} · '
+        '${dateLabel(first)} – ${dateLabel(month.dateOf(days.last))}';
   }
 
   @override

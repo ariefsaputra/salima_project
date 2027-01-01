@@ -67,16 +67,45 @@ void main() {
     final zulhijah = calendar.months.firstWhere((month) => month.month == 12);
     expect(
       [for (final event in calendar.eventsIn(zulhijah)) event.title],
-      ['Puasa Arafah', 'Idul Adha', 'Hari Tasyrik', 'Puasa tiga hari'],
+      [
+        'Puasa Arafah',
+        'Idul Adha',
+        'Hari Tasyrik',
+        'Puasa Ayyamul Bidh',
+        'Puasa tiga hari',
+        'Puasa Senin dan Kamis',
+      ],
     );
   });
 
   test('puasa tidak pernah jatuh di hari yang dilarang', () {
     for (final month in calendar.months) {
-      final events = calendar.eventsIn(month);
-      final days = [for (final event in events) ...event.days];
-      expect(days.toSet(), hasLength(days.length), reason: month.label);
+      for (var day = 1; day <= month.length; day++) {
+        final events = calendar.eventsOn(month, day);
+        final forbidden =
+            (month.month == 10 && day == 1) ||
+            (month.month == 12 && day >= 10 && day <= 13);
+        expect(
+          events.any((event) => event.forbidsFasting),
+          forbidden,
+          reason: '$day ${month.label}',
+        );
+        if (forbidden) expect(events, hasLength(1));
+        // Ramadan sudah puasa wajib, jadi tidak ada tanda puasa sunnah.
+        if (month.month == 9) expect(events, isEmpty);
+      }
     }
+  });
+
+  test('Ayyamul Bidh di Zulhijah tanpa hari Tasyrik', () {
+    final bidh = calendar.events.firstWhere((e) => e.days.contains(14));
+    List<int> days(int month) => calendar.daysOf(
+      bidh,
+      calendar.months.firstWhere((item) => item.month == month),
+    );
+    expect(days(7), [13, 14, 15]);
+    expect(days(12), [14, 15]);
+    expect(days(9), isEmpty);
   });
 
   test('setiap keterangan bersandar pada hadis sahih Bukhari atau Muslim', () {
@@ -85,9 +114,12 @@ void main() {
       expect(event.days.isEmpty, event.when != null, reason: event.title);
       for (final hadith in event.hadiths) {
         expect(['Sahih', 'Hadis sahih'], contains(hadith.grade));
+        // Dua puasa ini disetujui Arief walau di luar Bukhari dan Muslim.
+        if (['10108', '6183'].contains(hadith.id)) continue;
         expect(
           hadith.attribution,
           matches(RegExp("Bukhari|Muslim|Muttafaq 'alaih")),
+          reason: hadith.id,
         );
       }
     }
@@ -104,7 +136,7 @@ void main() {
     await tester.tap(find.byTooltip('Bulan berikutnya'));
     await tester.pumpAndSettle();
     expect(find.text('Syakban 1448 H'), findsOneWidget);
-    expect(find.text('Puasa di bulan Syakban'), findsOneWidget);
+    expect(find.text('Puasa Ayyamul Bidh'), findsOneWidget);
 
     await tester.fling(
       find.text('Syakban 1448 H'),
@@ -114,7 +146,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Ramadan 1448 H'), findsOneWidget);
     expect(find.text('Perkiraan, menunggu sidang isbat'), findsOneWidget);
-    expect(find.text('Puasa tiga hari'), findsNothing);
+    expect(find.text('Puasa Ayyamul Bidh'), findsNothing);
 
     await tester.tap(find.text('Kembali ke hari ini'));
     await tester.pumpAndSettle();

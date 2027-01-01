@@ -8,7 +8,8 @@ hasilnya berbeda dari OFFICIAL. Jika sidang isbat menetapkan tanggal lain,
 tulis di DECIDED.
 
 Isi puasa mengikuti aturan dzikir: hanya hadis sahih riwayat Bukhari atau
-Muslim di HadeethEnc, dan teksnya tidak pernah ditulis sendiri.
+Muslim di HadeethEnc, dan teksnya tidak pernah ditulis sendiri. Pengecualian
+yang disetujui Arief hanya OTHER_COLLECTIONS, yang juga sahih menurut HadeethEnc.
 
     pip install ephem
     python3 tool/build_hijri_calendar.py
@@ -56,7 +57,7 @@ OFFICIAL = {
 }
 
 # kind: raya, sunnah, wajib, atau dilarang. Tanpa days: berlaku untuk bulannya,
-# dan `when` menjelaskan harinya. Tanpa month: setiap bulan kecuali `except`.
+# dan `when` menjelaskan harinya. weekdays: 1 = Senin. Tanpa month: setiap bulan kecuali `except`.
 EVENTS = [
     {"title": "Idul Fitri", "kind": "raya", "month": 10, "days": [1],
      "note": "Hari raya. Tidak boleh berpuasa.", "hadiths": ["4527"]},
@@ -85,7 +86,22 @@ EVENTS = [
     {"title": "Puasa tiga hari", "kind": "sunnah", "except": [9],
      "when": "Tiga hari setiap bulan",
      "note": "Puasa sunnah bulanan, harinya bebas.", "hadiths": ["4538", "10111"]},
+    {"title": "Puasa Ayyamul Bidh", "kind": "sunnah", "except": [9],
+     "days": [13, 14, 15],
+     "note": "Puasa sunnah di pertengahan bulan.", "hadiths": ["10108"]},
+    {"title": "Puasa Senin dan Kamis", "kind": "sunnah", "except": [9],
+     "weekdays": [1, 4], "when": "Setiap Senin dan Kamis",
+     "note": "Puasa sunnah pekanan.", "hadiths": ["6183"]},
 ]
+
+# 10108 memuat tiga riwayat. Hanya riwayat Qatadah yang dinilai sahih di sana,
+# jadi hanya bagian itu yang dipakai, dengan perawi dari data Arabnya.
+OTHER_COLLECTIONS = {"6183", "10108"}
+QATADAH_GRADE = "حديث قتادة صحيح"
+QATADAH = {
+    "grade": "Sahih",
+    "attribution": "HR. Abu Daud, Nasa'i, dan Ibnu Majah",
+}
 
 ATTRIBUTIONS = {"رواه مسلم": "HR. Muslim", "متفق عليه": "Muttafaq 'alaih"}
 
@@ -133,13 +149,32 @@ def month_starts():
     return [day.isoformat() for day in days]
 
 
+def paragraph(text, start):
+    """Satu riwayat utuh dari teks yang memuat beberapa riwayat."""
+    found = [line.strip() for line in text.splitlines() if line.startswith(start)]
+    if len(found) != 1:
+        sys.exit(f"Riwayat tidak ada di sumber: {start}")
+    return found[0]
+
+
 def hadiths():
     ids = sorted({number for event in EVENTS for number in event["hadiths"]})
     indonesian, arabic = fetch("id", ids), fetch("ar", ids)
     result = {}
     for key in ids:
         source, translated = arabic[key], indonesian.get(key)
-        if source["grade"] != "صحيح" or not any(
+        if key == "10108":
+            if QATADAH_GRADE not in source["grade"]:
+                sys.exit(f"{key}: {source['grade']}")
+            result[key] = {
+                **QATADAH,
+                "arabic": paragraph(source["hadeeth"], "عن قتادة بن ملحان"),
+                "translation": paragraph(
+                    translated["hadeeth"], "Dari Qatādah bin Milḥān"
+                ),
+            }
+            continue
+        if source["grade"] != "صحيح" or key not in OTHER_COLLECTIONS and not any(
             name in source["attribution"] for name in ("البخاري", "مسلم", "متفق عليه")
         ):
             sys.exit(f"{key}: {source['grade']}, {source['attribution']}")

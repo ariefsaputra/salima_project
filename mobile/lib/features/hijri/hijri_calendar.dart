@@ -69,6 +69,26 @@ class HijriCalendar {
         if (event.appliesTo(month.month)) event,
     ]..sort((a, b) => order(a).compareTo(order(b)));
   }
+
+  /// Hari raya dan hari yang dilarang berpuasa meniadakan puasa sunnah.
+  List<HijriEvent> eventsOn(HijriMonth month, int day) {
+    final weekday = month.dateOf(day).weekday;
+    final found = [
+      for (final event in eventsIn(month))
+        if (event.days.contains(day) || event.weekdays.contains(weekday)) event,
+    ];
+    final forbidden = [
+      for (final event in found)
+        if (event.forbidsFasting) event,
+    ];
+    return forbidden.isEmpty ? found : forbidden;
+  }
+
+  /// Tanggal [event] yang benar-benar berlaku di [month].
+  List<int> daysOf(HijriEvent event, HijriMonth month) => [
+    for (var day = 1; day <= month.length; day++)
+      if (eventsOn(month, day).contains(event)) day,
+  ];
 }
 
 class HijriMonth {
@@ -137,6 +157,7 @@ class HijriEvent {
     this.month,
     this.except = const [],
     this.days = const [],
+    this.weekdays = const [],
     this.when,
   });
 
@@ -152,6 +173,9 @@ class HijriEvent {
   /// Tanggal yang ditandai. Kosong jika harinya tidak tertentu.
   final List<int> days;
 
+  /// Hari dalam sepekan, 1 untuk Senin.
+  final List<int> weekdays;
+
   /// Keterangan waktu jika [days] kosong.
   final String? when;
 
@@ -166,8 +190,12 @@ class HijriEvent {
     month: json['month'] as int?,
     except: (json['except'] as List? ?? const []).cast<int>(),
     days: (json['days'] as List? ?? const []).cast<int>(),
+    weekdays: (json['weekdays'] as List? ?? const []).cast<int>(),
     when: json['when'] as String?,
   );
+
+  bool get forbidsFasting =>
+      kind == HijriEventKind.raya || kind == HijriEventKind.dilarang;
 
   bool appliesTo(int month) =>
       (this.month == null || this.month == month) && !except.contains(month);

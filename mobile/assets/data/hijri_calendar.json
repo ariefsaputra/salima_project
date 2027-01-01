@@ -252,9 +252,47 @@
     "4538",
     "10111"
    ]
+  },
+  {
+   "title": "Puasa Ayyamul Bidh",
+   "kind": "sunnah",
+   "except": [
+    9
+   ],
+   "days": [
+    13,
+    14,
+    15
+   ],
+   "note": "Puasa sunnah di pertengahan bulan.",
+   "hadiths": [
+    "10108"
+   ]
+  },
+  {
+   "title": "Puasa Senin dan Kamis",
+   "kind": "sunnah",
+   "except": [
+    9
+   ],
+   "weekdays": [
+    1,
+    4
+   ],
+   "when": "Setiap Senin dan Kamis",
+   "note": "Puasa sunnah pekanan.",
+   "hadiths": [
+    "6183"
+   ]
   }
  ],
  "hadiths": {
+  "10108": {
+   "grade": "Sahih",
+   "attribution": "HR. Abu Daud, Nasa'i, dan Ibnu Majah",
+   "arabic": "عن قتادة بن ملحان رضي الله عنه قال: كانَ رسولُ اللهِ صلى الله عليه وسلم يَأمُرُنَا بِصِيَامِ أيَّامِ البِيضِ: ثَلاثَ عَشْرَةَ، وَأرْبَعَ عَشْرَةَ، وَخَمْسَ عَشْرَةَ.",
+   "translation": "Dari Qatādah bin Milḥān -raḍiyallāhu 'anhu-, ia berkata, \"Rasulullah -ṣallallāhu 'alaihi wa sallam- memerintahkan kami puasa pada hari-hari bīḍ: tiga belas, empat belas dan lima belas.\""
+  },
   "10111": {
    "arabic": "عن معاذة العدوية: أنها سألتْ عائشةَ رضي الله عنها : أكانَ رسولُ اللهِ صلى الله عليه وسلم يَصُومُ مِنْ كُلِّ شَهْرٍ ثَلاَثة أيَّامٍ؟ قالتَ: نعم. فقلتُ: مِنْ أيِّ الشَّهْرِ كَانَ يَصُوم؟ قالتَ: لَمْ يَكُنْ يُبَالِي مِنْ أيِّ الشَّهْرِ يَصُومُ.",
    "translation": "Dari Mu'āżah Al-'Adawiyah bahwasanya ia bertanya kepada Aisyah -raḍiyallāhu 'anhā-, \"Apakah Rasulullah -ṣallallāhu 'alaihi wa sallam- melakukan puasa tiga hari setiap bulan?\" Aisyah menjawab, \"Ya.\" Aku berkata, \"Dari hari apakah di bulan itu beliau melakukan puasa?\" Aisyah menjawab, \"Beliau tidak mempedulikan dari hari apa di bulan itu beliau melakukan puasa.\"",
@@ -284,6 +322,12 @@
    "translation": "Abu Hurairah -raḍiyallāhu 'anhu- meriwayatkan, \"Kekasihku (Nabi Muhammad) ﷺ telah berwasiat kepadaku dengan tiga hal: berpuasa tiga hari di setiap bulan, salat Duha dua rakaat, dan agar aku mengerjakan salat witir sebelum tidur.\"",
    "grade": "Sahih",
    "attribution": "Muttafaq 'alaih"
+  },
+  "6183": {
+   "arabic": "عن عائشة رضي الله عنها قالت: كانَ رسولُ اللهِ صلى الله عليه وسلم يَتَحرّى صومَ الإثنينِ والخميسِ.",
+   "translation": "Dari Aisyah -raḍiyallāhu 'anhā- ia berkata, \"Rasulullah -ṣallallāhu 'alaihi wa sallam- bersungguh-sungguh memperhatikan puasa Senin dan Kamis.\"",
+   "grade": "Hadis sahih",
+   "attribution": "Diriwayatkan oleh Ibnu Mājah - Diriwayatkan oleh Tirmiżi - Diriwayatkan oleh Nasā`i - Diriwayatkan oleh Ahmad"
   },
   "6213": {
    "arabic": "عن عائشة رضي الله عنها قالت: لم يكن النبي صلى الله عليه وسلم يصوم مِنْ شهر أكثر من شعبان، فإنّه كان يصوم شعبان كله. \nوفي رواية: كان يصوم شعبان إلا قليلا.",
