@@ -103,15 +103,26 @@ class ProfileScreen extends ConsumerWidget {
               onTap: busy ? null : () => _signOut(context, ref),
             ),
           // Tamu baru punya data di server setelah akun tamunya dibuat.
-          if (account != null)
-            MenuCard(
-              icon: AppIcons.trash,
-              title: google == null ? 'Hapus data tamu' : 'Hapus akun',
-              subtitle: busy
-                  ? 'Mohon tunggu…'
-                  : 'Hapus bookmark dan Terakhir Dibaca untuk selamanya',
-              onTap: busy ? null : () => _deleteAccount(context, ref, google),
+          // Sengaja bukan kartu menu dan diberi jarak, supaya tidak tertekan
+          // saat ingin memilih menu lain.
+          if (account != null) ...[
+            const SizedBox(height: 32),
+            Center(
+              child: TextButton.icon(
+                style: TextButton.styleFrom(
+                  foregroundColor: Theme.of(context).colorScheme.error,
+                  textStyle: text.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                onPressed: busy
+                    ? null
+                    : () => _deleteAccount(context, ref, google),
+                icon: const Icon(AppIcons.trash, size: 16),
+                label: Text(google == null ? 'Hapus data tamu' : 'Hapus akun'),
+              ),
             ),
+          ],
         ],
       ),
     );
