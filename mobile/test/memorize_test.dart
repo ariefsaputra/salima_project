@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -484,6 +486,52 @@ void main() {
         app.read(quranProgressProvider).requireValue.groupsOf(MarkKind.khatam),
         isEmpty,
       );
+    });
+
+    testWidgets('waktu menghafal tidak ikut dihitung setelah kembali membaca', (
+      tester,
+    ) async {
+      final app = await pump(tester, const QuranReaderScreen(initialPage: 604));
+      app.listen(quranProgressProvider, (_, _) {});
+      bool isCounted() => app
+          .read(quranProgressProvider)
+          .requireValue
+          .groupsOf(MarkKind.khatam)
+          .isNotEmpty;
+
+      await tester.pump(const Duration(seconds: 15));
+      await tester.tap(find.text('Hafalan'));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 65));
+      await tester.tap(find.byTooltip('Tutup mode hafalan'));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 18));
+      expect(isCounted(), isFalse);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      expect(isCounted(), isTrue);
+    });
+
+    testWidgets('murottal biasa berhenti saat mode hafalan dibuka', (
+      tester,
+    ) async {
+      final app = await pump(tester, const Text('Kosong'));
+      app.listen(quranAudioProvider, (_, _) {});
+      unawaited(app.read(quranAudioProvider.notifier).playFrom(_surah(1), 1));
+      await tester.pumpAndSettle();
+      expect(engine.playing, isTrue);
+
+      tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .push(
+            MaterialPageRoute<void>(
+              builder: (_) =>
+                  MemorizeVersesScreen(scope: MemorizeScope.surah(_surah(112))),
+            ),
+          );
+      await tester.pumpAndSettle();
+      expect(app.read(quranAudioProvider), isNull);
+      expect(engine.playing, isFalse);
     });
 
     testWidgets('"Lanjut" di Tahfidz membuka jatah hari ini', (tester) async {

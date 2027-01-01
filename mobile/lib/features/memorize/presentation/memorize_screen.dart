@@ -8,6 +8,7 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/widgets/segmented_pill.dart';
 import '../../quran/data/models/quran_page.dart';
 import '../../quran/data/models/surah.dart';
+import '../../quran/presentation/providers/quran_audio_provider.dart';
 import '../../quran/presentation/providers/quran_provider.dart';
 import '../../quran/presentation/widgets/mushaf_page_view.dart';
 import '../../quran/presentation/widgets/mushaf_reader_page.dart';
@@ -100,6 +101,17 @@ class _MemorizeScreenState extends ConsumerState<MemorizeScreen> {
   /// Ayat yang pernah dibuka pada latihan ini, walau sudah ditutup lagi.
   final _helped = <Verse>{};
   Verse? _lastOpened;
+
+  @override
+  void initState() {
+    super.initState();
+    // Murottal biasa bisa masih terdengar dari layar sebelumnya. Ditutup
+    // setelah layar ini tersusun, karena provider tidak boleh diubah sekarang.
+    final murottal = ref.read(quranAudioProvider.notifier);
+    if (ref.read(quranAudioProvider) != null) {
+      unawaited(Future.microtask(murottal.close));
+    }
+  }
 
   @override
   void dispose() {

@@ -271,8 +271,15 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
     );
   }
 
-  void _push(Widget screen) {
-    Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+  /// Waktu di layar lain, termasuk mode hafalan, tidak dihitung sebagai waktu
+  /// membaca. Hitungannya mulai lagi setelah kembali ke halaman ini.
+  Future<void> _push(Widget screen) async {
+    _readTimer?.cancel();
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => screen),
+    );
+    if (mounted) _startReadTimer();
   }
 
   @override
