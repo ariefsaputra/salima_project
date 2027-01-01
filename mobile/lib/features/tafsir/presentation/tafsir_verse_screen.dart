@@ -13,6 +13,7 @@ import '../../quran/presentation/widgets/bookmark_button.dart';
 import '../../quran/presentation/widgets/mushaf_page_view.dart';
 import '../../quran/presentation/widgets/quran_audio_bar.dart';
 import '../../quran/presentation/widgets/translation_credit.dart';
+import '../../quran/presentation/widgets/translation_remark.dart';
 import 'tafsir_provider.dart';
 import 'tafsir_reading_screen.dart';
 import 'widgets/ayah_picker.dart';
@@ -141,7 +142,10 @@ class _TafsirVerseScreenState extends ConsumerState<TafsirVerseScreen> {
                       const SizedBox(height: 12),
                       Text(value.translation, style: text.bodyMedium),
                       const SizedBox(height: 6),
-                      const TranslationCredit(),
+                      if (value.remark == null)
+                        const TranslationCredit()
+                      else
+                        TranslationRemark(value.remark),
                     ],
                   ],
           ),

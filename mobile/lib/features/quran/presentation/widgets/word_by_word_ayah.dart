@@ -10,6 +10,7 @@ import '../providers/quran_provider.dart';
 import '../providers/translation_provider.dart';
 import 'ayah_with_translation.dart';
 import 'mushaf_page_view.dart';
+import 'translation_remark.dart';
 
 /// Teks ayat dengan arti di bawah setiap kata. Jika artinya tidak dapat dimuat,
 /// ayat tetap tampil dengan terjemahan biasa.
@@ -84,9 +85,10 @@ class WordByWordAyah extends ConsumerWidget {
           const SizedBox(height: 12),
           Text(
             '* Arti kata ini tidak ditampilkan karena sumbernya memuat '
-            'penafsiran sifat Allah. Terjemahan ayatnya menurut '
-            '${ref.watch(selectedTranslationProvider).value?.label}, tanpa '
-            'diubah:',
+            'penafsiran sifat Allah. '
+            '${ayah.remark == null ? 'Terjemahan ayatnya menurut '
+                      '${ref.watch(selectedTranslationProvider).value?.label}, '
+                      'tanpa diubah:' : 'Terjemahan ayatnya:'}',
             style: text.bodySmall,
           ),
         ],
@@ -94,6 +96,7 @@ class WordByWordAyah extends ConsumerWidget {
         if (isAnyMissing && ayah.translation.isNotEmpty) ...[
           const SizedBox(height: 6),
           Text(ayah.translation, style: text.bodyMedium),
+          TranslationRemark(ayah.remark),
         ],
       ],
     );

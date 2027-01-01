@@ -9,6 +9,7 @@ import '../../../core/widgets/number_badge.dart';
 import '../../quran/presentation/providers/quran_provider.dart';
 import '../../quran/presentation/widgets/mushaf_page_view.dart';
 import '../data/dzikir.dart';
+import '../../quran/presentation/widgets/translation_remark.dart';
 
 /// Satu bacaan per halaman, digeser ke samping.
 class ReadingScreen extends StatefulWidget {
@@ -313,8 +314,10 @@ class _Verses extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           for (final ayah in ayahs)
-            if (ayah.value!.surahNumber == range.surah)
+            if (ayah.value!.surahNumber == range.surah) ...[
               Text(ayah.value!.translation, style: text.bodyMedium),
+              TranslationRemark(ayah.value!.remark),
+            ],
         ],
       ],
     );

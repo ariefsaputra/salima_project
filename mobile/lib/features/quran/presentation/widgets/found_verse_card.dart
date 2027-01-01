@@ -5,6 +5,7 @@ import '../../data/search_matcher.dart';
 import 'bookmark_button.dart';
 import 'highlighted_text.dart';
 import 'mushaf_page_view.dart';
+import 'translation_remark.dart';
 
 /// Satu ayat dari hasil pencarian.
 class FoundVerseCard extends StatelessWidget {
@@ -103,6 +104,7 @@ class FoundVerseCard extends StatelessWidget {
                         lead: 40,
                         maxLines: translationOnly ? null : 3,
                       ),
+                      TranslationRemark(verse.remark),
                     ],
                   ],
                 ),

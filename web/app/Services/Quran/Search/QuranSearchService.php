@@ -2,6 +2,7 @@
 
 namespace App\Services\Quran\Search;
 
+use App\Services\Quran\TranslationRevisions;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +15,8 @@ class QuranSearchService
     private const MIN_CHAPTER_QUERY = 3;
 
     public function __construct(
-        private readonly SearchTextNormalizer $normalizer
+        private readonly SearchTextNormalizer $normalizer,
+        private readonly TranslationRevisions $revisions
     ) {}
 
     /**
@@ -53,18 +55,24 @@ class QuranSearchService
             'match_type' => $type,
             'chapters' => $chapter || $type === 'verse_key' ? [] : $this->chapters($term),
             'verses' => array_map(fn (object $verse) => [
-                'verse_key' => "{$verse->chapter_id}:{$verse->verse_number}",
+                'verse_key' => $this->verseKey($verse),
                 'chapter_id' => $verse->chapter_id,
                 'verse_number' => $verse->verse_number,
                 'page_number' => $verse->page_number,
                 'text_qpc_hafs' => $verse->text_qpc_hafs,
-                'translation' => $verse->translation === null ? null : [
+                'translation' => $verse->translation === null ? null : array_filter([
                     'resource_id' => $translationId,
                     'text' => $verse->translation,
-                ],
+                    'revision' => $this->revisions->find($translationId, $this->verseKey($verse)),
+                ], fn (mixed $value) => $value !== null),
             ], $result->items()),
             'pagination' => $this->pagination($result),
         ];
+    }
+
+    private function verseKey(object $verse): string
+    {
+        return "{$verse->chapter_id}:{$verse->verse_number}";
     }
 
     public function hasTranslation(int $id): bool

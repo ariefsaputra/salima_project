@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Quran;
 use App\Http\Controllers\Controller;
 use App\Services\Quran\Foundation\QuranFoundationService;
 use App\Services\Quran\TafsirResponseFormatter;
+use App\Services\Quran\TranslationRevisions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -15,7 +16,8 @@ class VerseController extends Controller
 {
     public function __construct(
         private readonly QuranFoundationService $quranFoundationService,
-        private readonly TafsirResponseFormatter $tafsirResponseFormatter
+        private readonly TafsirResponseFormatter $tafsirResponseFormatter,
+        private readonly TranslationRevisions $revisions
     ) {}
 
     /**
@@ -142,7 +144,8 @@ class VerseController extends Controller
     private function respond(callable $fetch): JsonResponse
     {
         try {
-            $data = $fetch();
+            // Setelah cache, supaya perubahan revisi langsung berlaku.
+            $data = $this->revisions->addTo($fetch());
         } catch (Throwable $error) {
             // Provider menjawab 404: ayat memang tidak ada.
             if ($error->getCode() === 404) {

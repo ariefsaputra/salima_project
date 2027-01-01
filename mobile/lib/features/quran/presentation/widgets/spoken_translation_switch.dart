@@ -18,7 +18,7 @@ class SpokenTranslationSwitch extends ConsumerWidget {
       child: SwitchListTile(
         title: Text('Bacakan terjemahan', style: text.labelLarge),
         subtitle: Text(
-          'Setiap ayat disusul terjemahan King Fahad dengan suara buatan mesin, '
+          'Setiap ayat disusul terjemahan King Fahad atau penggantinya dengan suara buatan mesin, '
           'bukan rekaman orang. Perlu internet.',
           style: text.bodySmall,
         ),

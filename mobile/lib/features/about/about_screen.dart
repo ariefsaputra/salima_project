@@ -17,7 +17,8 @@ class AboutScreen extends StatelessWidget {
       'Teks dan terjemahan Al-Qur\'an',
       'Disediakan oleh Quran Foundation (quran.foundation). '
           'Terjemahan Indonesia: King Fahad Quran Complex dan Kementerian '
-          'Agama RI.',
+          'Agama RI. Sebagian ayat sifat Allah memakai terjemahan dari '
+          'QuranEnc.com, yang sumbernya tertulis di bawah ayatnya.',
     ),
     (
       AppIcons.bookOpenText,

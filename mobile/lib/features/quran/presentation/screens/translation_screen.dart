@@ -77,7 +77,9 @@ class TranslationScreen extends ConsumerWidget {
           const SizedBox(height: 16),
           Text(
             'Dipakai di semua bacaan dan pencarian. Terjemahan disediakan oleh '
-            'Quran Foundation, dan catatan kakinya tidak ditampilkan.',
+            'Quran Foundation, dan catatan kakinya tidak ditampilkan. '
+            'Di King Fahad, sebagian ayat sifat Allah diganti atau diberi '
+            'catatan supaya sesuai lafaznya; sumbernya tertulis di bawah ayat.',
             style: text.bodySmall,
             textAlign: TextAlign.center,
           ),

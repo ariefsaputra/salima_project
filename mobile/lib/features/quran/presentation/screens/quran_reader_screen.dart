@@ -17,6 +17,7 @@ import '../widgets/mushaf_page_view.dart';
 import '../widgets/quran_audio_bar.dart';
 import '../widgets/quran_message.dart';
 import '../widgets/word_detail_view.dart';
+import '../widgets/translation_remark.dart';
 import 'bookmark_list_screen.dart';
 import 'surah_detail_screen.dart';
 
@@ -526,11 +527,16 @@ class _VerseSheet extends ConsumerWidget {
                           'Terjemahan belum dapat dimuat.',
                           style: text.bodySmall,
                         ),
-                        data: (ayah) => Text(
-                          ayah == null || ayah.translation.isEmpty
-                              ? 'Terjemahan ayat ini belum tersedia.'
-                              : ayah.translation,
-                          style: text.bodyMedium,
+                        data: (ayah) => Column(
+                          children: [
+                            Text(
+                              ayah == null || ayah.translation.isEmpty
+                                  ? 'Terjemahan ayat ini belum tersedia.'
+                                  : ayah.translation,
+                              style: text.bodyMedium,
+                            ),
+                            TranslationRemark(ayah?.remark),
+                          ],
                         ),
                       ),
                 ],
