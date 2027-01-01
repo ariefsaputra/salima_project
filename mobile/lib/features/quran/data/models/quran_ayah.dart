@@ -39,15 +39,22 @@ class QuranAyah {
   }
 
   static final _footnote = RegExp(r'<sup\b[^<>]*>[^<>]*</sup>');
+
+  /// Catatan kaki beserta spasi di depannya, jika di belakangnya sudah ada spasi
+  /// atau tanda baca penutup.
+  static final _spacedFootnote = RegExp(
+    r'\s+(?:<sup\b[^<>]*>[^<>]*</sup>)+(?=\s|[.,;:!?)\]]|["”’](?:\W|$)|$)',
+  );
   static final _strayNumber = RegExp(r'(?<=\p{L})\d+', unicode: true);
 
   /// Nomor catatan kaki dibuang bersama tagnya, karena isinya tidak dikirim.
-  /// Selain itu teksnya tidak diubah.
+  /// Spasi yang tersisa di tempat nomor itu ikut dibuang. Selain itu teksnya
+  /// tidak diubah.
   ///
   /// Di 1:2 pada terjemahan King Fahad, provider mengirim tag di dalam tag dan
   /// satu nomor tanpa tag ("Tuhan3"). Karena itu tag dibuang dari yang terdalam.
   static String _withoutFootnotes(String html) {
-    var text = html;
+    var text = html.replaceAll(_spacedFootnote, '');
     while (_footnote.hasMatch(text)) {
       text = text.replaceAll(_footnote, '');
     }
