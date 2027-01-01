@@ -12,6 +12,9 @@ abstract final class MushafColors {
   static const ink = Color(0xFF17211C);
   static const gold = Color(0xFFC9A654);
 
+  /// Garis tepi kartu kepala surah dan kartu ayat.
+  static const cardBorder = Color(0x66C9A654);
+
   /// Emas yang cukup gelap untuk dibaca di atas [paper].
   static const ayahNumber = Color(0xFF8C6A1F);
 }
@@ -96,15 +99,23 @@ class _PageNumber extends StatelessWidget {
 
 /// Kepala surah: medali nama surah di atas bidang hijau berornamen emas.
 class SurahBanner extends StatelessWidget {
-  const SurahBanner({super.key, required this.surah, required this.fontSize});
+  const SurahBanner({
+    super.key,
+    required this.surah,
+    required this.fontSize,
+    this.topRadius = 0,
+  });
 
   final Surah surah;
   final double fontSize;
 
+  /// Lengkung kedua sudut atas, jika banner ini menjadi bagian atas kartu.
+  final double topRadius;
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
-      painter: const _BannerPainter(),
+      painter: _BannerPainter(topRadius),
       child: FractionallySizedBox(
         widthFactor: 0.42,
         child: FittedBox(
@@ -353,16 +364,23 @@ class _DividerPainter extends CustomPainter {
 }
 
 class _BannerPainter extends CustomPainter {
-  const _BannerPainter();
+  const _BannerPainter(this.topRadius);
+
+  final double topRadius;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     final ornament = Paint()..color = MushafColors.gold;
 
-    canvas.drawRect(rect, Paint()..color = AppColors.forestGreen);
-    canvas.drawRect(rect.deflate(0.6), _stroke(1.2));
-    canvas.drawRect(rect.deflate(3), _stroke(0.6));
+    final shape = RRect.fromRectAndCorners(
+      rect,
+      topLeft: Radius.circular(topRadius),
+      topRight: Radius.circular(topRadius),
+    );
+    canvas.drawRRect(shape, Paint()..color = AppColors.forestGreen);
+    canvas.drawRRect(shape.deflate(0.6), _stroke(1.2));
+    canvas.drawRRect(shape.deflate(3), _stroke(0.6));
 
     final h = size.height;
     final medallion = Rect.fromCenter(
@@ -410,5 +428,5 @@ class _BannerPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_BannerPainter old) => false;
+  bool shouldRepaint(_BannerPainter old) => old.topRadius != topRadius;
 }

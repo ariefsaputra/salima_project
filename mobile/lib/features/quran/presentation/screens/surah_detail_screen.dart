@@ -202,7 +202,7 @@ class _AyahItemState extends ConsumerState<_AyahItem> {
       // Digambar di atas isi, supaya garisnya tidak tertutup kepala kartu.
       foregroundDecoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: MushafColors.gold.withValues(alpha: 0.4)),
+        border: Border.all(color: MushafColors.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
