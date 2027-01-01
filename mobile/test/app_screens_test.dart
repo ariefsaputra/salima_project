@@ -207,12 +207,10 @@ void main() {
 
     google.idToken = 'id-budi';
     await tester.tap(find.text('Masuk dengan Google'));
-    // Tidak ditunggu sampai diam, karena snackbar hilang lebih dulu daripada
-    // animasi Beranda.
-    for (var i = 0; i < 20; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
+    await tester.pumpAndSettle();
+    expect(find.text('Login berhasil'), findsOneWidget);
     expect(find.text('Masuk sebagai Budi.'), findsOneWidget);
+    await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     expect(find.byType(IntroScreen), findsNothing);
     expect(find.byType(HomeScreen), findsOneWidget);
@@ -479,7 +477,11 @@ void main() {
 
     await tester.tap(find.text('Masuk dengan Google'));
     await tester.pumpAndSettle();
+    expect(find.text('Login berhasil'), findsOneWidget);
     expect(find.text('Masuk sebagai Budi.'), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('Login berhasil'), findsNothing);
     expect(find.text('budi@gmail.com'), findsOneWidget);
     expect(find.text('Masuk dengan Google'), findsNothing);
 
@@ -506,7 +508,7 @@ void main() {
 
     await tester.tap(find.text('Masuk dengan Google'));
     await tester.pumpAndSettle();
-    await tester.pump(const Duration(seconds: 5));
+    await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Hapus akun'));
@@ -539,6 +541,10 @@ void main() {
 
     await tester.tap(find.text('Masuk dengan Google'));
     await tester.pumpAndSettle();
+    // Menu bawah, Profil, dan pop-up.
+    expect(photos, findsNWidgets(3));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
     expect(photos, findsNWidgets(2));
 
     await tester.tap(find.text('Keluar'));
@@ -546,6 +552,32 @@ void main() {
     await tester.tap(find.text('Ya, keluar'));
     await tester.pumpAndSettle();
     expect(photos, findsNothing);
+  });
+
+  testWidgets('pop-up login langsung utuh saat animasi dimatikan', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await pumpApp(tester, home: const MainShell());
+    await openTab(tester, 'Profil');
+    await tester.tap(find.text('Masuk dengan Google'));
+    for (var i = 0; i < 20 && find.text('OK').evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    await tester.pump();
+
+    final avatar = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(ScaleTransition),
+    );
+    for (final part in tester.widgetList<ScaleTransition>(avatar)) {
+      expect(part.scale.value, 1);
+    }
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('Login berhasil'), findsNothing);
   });
 
   testWidgets('kredit font mushaf terlihat dari Home', (tester) async {

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/account/account_repository.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/widgets/menu_card.dart';
 import '../about/about_screen.dart';
@@ -35,18 +34,7 @@ class ProfileScreen extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const AccountPhoto(
-                size: 64,
-                fallback: CircleAvatar(
-                  radius: 32,
-                  backgroundColor: AppColors.sage,
-                  child: Icon(
-                    AppIcons.userFill,
-                    size: 44,
-                    color: AppColors.forestGreen,
-                  ),
-                ),
-              ),
+              const AccountAvatar(),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(

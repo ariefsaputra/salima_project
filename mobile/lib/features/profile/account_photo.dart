@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/account/account_repository.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_icons.dart';
 
 /// Foto akun Google dalam lingkaran, atau [fallback] jika tidak ada.
 class AccountPhoto extends ConsumerWidget {
@@ -29,4 +31,19 @@ class AccountPhoto extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Foto akun berukuran besar, untuk Profil dan pop-up login.
+class AccountAvatar extends StatelessWidget {
+  const AccountAvatar({super.key});
+
+  @override
+  Widget build(BuildContext context) => const AccountPhoto(
+    size: 64,
+    fallback: CircleAvatar(
+      radius: 32,
+      backgroundColor: AppColors.sage,
+      child: Icon(AppIcons.userFill, size: 44, color: AppColors.forestGreen),
+    ),
+  );
 }
