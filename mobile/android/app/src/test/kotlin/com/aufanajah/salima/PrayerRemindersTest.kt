@@ -6,6 +6,7 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
@@ -56,10 +57,16 @@ class PrayerRemindersTest {
     fun showsReminderAndArmsNext() {
         reminders.update(ashar - 10 * MINUTE + 300)
         assertEquals("10 menit lagi waktu Ashar", title())
+        assertEquals(listOf(ashar), alarmAt())
+
+        reminders.update(ashar)
+        assertEquals("Waktu Ashar sudah masuk", title())
         assertEquals(listOf(maghrib - 10 * MINUTE), alarmAt())
 
         reminders.update(maghrib - 10 * MINUTE)
         assertEquals("10 menit lagi waktu Maghrib", title())
+        reminders.update(maghrib)
+        assertEquals("Waktu Maghrib sudah masuk", title())
         assertEquals(emptyList<Long>(), alarmAt())
     }
 
@@ -82,6 +89,8 @@ class PrayerRemindersTest {
         manager.cancelAll()
         reminders.update(ashar - 5 * MINUTE)
         assertNull(title())
+        reminders.update(ashar)
+        assertNull(title())
     }
 
     @Test
@@ -97,5 +106,29 @@ class PrayerRemindersTest {
         ShadowAlarmManager.setCanScheduleExactAlarms(false)
         reminders.update()
         assertEquals(listOf(ashar - 10 * MINUTE), alarmAt())
+    }
+
+    @Test
+    fun onlyFirstNotificationAlerts() {
+        fun alertsOnce() = shadowOf(manager).allNotifications.single().flags and
+            Notification.FLAG_ONLY_ALERT_ONCE != 0
+        reminders.update(ashar - 10 * MINUTE)
+        assertEquals(false, alertsOnce())
+        reminders.update(ashar)
+        assertEquals(true, alertsOnce())
+    }
+
+    @Test
+    @Config(sdk = [30, 34])
+    fun channelVibratesAndHasSound() {
+        val channel = manager.getNotificationChannel(PrayerReminders.CHANNEL)
+        assertEquals(true, channel.shouldVibrate())
+        assertEquals(NotificationManager.IMPORTANCE_HIGH, channel.importance)
+        assertNotNull(channel.sound)
+    }
+
+    @Test
+    fun autostartIsUnknownOutsideXiaomi() {
+        assertNull(reminders.autostartAllowed)
     }
 }
