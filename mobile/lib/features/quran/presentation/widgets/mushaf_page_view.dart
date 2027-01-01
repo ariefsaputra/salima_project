@@ -1,12 +1,11 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/ornament_frame.dart';
 import '../../data/models/quran_page.dart';
-import '../../data/models/surah.dart';
+import 'mushaf_ornaments.dart';
 
 /// Font yang dipakai untuk satu halaman mushaf.
 class MushafFont {
@@ -38,6 +37,11 @@ class MushafPageView extends StatelessWidget {
 
   static const basmalah = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
 
+  /// Basmalah dari Al-Fatihah ayat 1, dengan font halaman 1 yang selalu ada di
+  /// aplikasi, supaya tulisannya sama dengan ayat-ayat di bawahnya.
+  static const _basmalahGlyphs = 'ﱁﱂﱃﱄ';
+  static const _basmalahFont = 'QcfPage1';
+
   /// Jarak minimum antarkata, relatif terhadap ukuran huruf.
   static const _wordGap = 0.18;
 
@@ -55,9 +59,10 @@ class MushafPageView extends StatelessWidget {
   Widget build(BuildContext context) {
     final widths = [
       for (final line in page.lines)
-        line is WordsLine ? _measure(line.words, font) : 0.0,
+        line is WordsLine ? _measure(line.words, font) : const <double>[],
     ];
-    final widest = widths.reduce(math.max);
+    final lengths = [for (final line in widths) _length(line, font)];
+    final widest = lengths.reduce(math.max);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -66,10 +71,11 @@ class MushafPageView extends StatelessWidget {
         final fontSize = math.min(
           widest > 0 ? width / widest : 24.0,
           // Halaman 1 dan 2 berbaris pendek; jangan sampai terlalu besar.
-          width / 13,
+          width / 12,
         );
-        // Di layar pendek atau lanskap, halaman digulir ke bawah.
-        final lineHeight = available.clamp(fontSize * 1.9, fontSize * 2.6);
+        // Jarak baris terkecil mengikuti mushaf cetak. Di layar pendek atau
+        // lanskap, halaman digulir ke bawah.
+        final lineHeight = available.clamp(fontSize * 1.7, fontSize * 2.6);
 
         return SingleChildScrollView(
           child: ConstrainedBox(
@@ -84,22 +90,37 @@ class MushafPageView extends StatelessWidget {
                     child: switch (line) {
                       WordsLine(:final words) => _WordsRow(
                         words: words,
+                        widths: [
+                          for (final width in widths[index]) width * fontSize,
+                        ],
                         font: font,
                         fontSize: fontSize,
-                        justify:
+                        gap:
                             page.number > 2 &&
-                            widths[index] >= widest * _justifyFrom,
-                        gap: font.isQcf ? 0 : fontSize * _wordGap,
+                                lengths[index] >= widest * _justifyFrom
+                            ? null
+                            : _gapOf(font) * fontSize,
                         selectedVerse: selectedVerse,
                         bookmarkedVerses: bookmarkedVerses,
                         onVerseTap: onVerseTap,
                       ),
-                      SurahHeaderLine(:final surah) => _SurahHeader(
-                        surah: surah,
-                        fontSize: fontSize,
+                      SurahHeaderLine(:final surah) => Center(
+                        child: SizedBox(
+                          width: width,
+                          height: math.min(lineHeight - 4, fontSize * 1.9),
+                          child: SurahBanner(surah: surah, fontSize: fontSize),
+                        ),
                       ),
                       BasmalahLine() => Center(
-                        child: _line(basmalah, MushafFont.uthmani, fontSize),
+                        child: Semantics(
+                          label: basmalah,
+                          excludeSemantics: true,
+                          child: _line(
+                            _basmalahGlyphs,
+                            _basmalahFont,
+                            fontSize,
+                          ),
+                        ),
                       ),
                       MissingLine() => const SizedBox.shrink(),
                     },
@@ -112,26 +133,37 @@ class MushafPageView extends StatelessWidget {
     );
   }
 
-  /// Lebar baris jika ukuran hurufnya 1.
-  static double _measure(List<MushafWord> words, MushafFont font) {
-    const size = 100.0;
-    var width = font.isQcf ? 0.0 : (words.length - 1) * _wordGap * size;
+  static double _gapOf(MushafFont font) => font.isQcf ? 0 : _wordGap;
 
-    for (final word in words) {
-      final painter = TextPainter(
-        text: TextSpan(
-          text: font.textOf(word),
-          style: TextStyle(fontFamily: font.family, fontSize: size),
-        ),
-        textDirection: TextDirection.rtl,
-        maxLines: 1,
-      )..layout();
-      width += painter.width;
-      painter.dispose();
-    }
+  /// Panjang baris jika ukuran hurufnya 1.
+  static double _length(List<double> widths, MushafFont font) {
+    if (widths.isEmpty) return 0;
+    final words = widths.reduce((a, b) => a + b);
 
     // Ruang kecil agar pembulatan lebar tidak membuat baris meluap.
-    return width / size * 1.01;
+    return (words + (widths.length - 1) * _gapOf(font)) * 1.01;
+  }
+
+  /// Lebar setiap kata jika ukuran hurufnya 1.
+  static List<double> _measure(List<MushafWord> words, MushafFont font) {
+    const size = 100.0;
+
+    return [
+      for (final word in words)
+        () {
+          final painter = TextPainter(
+            text: TextSpan(
+              text: font.textOf(word),
+              style: TextStyle(fontFamily: font.family, fontSize: size),
+            ),
+            textDirection: TextDirection.rtl,
+            maxLines: 1,
+          )..layout();
+          final width = painter.width / size;
+          painter.dispose();
+          return width;
+        }(),
+    ];
   }
 }
 
@@ -139,7 +171,7 @@ Widget _line(
   String text,
   String family,
   double fontSize, {
-  Color color = AppColors.textPrimary,
+  Color color = MushafColors.ink,
 }) {
   return Text(
     text,
@@ -157,9 +189,9 @@ Widget _line(
 class _WordsRow extends StatelessWidget {
   const _WordsRow({
     required this.words,
+    required this.widths,
     required this.font,
     required this.fontSize,
-    required this.justify,
     required this.gap,
     required this.selectedVerse,
     required this.bookmarkedVerses,
@@ -167,13 +199,23 @@ class _WordsRow extends StatelessWidget {
   });
 
   final List<MushafWord> words;
+
+  /// Lebar tiap kata di [words].
+  final List<double> widths;
   final MushafFont font;
   final double fontSize;
-  final bool justify;
-  final double gap;
+
+  /// Jarak antarkata, atau null jika baris direntangkan selebar halaman.
+  final double? gap;
   final String? selectedVerse;
   final Set<String> bookmarkedVerses;
   final ValueChanged<MushafWord>? onVerseTap;
+
+  Color? _markOf(MushafWord word) => word.verseKey == selectedVerse
+      ? AppColors.softGold.withValues(alpha: 0.5)
+      : bookmarkedVerses.contains(word.verseKey)
+      ? AppColors.sage.withValues(alpha: 0.32)
+      : null;
 
   @override
   Widget build(BuildContext context) {
@@ -181,57 +223,94 @@ class _WordsRow extends StatelessWidget {
       label: words.map((word) => word.text).join(' '),
       textDirection: TextDirection.rtl,
       excludeSemantics: true,
-      child: Row(
-        textDirection: TextDirection.rtl,
-        mainAxisAlignment: justify
-            ? MainAxisAlignment.spaceBetween
-            : MainAxisAlignment.center,
-        spacing: gap,
-        children: [
-          for (final word in words)
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onVerseTap == null ? null : () => onVerseTap!(word),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: word.verseKey == selectedVerse
-                      ? AppColors.softGold.withValues(alpha: 0.45)
-                      : bookmarkedVerses.contains(word.verseKey)
-                      ? AppColors.sage.withValues(alpha: 0.3)
-                      : null,
+      child: CustomPaint(
+        painter: _MarkPainter(
+          verses: [for (final word in words) word.verseKey],
+          marks: [for (final word in words) _markOf(word)],
+          widths: widths,
+          gap: gap,
+        ),
+        child: Row(
+          textDirection: TextDirection.rtl,
+          mainAxisAlignment: gap == null
+              ? MainAxisAlignment.spaceBetween
+              : MainAxisAlignment.center,
+          spacing: gap ?? 0,
+          children: [
+            for (final word in words)
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onVerseTap == null ? null : () => onVerseTap!(word),
+                child: _line(
+                  font.textOf(word),
+                  font.family,
+                  fontSize,
+                  color: word.isAyahNumber
+                      ? MushafColors.ayahNumber
+                      : MushafColors.ink,
                 ),
-                child: _line(font.textOf(word), font.family, fontSize),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-class _SurahHeader extends StatelessWidget {
-  const _SurahHeader({required this.surah, required this.fontSize});
+/// Latar ayat yang ditandai: satu bidang utuh per ayat, termasuk di sela kata.
+class _MarkPainter extends CustomPainter {
+  const _MarkPainter({
+    required this.verses,
+    required this.marks,
+    required this.widths,
+    required this.gap,
+  });
 
-  final Surah surah;
-  final double fontSize;
+  final List<String> verses;
+  final List<Color?> marks;
+  final List<double> widths;
+  final double? gap;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: OrnamentFrame(
-        corner: fontSize * 0.6,
-        child: Center(
-          child: FittedBox(
-            child: _line(
-              'سورة ${surah.nameArabic}',
-              AppTypography.arabicFont,
-              fontSize * 0.85,
-              color: AppColors.forestGreen,
-            ),
+  void paint(Canvas canvas, Size size) {
+    if (marks.every((mark) => mark == null)) return;
+
+    final words = widths.reduce((a, b) => a + b);
+    final gaps = widths.length - 1;
+    final space = gap ?? (gaps == 0 ? 0.0 : (size.width - words) / gaps);
+    var right = gap == null
+        ? size.width
+        : (size.width + words + space * gaps) / 2;
+
+    for (var start = 0; start < widths.length;) {
+      var end = start;
+      var left = right - widths[start];
+      while (end + 1 < widths.length && verses[end + 1] == verses[start]) {
+        end++;
+        left -= space + widths[end];
+      }
+
+      if (marks[start] case final color?) {
+        canvas.drawRRect(
+          RRect.fromLTRBR(
+            left - 2,
+            1.5,
+            right + 2,
+            size.height - 1.5,
+            const Radius.circular(7),
           ),
-        ),
-      ),
-    );
+          Paint()..color = color,
+        );
+      }
+      right = left - space;
+      start = end + 1;
+    }
   }
+
+  @override
+  bool shouldRepaint(_MarkPainter old) =>
+      !listEquals(old.marks, marks) ||
+      !listEquals(old.verses, verses) ||
+      !listEquals(old.widths, widths) ||
+      old.gap != gap;
 }
