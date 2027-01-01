@@ -74,10 +74,10 @@
             <div class="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
 
                 @foreach ([
-                    ['Al-Quran', 'Membaca dan memahami Al-Quran.'],
-                    ['Waktu Shalat', 'Menjaga waktu shalat setiap hari.'],
-                    ['Tafsir', 'Mendalami makna dan penjelasan ayat.'],
-                    ['Amalan Harian', 'Membangun kebiasaan baik secara konsisten.'],
+                    ['Al-Quran', 'Mushaf 604 halaman, terjemahan Indonesia, murottal, bookmark, dan pencarian ayat.'],
+                    ['Waktu Shalat', 'Jadwal shalat sesuai kota Anda, pengingat sebelum waktunya, dan arah kiblat.'],
+                    ['Tafsir', 'Penjelasan ayat dari beberapa kitab tafsir, termasuk yang berbahasa Indonesia.'],
+                    ['Dzikir dan Doa', 'Dzikir dan doa dari hadis sahih dan Al-Quran, serta tasbih digital.'],
                 ] as $feature)
 
                     <article class="rounded-2xl border border-[#E5E5DC] bg-[#F7F5EE] p-7">
@@ -119,30 +119,19 @@
                 Muslim, membantu menjadikan ibadah dan kebaikan
                 sebagai bagian dari keseharian.
             </p>
+
+            <p class="mt-6 leading-8 text-[#78847C]">
+                Salima adalah aplikasi Android yang dapat dipakai tanpa akun.
+                Masuk dengan Google bersifat opsional, supaya bookmark dan
+                bacaan terakhir bisa dibuka lagi saat berganti HP. Lihat
+                <a href="{{ route('legal.privacy') }}" class="font-semibold text-[#174E40] underline">Kebijakan Privasi</a>.
+            </p>
         </div>
 
     </section>
 
 </main>
 
-<footer id="kontak" class="border-t border-[#E5E5DC] px-6 py-10">
-
-    <div class="mx-auto flex max-w-7xl flex-col justify-between gap-4
-                md:flex-row md:items-center">
-
-        <div>
-            <div class="text-2xl font-bold text-[#174E40]">salima</div>
-            <p class="mt-1 text-sm text-[#78847C]">
-                Teman Baik dalam Kehidupan Muslim.
-            </p>
-        </div>
-
-        <p class="text-sm text-[#78847C]">
-            &copy; {{ date('Y') }} Salima. All rights reserved.
-        </p>
-
-    </div>
-
-</footer>
+@include('partials.footer')
 
 @endsection

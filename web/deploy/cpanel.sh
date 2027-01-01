@@ -67,4 +67,8 @@ if [ ! -f storage/app/quran-synced ]; then
     touch storage/app/quran-synced
 fi
 
+if ! grep -qE "^SALIMA_CONTACT_EMAIL=.*@" .env; then
+    echo "PERHATIAN: /privasi dan /ketentuan belum tampil. Isi SALIMA_CONTACT_EMAIL di $APP/.env, lalu jalankan deploy lagi."
+fi
+
 echo "SELESAI: backend Salima terpasang."

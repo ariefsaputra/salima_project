@@ -35,6 +35,12 @@ return [
         ],
     ],
 
+    'salima' => [
+        // Email yang tampil di Kebijakan Privasi dan Ketentuan Penggunaan.
+        // Tanpa ini, kedua halaman tidak dibuka.
+        'contact_email' => env('SALIMA_CONTACT_EMAIL'),
+    ],
+
     'google' => [
         // Client ID jenis "Web application". Aplikasi Android memintanya dari
         // backend, dan token login harus ditujukan ke ID ini. Bukan rahasia.
