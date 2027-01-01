@@ -28,6 +28,11 @@ class MushafWord {
 
   String get verseKey => '$surahNumber:$ayahNumber';
 
+  static final _digits = RegExp(r'^[٠-٩]+$');
+
+  /// Penanda akhir ayat, yang teksnya hanya nomor ayat.
+  bool get isAyahNumber => _digits.hasMatch(text);
+
   static List<MushafWord> listFromVerse(Map<String, dynamic> verse) {
     final key = (verse['verse_key'] as String).split(':').map(int.parse);
 

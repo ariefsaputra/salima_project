@@ -13,6 +13,7 @@ import '../providers/bookmark_provider.dart';
 import '../providers/last_read_provider.dart';
 import '../providers/quran_audio_provider.dart';
 import '../providers/quran_provider.dart';
+import '../widgets/mushaf_ornaments.dart';
 import '../widgets/mushaf_page_view.dart';
 import '../widgets/quran_audio_bar.dart';
 import '../widgets/quran_message.dart';
@@ -345,39 +346,42 @@ class _ReaderBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surface,
-      elevation: 8,
-      shadowColor: AppColors.forestGreen.withValues(alpha: 0.3),
+    final turn = IconButton.styleFrom(
+      foregroundColor: AppColors.forestGreen,
+      backgroundColor: AppColors.sage.withValues(alpha: 0.28),
+      disabledBackgroundColor: AppColors.sage.withValues(alpha: 0.12),
+    );
+
+    return ColoredBox(
+      color: AppColors.warmIvory,
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: IconTheme.merge(
-            data: const IconThemeData(size: 30),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                IconButton(
-                  tooltip: 'Halaman berikutnya',
-                  color: AppColors.forestGreen,
-                  icon: const Icon(AppIcons.caretLeft),
-                  onPressed: onNext,
-                ),
-                IconButton.filled(
-                  tooltip: 'Putar murottal halaman ini',
-                  iconSize: 26,
-                  icon: const Icon(AppIcons.playFill, color: Colors.white),
-                  onPressed: onPlay,
-                ),
-                IconButton(
-                  tooltip: 'Halaman sebelumnya',
-                  color: AppColors.forestGreen,
-                  icon: const Icon(AppIcons.caretRight),
-                  onPressed: onPrevious,
-                ),
-              ],
-            ),
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 32,
+            children: [
+              IconButton(
+                tooltip: 'Halaman berikutnya',
+                style: turn,
+                icon: const Icon(AppIcons.caretLeft),
+                onPressed: onNext,
+              ),
+              IconButton.filled(
+                tooltip: 'Putar murottal halaman ini',
+                iconSize: 26,
+                padding: const EdgeInsets.all(12),
+                icon: const Icon(AppIcons.playFill, color: Colors.white),
+                onPressed: onPlay,
+              ),
+              IconButton(
+                tooltip: 'Halaman sebelumnya',
+                style: turn,
+                icon: const Icon(AppIcons.caretRight),
+                onPressed: onPrevious,
+              ),
+            ],
           ),
         ),
       ),
@@ -405,7 +409,7 @@ class _ReaderPage extends ConsumerWidget {
       ref.invalidate(mushafPageProvider(number));
     }
 
-    return ref
+    final content = ref
         .watch(mushafPageProvider(number))
         .when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -436,23 +440,22 @@ class _ReaderPage extends ConsumerWidget {
               children: [
                 if (!page.isComplete) const _IncompleteNotice(),
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                    child: MushafPageView(
-                      page: page,
-                      font: font,
-                      selectedVerse: selectedVerse,
-                      bookmarkedVerses:
-                          ref.watch(bookmarksProvider).value?.verseKeys ??
-                          const {},
-                      onVerseTap: onVerseTap,
-                    ),
+                  child: MushafPageView(
+                    page: page,
+                    font: font,
+                    selectedVerse: selectedVerse,
+                    bookmarkedVerses:
+                        ref.watch(bookmarksProvider).value?.verseKeys ??
+                        const {},
+                    onVerseTap: onVerseTap,
                   ),
                 ),
               ],
             );
           },
         );
+
+    return MushafSheet(number: number, child: content);
   }
 }
 
@@ -463,8 +466,8 @@ class _IncompleteNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.all(10),
+      margin: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: AppColors.softGold.withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(10),
