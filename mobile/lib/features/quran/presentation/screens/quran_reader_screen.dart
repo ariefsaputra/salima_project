@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
+import '../../../progress/presentation/quran_progress_provider.dart';
 import '../../data/models/last_read.dart';
 import '../../data/models/quran_page.dart';
 import '../../data/models/surah.dart';
@@ -36,6 +37,9 @@ class QuranReaderScreen extends ConsumerStatefulWidget {
   }) : start = verse,
        isLookup = true;
 
+  /// Lama halaman terbuka sampai dihitung terbaca di Progress Mengaji.
+  static const readAfter = Duration(seconds: 20);
+
   final int initialPage;
 
   /// Ayat `(surah, ayat)` yang dipilih pengguna di [initialPage]. Ayat ini bisa
@@ -52,8 +56,12 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
   late int _page;
   String? _selectedVerse;
 
-  /// Apakah halaman yang dibuka dicatat sebagai "terakhir dibaca".
+  /// Apakah halaman yang dibuka dicatat sebagai "terakhir dibaca" dan dihitung
+  /// di Progress Mengaji.
   late bool _tracksReading = !widget.isLookup;
+
+  Timer? _readTimer;
+  late final AppLifecycleListener _lifecycle;
 
   late final String? _foundVerse = switch (widget.start) {
     (final surah, final ayah) when widget.isLookup => '$surah:$ayah',
@@ -65,10 +73,18 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
     super.initState();
     _page = widget.initialPage.clamp(1, MushafPage.totalPages);
     _controller = PageController(initialPage: _page - 1);
+    // Waktu saat layar HP mati atau aplikasi lain dibuka tidak dihitung.
+    _lifecycle = AppLifecycleListener(
+      onHide: () => _readTimer?.cancel(),
+      onShow: _startReadTimer,
+    );
+    _startReadTimer();
   }
 
   @override
   void dispose() {
+    _readTimer?.cancel();
+    _lifecycle.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -78,10 +94,29 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       _page = index + 1;
       _selectedVerse = null;
     });
+    _startReadTimer();
 
     // Halaman tetangga sering sudah termuat sebelum digeser ke sana.
     final page = ref.read(mushafPageProvider(_page)).value;
     if (page != null) unawaited(_rememberPage(page));
+  }
+
+  void _startReadTimer() {
+    _readTimer?.cancel();
+    if (_tracksReading) _readTimer = Timer(QuranReaderScreen.readAfter, _count);
+  }
+
+  void _count() {
+    final page = ref.read(mushafPageProvider(_page)).value;
+    final isShown =
+        page != null &&
+        !page.isEmpty &&
+        ref.read(mushafFontProvider(_page)).hasValue &&
+        (ModalRoute.of(context)?.isCurrent ?? true);
+
+    // Halaman yang belum termuat atau tertutup layar lain menunggu lagi.
+    if (!isShown) return _startReadTimer();
+    unawaited(ref.read(quranProgressProvider.notifier).markPageRead(_page));
   }
 
   Future<void> _rememberPage(MushafPage page) async {
@@ -162,6 +197,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       case _VerseAction.markLastRead:
         // Mulai dari sini pengguna membaca, bukan sekadar mengecek ayat.
         _tracksReading = true;
+        _startReadTimer();
         await _save(word);
         message = 'Ditandai sebagai terakhir dibaca.';
       case _VerseAction.addBookmark:

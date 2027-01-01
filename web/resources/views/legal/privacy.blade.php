@@ -51,9 +51,17 @@
         HP lain.
     </li>
     <li>
+        <strong>Progress Mengaji</strong> (mulai versi 1.0.0-beta.15): halaman
+        mushaf yang dibaca beserta tanggalnya, ayat yang Anda tandai hafal
+        beserta tanggalnya, tanggal terakhir surah diulang, dan target harian
+        Anda, supaya bisa dibuka di HP lain. Halaman mushaf yang terbuka selama
+        20 detik dicatat otomatis. Tanda yang Anda batalkan tetap tercatat
+        sebagai batal, supaya tidak muncul lagi dari HP lain.
+    </li>
+    <li>
         <strong>Akun tamu:</strong> jika Anda tidak masuk dengan Google, aplikasi
-        membuat akun tanpa nama dan email untuk menyimpan bookmark dan terakhir
-        dibaca. Saat Anda masuk dengan Google, datanya ikut pindah ke akun itu.
+        membuat akun tanpa nama dan email untuk menyimpan bookmark, terakhir
+        dibaca, dan progres mengaji. Saat Anda masuk dengan Google, datanya ikut pindah ke akun itu.
     </li>
     <li>
         <strong>Sesi masuk:</strong> token yang disimpan dalam bentuk teracak, dan
@@ -92,7 +100,7 @@
 <p>
     Aplikasi mengambil beberapa konten langsung dari layanan berikut. Seperti
     kunjungan ke situs web, layanan itu dapat melihat alamat IP HP Anda. Nama,
-    email, dan bookmark Anda tidak dikirim ke sana.
+    email, bookmark, dan progres mengaji Anda tidak dikirim ke sana.
 </p>
 <ul>
     <li><strong>MyQuran</strong> (api.myquran.com): jadwal salat, dan tanggal hijriah pada versi sebelum 1.0.0-beta.12. Aplikasi mengirim kode kabupaten/kota dan tanggal.</li>
@@ -110,20 +118,20 @@
 
 <h2 id="hapus-akun">Penyimpanan dan penghapusan data</h2>
 <p>
-    Data akun, bookmark, dan terakhir dibaca disimpan sampai Anda menghapus akun.
-    Keluar dari akun menghapus bookmark dan terakhir dibaca dari HP, tetapi tidak
-    menghapusnya dari server.
+    Data akun, bookmark, terakhir dibaca, dan progres mengaji disimpan sampai Anda
+    menghapus akun. Keluar dari akun menghapus bookmark, terakhir dibaca, dan
+    progres mengaji dari HP, tetapi tidak menghapusnya dari server.
 </p>
 <p>
     Mulai versi 1.0.0-beta.11, Anda dapat menghapus akun sendiri di aplikasi: buka
     <strong>Profil</strong>, lalu pilih <strong>Hapus akun</strong>, atau
     <strong>Hapus data tamu</strong> jika tidak masuk dengan Google. Akun, sesi
-    masuk, bookmark, dan terakhir dibaca langsung dihapus dari server dan dari HP
+    masuk, bookmark, terakhir dibaca, dan progres mengaji langsung dihapus dari server dan dari HP
     itu, dan tidak dapat dikembalikan.
 </p>
 <p>
-    HP lain yang memakai akun yang sama ikut keluar. Bookmark dan terakhir dibaca
-    yang sudah tersimpan di HP itu tetap ada di sana sebagai data tamu, sampai Anda
+    HP lain yang memakai akun yang sama ikut keluar. Bookmark, terakhir dibaca, dan
+    progres mengaji yang sudah tersimpan di HP itu tetap ada di sana sebagai data tamu, sampai Anda
     menghapusnya di HP itu juga.
 </p>
 <p>

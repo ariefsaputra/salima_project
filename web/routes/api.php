@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Me\AccountController;
 use App\Http\Controllers\Api\V1\Me\BookmarkController;
 use App\Http\Controllers\Api\V1\Me\LastReadController;
+use App\Http\Controllers\Api\V1\Me\ProgressController;
 use App\Http\Controllers\Api\V1\Quran\AudioController;
 use App\Http\Controllers\Api\V1\Quran\ChapterController;
 use App\Http\Controllers\Api\V1\Quran\MushafCatalogController;
@@ -59,6 +60,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
         Route::get('/last-read', [LastReadController::class, 'show'])->name('last-read.show');
         Route::put('/last-read', [LastReadController::class, 'update'])->name('last-read.update');
+
+        Route::get('/progress', [ProgressController::class, 'show'])->name('progress.show');
+        Route::post('/progress/sync', [ProgressController::class, 'sync'])->name('progress.sync');
     });
 
     // Quran

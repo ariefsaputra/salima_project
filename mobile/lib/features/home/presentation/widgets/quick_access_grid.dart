@@ -13,6 +13,7 @@ import '../../../dzikir/presentation/dzikir_screen.dart';
 import '../../../dzikir/presentation/tasbih_screen.dart';
 import '../../../hijri/hijri_calendar_screen.dart';
 import '../../../prayer/presentation/screens/prayer_schedule_screen.dart';
+import '../../../progress/presentation/progress_screen.dart';
 import '../../../qibla/qibla_screen.dart';
 import '../../../quran/presentation/providers/bookmark_provider.dart';
 import '../../../quran/presentation/providers/last_read_provider.dart';
@@ -79,9 +80,10 @@ class QuickAccessGrid extends ConsumerWidget {
         count: bookmarks,
         onTap: () => push(const BookmarkListScreen()),
       ),
-      const _QuickAccessTile(
+      _QuickAccessTile(
         icon: AppIcons.chartBar,
         label: 'Progress Mengaji',
+        onTap: () => push(const ProgressScreen()),
       ),
       _QuickAccessTile(
         icon: AppIcons.squaresFour,

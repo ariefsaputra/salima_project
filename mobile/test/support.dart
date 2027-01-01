@@ -72,6 +72,10 @@ class FakeBackend implements HttpClientAdapter {
   /// Posisi baca per token.
   final lastReads = <String, Map<String, dynamic>>{};
 
+  /// Progres mengaji per token: tanda dan target.
+  final progress =
+      <String, ({Map<String, Map> marks, Map<String, Map> targets})>{};
+
   /// Jam server. Waktu dari HP yang lebih maju dibatasi ke sini.
   String serverTime = '2100-01-01T00:00:00.000Z';
 
@@ -191,6 +195,12 @@ class FakeBackend implements HttpClientAdapter {
       return (200, {'success': true, 'data': reply});
     }
 
+    if (options.path == '/me/quran/progress/sync') {
+      final reply = _syncProgress(token, options.data as Map);
+      await beforeSyncReply?.call();
+      return (200, {'success': true, 'data': reply});
+    }
+
     final changes = (options.data as Map)['changes'] as List;
     if (changes.length > 500) return (422, {'success': false});
 
@@ -211,6 +221,65 @@ class FakeBackend implements HttpClientAdapter {
     return (200, {'success': true, 'data': reply});
   }
 
+  Object _syncProgress(String token, Map<dynamic, dynamic> data) {
+    String clamp(String time) =>
+        time.compareTo(serverTime) > 0 ? serverTime : time;
+    bool isNewer(Map? known, String time) =>
+        known == null || time.compareTo(known['updated_at'] as String) >= 0;
+
+    final changes = (data['changes'] as List).cast<Map>();
+    assert(changes.length <= 500);
+    final (:marks, :targets) = progress.putIfAbsent(
+      token,
+      () => (marks: {}, targets: {}),
+    );
+    for (final change in changes) {
+      final key = '${change['kind']}:${change['group']}:${change['item']}';
+      final time = clamp(change['updated_at'] as String);
+      if (isNewer(marks[key], time)) {
+        marks[key] = {...change, 'updated_at': time};
+      }
+    }
+    for (final MapEntry(:key, :value)
+        in (data['targets'] as Map? ?? {}).entries) {
+      final time = clamp((value as Map)['updated_at'] as String);
+      if (isNewer(targets[key], time)) {
+        targets[key as String] = {...value, 'updated_at': time};
+      }
+    }
+
+    final shown = [
+      for (final mark in marks.values)
+        if (mark['marked'] == true) mark,
+    ];
+    return {
+      for (final kind in ['khatam', 'tahfidz', 'murajaah'])
+        kind: [
+          for (final group in {
+            for (final mark in shown)
+              if (mark['kind'] == kind) mark['group'] as int,
+          })
+            {
+              'group': group,
+              'days': [
+                for (final mark in shown)
+                  if (mark['kind'] == kind && mark['group'] == group)
+                    {
+                      'date': mark['date'],
+                      'items': [mark['item']],
+                    },
+              ],
+            },
+        ],
+      'targets': {'khatam': targets['khatam'], 'tahfidz': targets['tahfidz']},
+      'latest_at': shown.isEmpty
+          ? null
+          : shown
+                .map((mark) => mark['updated_at'] as String)
+                .reduce((a, b) => a.compareTo(b) > 0 ? a : b),
+    };
+  }
+
   final _signedOut = <String, Map<String, Map<String, dynamic>>>{};
 
   Object _signInWithGoogle(String guestToken, String idToken) {
@@ -223,6 +292,10 @@ class FakeBackend implements HttpClientAdapter {
     };
     // Akun tamu dilebur ke akun Google, jadi tidak ada posisi yang tertinggal.
     final guestPosition = lastReads.remove(guestToken);
+    final guestProgress = progress.remove(guestToken);
+    if (progress.remove(known) ?? guestProgress case final moved?) {
+      progress[token] = moved;
+    }
     if (lastReads[known] ?? guestPosition case final position?) {
       lastReads[token] = position;
     }

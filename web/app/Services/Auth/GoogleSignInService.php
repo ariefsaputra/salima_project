@@ -3,6 +3,7 @@
 namespace App\Services\Auth;
 
 use App\Models\User;
+use App\Services\Me\QuranProgressService;
 use App\Services\Me\QuranReadingService;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -10,7 +11,8 @@ use Illuminate\Support\Facades\DB;
 class GoogleSignInService
 {
     public function __construct(
-        private readonly QuranReadingService $reading
+        private readonly QuranReadingService $reading,
+        private readonly QuranProgressService $progress,
     ) {}
 
     /**
@@ -40,6 +42,7 @@ class GoogleSignInService
 
         if ($user !== null && $guest !== null) {
             $this->reading->copy($guest, $user);
+            $this->progress->copy($guest, $user);
             $guest->tokens()->delete();
             $guest->delete();
         }
