@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_sign_in/google_sign_in.dart'
@@ -80,6 +82,37 @@ void main() {
     ]) {
       expect(message(cancelled), 'Login Google dibatalkan.');
     }
+  });
+
+  test('foto hanya diambil dari Google, dengan ukuran untuk Profil', () {
+    expect(
+      GoogleIdentity.photoUri(
+        'https://lh3.googleusercontent.com/a/abc=s96-c',
+      ).toString(),
+      'https://lh3.googleusercontent.com/a/abc=s192-c',
+    );
+    for (final url in [
+      null,
+      '',
+      'http://lh3.googleusercontent.com/a/abc=s96-c',
+      'https://googleusercontent.com.contoh.test/a/abc=s96-c',
+    ]) {
+      expect(GoogleIdentity.photoUri(url), isNull);
+    }
+  });
+
+  test('foto Google tersimpan di HP sampai akun keluar', () async {
+    final photo = google.photo = Uint8List.fromList([1, 2, 3]);
+    final app = await open();
+    await controllerOf(app).signIn();
+    app.dispose();
+
+    final reopened = await open();
+    expect((await reopened.read(accountProvider.future))!.photo, photo);
+
+    await controllerOf(reopened).signOut();
+    expect((await reopened.read(accountProvider.future))?.photo, isNull);
+    expect(secure.values, isEmpty);
   });
 
   test('data tamu ikut pindah ke akun Google', () async {

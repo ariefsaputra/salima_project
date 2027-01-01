@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
+import '../profile/account_photo.dart';
 import '../quran/presentation/widgets/quran_audio_bar.dart';
 import 'main_tab.dart';
 
@@ -47,8 +48,10 @@ class MainMenuBar extends StatelessWidget {
                 destinations: [
                   for (final tab in MainTab.values)
                     NavigationDestination(
-                      icon: Icon(tab.icon),
-                      selectedIcon: _PoppingIcon(tab.selectedIcon),
+                      icon: _TabIcon(tab, tab.icon),
+                      selectedIcon: _PoppingIcon(
+                        _TabIcon(tab, tab.selectedIcon),
+                      ),
                       label: tab.label,
                     ),
                 ],
@@ -94,11 +97,24 @@ class _Highlight extends StatelessWidget {
   }
 }
 
+/// Ikon menu. Menu Profil memakai foto akun Google jika ada.
+class _TabIcon extends StatelessWidget {
+  const _TabIcon(this.tab, this.icon);
+
+  final MainTab tab;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => tab == MainTab.profile
+      ? AccountPhoto(size: 26, fallback: Icon(icon))
+      : Icon(icon);
+}
+
 /// Ikon yang membesar sebentar saat menunya dipilih.
 class _PoppingIcon extends StatelessWidget {
   const _PoppingIcon(this.icon);
 
-  final IconData icon;
+  final Widget icon;
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder(
@@ -106,6 +122,6 @@ class _PoppingIcon extends StatelessWidget {
     duration: const Duration(milliseconds: 380),
     curve: Curves.easeOutBack,
     builder: (_, scale, child) => Transform.scale(scale: scale, child: child),
-    child: Icon(icon),
+    child: icon,
   );
 }

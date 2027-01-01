@@ -9,7 +9,7 @@ class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
   /// Samakan dengan `version` di pubspec.yaml; ada tes yang memeriksanya.
-  static const version = '1.0.0-beta.11';
+  static const version = '1.0.0-beta.12';
 
   static const _sources = [
     (

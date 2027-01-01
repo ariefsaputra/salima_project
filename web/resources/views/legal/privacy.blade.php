@@ -30,6 +30,12 @@
     Google Drive, kontak, atau data Google lainnya.
 </p>
 <p>
+    Mulai versi 1.0.0-beta.12, aplikasi juga mengambil foto profil Google Anda dari
+    server Google saat Anda masuk, untuk ditampilkan di menu bawah dan halaman
+    Profil. Foto itu hanya disimpan di HP, tidak disimpan di server Salima, dan
+    terhapus dari HP saat Anda keluar atau menghapus akun.
+</p>
+<p>
     Pengenal akun dipakai untuk mengenali Anda saat masuk kembali. Nama dan email
     dipakai untuk menampilkan akun yang sedang dipakai di halaman Profil. Data ini
     tidak dipakai untuk iklan dan tidak diberikan kepada pihak lain, selain
@@ -89,7 +95,7 @@
     email, dan bookmark Anda tidak dikirim ke sana.
 </p>
 <ul>
-    <li><strong>MyQuran</strong> (api.myquran.com): jadwal salat dan tanggal hijriah. Aplikasi mengirim kode kabupaten/kota dan tanggal.</li>
+    <li><strong>MyQuran</strong> (api.myquran.com): jadwal salat, dan tanggal hijriah pada versi sebelum 1.0.0-beta.12. Aplikasi mengirim kode kabupaten/kota dan tanggal.</li>
     <li><strong>Quran Foundation</strong>: berkas murottal dan font mushaf.</li>
     <li><strong>GitHub</strong>: berkas suara terjemahan.</li>
     <li><strong>Google</strong>: proses masuk akun, dan penentuan lokasi oleh Android, sesuai <a href="https://policies.google.com/privacy?hl=id">Kebijakan Privasi Google</a>.</li>

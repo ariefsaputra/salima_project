@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/account/account_repository.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/widgets/menu_card.dart';
 import '../about/about_screen.dart';
@@ -10,6 +9,7 @@ import '../quran/presentation/providers/bookmark_provider.dart';
 import '../quran/presentation/screens/bookmark_list_screen.dart';
 import '../settings/settings_screen.dart';
 import 'account_controller.dart';
+import 'account_photo.dart';
 import 'google_sign_in_button.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -34,15 +34,7 @@ class ProfileScreen extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const CircleAvatar(
-                radius: 32,
-                backgroundColor: AppColors.sage,
-                child: Icon(
-                  AppIcons.userFill,
-                  size: 44,
-                  color: AppColors.forestGreen,
-                ),
-              ),
+              const AccountAvatar(),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -103,15 +95,24 @@ class ProfileScreen extends ConsumerWidget {
               onTap: busy ? null : () => _signOut(context, ref),
             ),
           // Tamu baru punya data di server setelah akun tamunya dibuat.
-          if (account != null)
-            MenuCard(
-              icon: AppIcons.trash,
-              title: google == null ? 'Hapus data tamu' : 'Hapus akun',
-              subtitle: busy
-                  ? 'Mohon tunggu…'
-                  : 'Hapus bookmark dan Terakhir Dibaca untuk selamanya',
-              onTap: busy ? null : () => _deleteAccount(context, ref, google),
+          // Sengaja bukan kartu menu dan diberi jarak, supaya tidak tertekan
+          // saat ingin memilih menu lain.
+          if (account != null) ...[
+            const SizedBox(height: 32),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.error,
+                foregroundColor: Theme.of(context).colorScheme.onError,
+                minimumSize: const Size(double.infinity, 52),
+                shape: const StadiumBorder(),
+              ),
+              onPressed: busy
+                  ? null
+                  : () => _deleteAccount(context, ref, google),
+              icon: const Icon(AppIcons.trash, size: 20),
+              label: Text(google == null ? 'Hapus data tamu' : 'Hapus akun'),
             ),
+          ],
         ],
       ),
     );
@@ -169,9 +170,10 @@ class ProfileScreen extends ConsumerWidget {
             onPressed: () => Navigator.pop(context, false),
             child: const Text('Batal'),
           ),
-          TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
             ),
             onPressed: () => Navigator.pop(context, true),
             child: const Text('Ya, hapus'),

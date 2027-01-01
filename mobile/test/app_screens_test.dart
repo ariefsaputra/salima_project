@@ -24,6 +24,7 @@ import 'package:salima/features/prayer/data/repositories/prayer_city_finder.dart
 import 'package:salima/features/prayer/presentation/providers/hijri_date_provider.dart';
 import 'package:salima/features/prayer/presentation/providers/prayer_location_provider.dart';
 import 'package:salima/features/prayer/presentation/providers/prayer_provider.dart';
+import 'package:salima/features/profile/account_photo.dart';
 import 'package:salima/features/quran/data/repositories/last_read_repository.dart';
 import 'package:salima/features/quran/presentation/providers/quran_audio_provider.dart';
 import 'package:salima/features/quran/presentation/providers/quran_provider.dart';
@@ -207,12 +208,10 @@ void main() {
 
     google.idToken = 'id-budi';
     await tester.tap(find.text('Masuk dengan Google'));
-    // Tidak ditunggu sampai diam, karena snackbar hilang lebih dulu daripada
-    // animasi Beranda.
-    for (var i = 0; i < 20; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
+    await tester.pumpAndSettle();
+    expect(find.text('Login berhasil'), findsOneWidget);
     expect(find.text('Masuk sebagai Budi.'), findsOneWidget);
+    await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     expect(find.byType(IntroScreen), findsNothing);
     expect(find.byType(HomeScreen), findsOneWidget);
@@ -479,7 +478,11 @@ void main() {
 
     await tester.tap(find.text('Masuk dengan Google'));
     await tester.pumpAndSettle();
+    expect(find.text('Login berhasil'), findsOneWidget);
     expect(find.text('Masuk sebagai Budi.'), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('Login berhasil'), findsNothing);
     expect(find.text('budi@gmail.com'), findsOneWidget);
     expect(find.text('Masuk dengan Google'), findsNothing);
 
@@ -506,7 +509,7 @@ void main() {
 
     await tester.tap(find.text('Masuk dengan Google'));
     await tester.pumpAndSettle();
-    await tester.pump(const Duration(seconds: 5));
+    await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Hapus akun'));
@@ -523,6 +526,59 @@ void main() {
     expect(find.text('Akun Salima sudah dihapus.'), findsOneWidget);
     expect(find.text('Tamu'), findsOneWidget);
     expect(backend.accounts, isEmpty);
+  });
+
+  testWidgets('foto Google tampil di menu bawah dan Profil', (tester) async {
+    google.photo = (await rootBundle.load(
+      'assets/images/google_g.png',
+    )).buffer.asUint8List();
+    await pumpApp(tester, home: const MainShell());
+    await openTab(tester, 'Profil');
+    final photos = find.descendant(
+      of: find.byType(AccountPhoto),
+      matching: find.byType(Image),
+    );
+    expect(photos, findsNothing);
+
+    await tester.tap(find.text('Masuk dengan Google'));
+    await tester.pumpAndSettle();
+    // Menu bawah, Profil, dan pop-up.
+    expect(photos, findsNWidgets(3));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(photos, findsNWidgets(2));
+
+    await tester.tap(find.text('Keluar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ya, keluar'));
+    await tester.pumpAndSettle();
+    expect(photos, findsNothing);
+  });
+
+  testWidgets('pop-up login langsung utuh saat animasi dimatikan', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await pumpApp(tester, home: const MainShell());
+    await openTab(tester, 'Profil');
+    await tester.tap(find.text('Masuk dengan Google'));
+    for (var i = 0; i < 20 && find.text('OK').evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    await tester.pump();
+
+    final avatar = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(ScaleTransition),
+    );
+    for (final part in tester.widgetList<ScaleTransition>(avatar)) {
+      expect(part.scale.value, 1);
+    }
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('Login berhasil'), findsNothing);
   });
 
   testWidgets('kredit font mushaf terlihat dari Home', (tester) async {

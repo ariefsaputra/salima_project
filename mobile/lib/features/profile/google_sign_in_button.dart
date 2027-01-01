@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/network/api_exception.dart';
 import 'account_controller.dart';
+import 'signed_in_dialog.dart';
 
-/// Tombol masuk beserta prosesnya. Hasilnya diberitahukan lewat snackbar.
+/// Tombol masuk beserta prosesnya. Keberhasilan tampil sebagai pop-up,
+/// kegagalan sebagai snackbar.
 ///
 /// Warna dan logonya mengikuti panduan merek Google.
 class GoogleSignInButton extends ConsumerWidget {
@@ -49,25 +51,35 @@ class GoogleSignInButton extends ConsumerWidget {
   }
 
   Future<void> _signIn(BuildContext context, WidgetRef ref) async {
+    // Tombol ini hilang dari Profil begitu login berhasil, jadi pop-up-nya
+    // tidak boleh bergantung pada context tombol.
+    final navigator = Navigator.of(context, rootNavigator: true);
+    String? name;
     final signedIn = await reportAccountAction(context, () async {
       final account = await ref
           .read(accountControllerProvider.notifier)
           .signIn();
-      return 'Masuk sebagai ${account.google!.name}.';
+      name = account.google!.name;
+      return null;
     });
-    if (signedIn) onSignedIn?.call();
+    if (!signedIn) return;
+
+    if (navigator.mounted) {
+      await showSignedInDialog(navigator.context, name: name!);
+    }
+    onSignedIn?.call();
   }
 }
 
-/// Menampilkan hasil [action], atau alasan kegagalannya. Bernilai true jika
-/// berhasil.
+/// Menampilkan pesan dari [action], atau alasan kegagalannya. Pesan null berarti
+/// pemanggil menampilkan hasilnya sendiri. Bernilai true jika berhasil.
 Future<bool> reportAccountAction(
   BuildContext context,
-  Future<String> Function() action,
+  Future<String?> Function() action,
 ) async {
   final messenger = ScaffoldMessenger.of(context);
   var succeeded = false;
-  String message;
+  String? message;
   try {
     message = await action();
     succeeded = true;
@@ -77,8 +89,9 @@ Future<bool> reportAccountAction(
     debugPrint('Akun: $error');
     message = 'Terjadi kesalahan. Coba lagi.';
   }
-  messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+  messenger.hideCurrentSnackBar();
+  if (message != null) {
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+  }
   return succeeded;
 }
