@@ -132,7 +132,9 @@ class Hadith {
 
   final String id;
   final String arabic;
-  final String translation;
+
+  /// Null jika sumbernya belum menerjemahkan hadis ini.
+  final String? translation;
 
   /// Derajat hadis, misalnya "Hadis sahih".
   final String grade;
@@ -140,12 +142,13 @@ class Hadith {
   /// Perawi, misalnya "Muttafaq 'alaih".
   final String attribution;
 
-  String get url => 'hadeethenc.com/id/browse/hadith/$id';
+  String get url =>
+      'hadeethenc.com/${translation == null ? 'ar' : 'id'}/browse/hadith/$id';
 
   factory Hadith.fromJson(String id, Map<String, dynamic> json) => Hadith(
     id: id,
     arabic: json['arabic'] as String,
-    translation: json['translation'] as String,
+    translation: json['translation'] as String?,
     grade: json['grade'] as String,
     attribution: json['attribution'] as String,
   );

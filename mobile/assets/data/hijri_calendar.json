@@ -1,0 +1,375 @@
+{
+ "first_year": 1447,
+ "month_starts": [
+  "2025-06-27",
+  "2025-07-26",
+  "2025-08-25",
+  "2025-09-23",
+  "2025-10-23",
+  "2025-11-22",
+  "2025-12-21",
+  "2026-01-20",
+  "2026-02-19",
+  "2026-03-21",
+  "2026-04-19",
+  "2026-05-18",
+  "2026-06-16",
+  "2026-07-16",
+  "2026-08-14",
+  "2026-09-13",
+  "2026-10-12",
+  "2026-11-11",
+  "2026-12-10",
+  "2027-01-09",
+  "2027-02-08",
+  "2027-03-10",
+  "2027-04-08",
+  "2027-05-08",
+  "2027-06-06",
+  "2027-07-06",
+  "2027-08-04",
+  "2027-09-02",
+  "2027-10-02",
+  "2027-10-31",
+  "2027-11-30",
+  "2027-12-29",
+  "2028-01-28",
+  "2028-02-27",
+  "2028-03-28",
+  "2028-04-26",
+  "2028-05-26",
+  "2028-06-24",
+  "2028-07-24",
+  "2028-08-22",
+  "2028-09-20",
+  "2028-10-20",
+  "2028-11-18",
+  "2028-12-18",
+  "2029-01-16",
+  "2029-02-15",
+  "2029-03-17",
+  "2029-04-15",
+  "2029-05-15",
+  "2029-06-14",
+  "2029-07-13",
+  "2029-08-12",
+  "2029-09-10",
+  "2029-10-09",
+  "2029-11-08",
+  "2029-12-07",
+  "2030-01-06",
+  "2030-02-04",
+  "2030-03-06",
+  "2030-04-04",
+  "2030-05-04",
+  "2030-06-03",
+  "2030-07-02",
+  "2030-08-01",
+  "2030-08-30",
+  "2030-09-29",
+  "2030-10-28",
+  "2030-11-27",
+  "2030-12-26",
+  "2031-01-25",
+  "2031-02-23",
+  "2031-03-25",
+  "2031-04-23",
+  "2031-05-23",
+  "2031-06-21",
+  "2031-07-21",
+  "2031-08-20",
+  "2031-09-18",
+  "2031-10-18",
+  "2031-11-16",
+  "2031-12-16",
+  "2032-01-14",
+  "2032-02-13",
+  "2032-03-13",
+  "2032-04-12",
+  "2032-05-11",
+  "2032-06-10",
+  "2032-07-09",
+  "2032-08-08",
+  "2032-09-06",
+  "2032-10-06",
+  "2032-11-05",
+  "2032-12-04",
+  "2033-01-03",
+  "2033-02-01",
+  "2033-03-03",
+  "2033-04-01",
+  "2033-05-01",
+  "2033-05-30",
+  "2033-06-28",
+  "2033-07-28",
+  "2033-08-26",
+  "2033-09-25",
+  "2033-10-25",
+  "2033-11-24",
+  "2033-12-23",
+  "2034-01-22",
+  "2034-02-20",
+  "2034-03-22",
+  "2034-04-20",
+  "2034-05-19",
+  "2034-06-18",
+  "2034-07-17",
+  "2034-08-16",
+  "2034-09-14",
+  "2034-10-14",
+  "2034-11-13",
+  "2034-12-12",
+  "2035-01-11",
+  "2035-02-10",
+  "2035-03-11"
+ ],
+ "events": [
+  {
+   "title": "Idul Fitri",
+   "kind": "raya",
+   "month": 10,
+   "days": [
+    1
+   ],
+   "note": "Hari raya. Tidak boleh berpuasa.",
+   "hadiths": [
+    "4527"
+   ]
+  },
+  {
+   "title": "Idul Adha",
+   "kind": "raya",
+   "month": 12,
+   "days": [
+    10
+   ],
+   "note": "Hari raya. Tidak boleh berpuasa.",
+   "hadiths": [
+    "4527"
+   ]
+  },
+  {
+   "title": "Hari Tasyrik",
+   "kind": "dilarang",
+   "month": 12,
+   "days": [
+    11,
+    12,
+    13
+   ],
+   "note": "Hari makan dan minum, bukan hari berpuasa.",
+   "hadiths": [
+    "65519"
+   ]
+  },
+  {
+   "title": "Puasa Tasu'a",
+   "kind": "sunnah",
+   "month": 1,
+   "days": [
+    9
+   ],
+   "note": "Puasa sunnah sehari sebelum Asyura.",
+   "hadiths": [
+    "6217"
+   ]
+  },
+  {
+   "title": "Puasa Asyura",
+   "kind": "sunnah",
+   "month": 1,
+   "days": [
+    10
+   ],
+   "note": "Puasa sunnah pada 10 Muharam.",
+   "hadiths": [
+    "10121",
+    "65874"
+   ]
+  },
+  {
+   "title": "Puasa Arafah",
+   "kind": "sunnah",
+   "month": 12,
+   "days": [
+    9
+   ],
+   "note": "Puasa sunnah bagi yang tidak sedang berhaji.",
+   "hadiths": [
+    "65874",
+    "65654"
+   ]
+  },
+  {
+   "title": "Puasa Ramadan",
+   "kind": "wajib",
+   "month": 9,
+   "when": "Sebulan penuh",
+   "note": "Puasa wajib.",
+   "hadiths": [
+    "65000"
+   ]
+  },
+  {
+   "title": "Puasa Syawal",
+   "kind": "sunnah",
+   "month": 10,
+   "when": "Enam hari, mulai 2 Syawal",
+   "note": "Puasa sunnah setelah puasa Ramadan.",
+   "hadiths": [
+    "65523"
+   ]
+  },
+  {
+   "title": "Puasa di bulan Muharam",
+   "kind": "sunnah",
+   "month": 1,
+   "when": "Sepanjang bulan",
+   "note": "Bulan yang dianjurkan untuk puasa sunnah.",
+   "hadiths": [
+    "11261"
+   ]
+  },
+  {
+   "title": "Puasa di bulan Syakban",
+   "kind": "sunnah",
+   "month": 8,
+   "when": "Sebagian besar bulan",
+   "note": "Bulan Nabi ﷺ paling banyak berpuasa sunnah.",
+   "hadiths": [
+    "6213"
+   ]
+  },
+  {
+   "title": "Puasa tiga hari",
+   "kind": "sunnah",
+   "except": [
+    9
+   ],
+   "when": "Tiga hari setiap bulan",
+   "note": "Puasa sunnah bulanan, harinya bebas.",
+   "hadiths": [
+    "4538",
+    "10111"
+   ]
+  },
+  {
+   "title": "Puasa Ayyamul Bidh",
+   "kind": "sunnah",
+   "except": [
+    9
+   ],
+   "days": [
+    13,
+    14,
+    15
+   ],
+   "note": "Puasa sunnah di pertengahan bulan.",
+   "hadiths": [
+    "10108"
+   ]
+  },
+  {
+   "title": "Puasa Senin dan Kamis",
+   "kind": "sunnah",
+   "except": [
+    9
+   ],
+   "weekdays": [
+    1,
+    4
+   ],
+   "when": "Setiap Senin dan Kamis",
+   "note": "Puasa sunnah pekanan.",
+   "hadiths": [
+    "6183"
+   ]
+  }
+ ],
+ "hadiths": {
+  "10108": {
+   "grade": "Sahih",
+   "attribution": "HR. Abu Daud, Nasa'i, dan Ibnu Majah",
+   "arabic": "عن قتادة بن ملحان رضي الله عنه قال: كانَ رسولُ اللهِ صلى الله عليه وسلم يَأمُرُنَا بِصِيَامِ أيَّامِ البِيضِ: ثَلاثَ عَشْرَةَ، وَأرْبَعَ عَشْرَةَ، وَخَمْسَ عَشْرَةَ.",
+   "translation": "Dari Qatādah bin Milḥān -raḍiyallāhu 'anhu-, ia berkata, \"Rasulullah -ṣallallāhu 'alaihi wa sallam- memerintahkan kami puasa pada hari-hari bīḍ: tiga belas, empat belas dan lima belas.\""
+  },
+  "10111": {
+   "arabic": "عن معاذة العدوية: أنها سألتْ عائشةَ رضي الله عنها : أكانَ رسولُ اللهِ صلى الله عليه وسلم يَصُومُ مِنْ كُلِّ شَهْرٍ ثَلاَثة أيَّامٍ؟ قالتَ: نعم. فقلتُ: مِنْ أيِّ الشَّهْرِ كَانَ يَصُوم؟ قالتَ: لَمْ يَكُنْ يُبَالِي مِنْ أيِّ الشَّهْرِ يَصُومُ.",
+   "translation": "Dari Mu'āżah Al-'Adawiyah bahwasanya ia bertanya kepada Aisyah -raḍiyallāhu 'anhā-, \"Apakah Rasulullah -ṣallallāhu 'alaihi wa sallam- melakukan puasa tiga hari setiap bulan?\" Aisyah menjawab, \"Ya.\" Aku berkata, \"Dari hari apakah di bulan itu beliau melakukan puasa?\" Aisyah menjawab, \"Beliau tidak mempedulikan dari hari apa di bulan itu beliau melakukan puasa.\"",
+   "grade": "Hadis sahih",
+   "attribution": "HR. Muslim"
+  },
+  "10121": {
+   "arabic": "عن ابن عباس رضي الله عنهما أن رسول الله صلى الله عليه وسلم صام يوم عاشوراء وأمر بصيامه.",
+   "translation": "Dari Ibnu Abbas -raḍiyallāhu 'anhumā- bahwa Rasulullah -ṣallallāhu 'alaihi wa sallam- puasa pada hari 'Asyura dan beliau memerintahkan untuk puasa pada hari tersebut.",
+   "grade": "Hadis sahih",
+   "attribution": "Muttafaq 'alaih"
+  },
+  "11261": {
+   "arabic": "عن أبي هريرة رضي الله عنه قال: قال رسول الله صلى الله عليه وسلم : «أفضل الصِّيام، بعد رمضان، شَهر الله المُحَّرم، وأفضل الصلاة، بعد الفَريضة، صلاة الليل».",
+   "translation": "Dari Abu Hurairah -raḍiyallāhu 'anhu- ia berkata, Rasulullah -ṣallallāhu 'alaihi wa sallam- bersabda, “Sebaik-baik puasa setelah puasa Ramadan adalah puasa pada bulan Allah yaitu Muharram, dan sebaik-baik salat setelah salat wajib adalah salat malam.\"",
+   "grade": "Hadis sahih",
+   "attribution": "HR. Muslim"
+  },
+  "4527": {
+   "arabic": "عَنْ أَبِي عُبَيْدٍ، مَوْلَى ابْنِ أَزْهَرَ، قَالَ: شَهِدْتُ العِيدَ مَعَ عُمَرَ بْنِ الخَطَّابِ رَضِيَ اللَّهُ عَنْهُ، فَقَالَ: هَذَانِ يَوْمَانِ نَهَى رَسُولُ اللَّهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ عَنْ صِيَامِهِمَا: يَوْمُ فِطْرِكُمْ مِنْ صِيَامِكُمْ، وَاليَوْمُ الآخَرُ تَأْكُلُونَ فِيهِ مِنْ نُسُكِكُمْ.",
+   "translation": "Abu Ubaid, mantan budak milik Ibnu Azhar, meriwayatkan, Aku menghadiri salat hari raya bersama Umar bin Al-Khaṭṭāb -raḍiyallāhu 'anhu-, lalu ia berkata, \"Dua hari ini adalah hari yang dilarang oleh Rasulullah ﷺ untuk berpuasa padanya; hari berbuka dari puasa kalian (Idulfitri) dan hari lainnya saat kalian makan sembelihan kalian (Iduladha).\"",
+   "grade": "Sahih",
+   "attribution": "Muttafaq 'alaih"
+  },
+  "4538": {
+   "arabic": "عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللَّهُ عَنْهُ قَالَ: أَوْصَانِي خَلِيلِي صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ بِثَلاَثٍ: صِيَامِ ثَلاَثَةِ أَيَّامٍ مِنْ كُلِّ شَهْرٍ، وَرَكْعَتَيِ الضُّحَى، وَأَنْ أُوتِرَ قَبْلَ أَنْ أَنَامَ.",
+   "translation": "Abu Hurairah -raḍiyallāhu 'anhu- meriwayatkan, \"Kekasihku (Nabi Muhammad) ﷺ telah berwasiat kepadaku dengan tiga hal: berpuasa tiga hari di setiap bulan, salat Duha dua rakaat, dan agar aku mengerjakan salat witir sebelum tidur.\"",
+   "grade": "Sahih",
+   "attribution": "Muttafaq 'alaih"
+  },
+  "6183": {
+   "arabic": "عن عائشة رضي الله عنها قالت: كانَ رسولُ اللهِ صلى الله عليه وسلم يَتَحرّى صومَ الإثنينِ والخميسِ.",
+   "translation": "Dari Aisyah -raḍiyallāhu 'anhā- ia berkata, \"Rasulullah -ṣallallāhu 'alaihi wa sallam- bersungguh-sungguh memperhatikan puasa Senin dan Kamis.\"",
+   "grade": "Hadis sahih",
+   "attribution": "HR. Tirmizi, Nasa'i, Ibnu Majah, dan Ahmad"
+  },
+  "6213": {
+   "arabic": "عن عائشة رضي الله عنها قالت: لم يكن النبي صلى الله عليه وسلم يصوم مِنْ شهر أكثر من شعبان، فإنّه كان يصوم شعبان كله. \nوفي رواية: كان يصوم شعبان إلا قليلا.",
+   "translation": "Dari Aisyah -raḍiyallāhu 'anhā- mengatakan, \"Nabi -ṣallallāhu 'alaihi wa sallam- tidak puasa di suatu bulan yang lebih banyak dibanding bulan Sya'ban, sebab beliau puasa di bulan Sya'ban seluruhnya.\"\nDalam riwayat lain, \"Beliau puasa di bulan Sya'ban kecuali sedikit (yang terlewatkan).\"",
+   "grade": "Hadis sahih",
+   "attribution": "Muttafaq 'alaih"
+  },
+  "6217": {
+   "arabic": "عن عبدالله بن عباس رضي الله عنهما عن النبي صلى الله عليه وسلم قال: «لَئِن بَقِيتُ إلى قابلٍ لأصومنّ التاسِع».",
+   "translation": "Dari Abdullah bin Abbas -raḍiyallāhu 'anhumā- dari Nabi -ṣallallāhu 'alaihi wa sallam- mengatakan, \"Sungguh jika aku masih hidup hingga tahun depan aku akan puasa di hari ke- 9 (Muharram).\"",
+   "grade": "Hadis sahih",
+   "attribution": "HR. Muslim"
+  },
+  "65000": {
+   "arabic": "عَنْ عَبْدِ اللهِ بنِ عُمَر رضي الله عنهما قال: قال رسولُ الله صلى الله عليه وسلم: «بُنِيَ الْإِسْلَامُ عَلَى خَمْسٍ: شَهَادَةِ أَنْ لَا إِلَهَ إِلَّا اللهُ، وَأَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ، وَإِقَامِ الصَّلَاةِ، وَإِيتَاءِ الزَّكَاةِ، وَحَجِّ الْبَيْتِ، وَصَوْمِ رَمَضَانَ».",
+   "translation": "Abdullah bin Umar -raḍiyallāhu 'anhumā- meriwayatkan, Rasulullah ﷺ bersabda, \"Islam dibangun di atas lima perkara: Syahadat Lā ilāha illallāh-Muḥammad rasūlullāh, menegakkan salat, menunaikan zakat, berhaji ke Baitullah, dan berpuasa di bulan Ramadan.\"",
+   "grade": "Sahih",
+   "attribution": "Muttafaq 'alaih"
+  },
+  "65519": {
+   "arabic": "عن نُبَيشة الهُذَلي قال: قال رسول الله صلى الله عليه وسلم: «أيام التشريق أيام أكل وشرب».",
+   "translation": null,
+   "grade": "Sahih",
+   "attribution": "HR. Muslim"
+  },
+  "65523": {
+   "arabic": "عن أبي أيوب الأنصاري رضي الله عنه أن رسول الله صلى الله عليه وسلم قال: «من صام رمضان ثم أتبعه ستًّا من شوال كان كصيام الدهر».",
+   "translation": null,
+   "grade": "Sahih",
+   "attribution": "HR. Muslim"
+  },
+  "65654": {
+   "arabic": "عن أم الفضل بنت الحارث أن ناسًا اختلفوا عندها يوم عرفة في صوم النبي صلى الله عليه وسلم فقال بعضهم: هو صائم، وقال بعضهم: ليس بصائم، فأرسلتْ إليه ‌بقَدَحِ ‌لبنٍ وهو واقف على بعيره، فشربه.",
+   "translation": null,
+   "grade": "Sahih",
+   "attribution": "Muttafaq 'alaih"
+  },
+  "65874": {
+   "arabic": "عَنْ أَبِي قَتَادَةَ أَنَّ رَجُلًا أَتَى النَّبِيَّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ، فَقَالَ: كَيْفَ تَصُومُ؟ فَغَضِبَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ، فَلَمَّا رَأَى عُمَرُ رَضِيَ اللهُ عَنْهُ غَضَبَهُ، قَالَ: رَضِينَا بِاللهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ نَبِيًّا، نَعُوذُ بِاللهِ مِنْ غَضَبِ اللهِ وَغَضَبِ رَسُولِهِ، فَجَعَلَ عُمَرُ رَضِيَ اللهُ عَنْهُ يُرَدِّدُ هَذَا الْكَلَامَ حَتَّى سَكَنَ غَضَبُهُ، فَقَالَ عُمَرُ: يَا رَسُولَ اللهِ، كَيْفَ بِمَنْ يَصُومُ الدَّهْرَ كُلَّهُ؟ قَالَ: «لَا صَامَ وَلَا أَفْطَرَ» -أَوْ قَالَ «لَمْ يَصُمْ وَلَمْ يُفْطِرْ»- قَالَ: كَيْفَ مَنْ يَصُومُ يَوْمَيْنِ وَيُفْطِرُ يَوْمًا؟ قَالَ: «وَيُطِيقُ ذَلِكَ أَحَدٌ؟» قَالَ: كَيْفَ مَنْ يَصُومُ يَوْمًا وَيُفْطِرُ يَوْمًا؟ قَالَ: «ذَاكَ صَوْمُ دَاوُدَ عَلَيْهِ السَّلَام» قَالَ: كَيْفَ مَنْ يَصُومُ يَوْمًا وَيُفْطِرُ يَوْمَيْنِ؟ قَالَ: «وَدِدْتُ أَنِّي طُوِّقْتُ ذَلِكَ» ثُمَّ قَالَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: «ثَلَاثٌ مِنْ كُلِّ شَهْرٍ، وَرَمَضَانُ إِلَى رَمَضَانَ، فَهَذَا صِيَامُ الدَّهْرِ كُلِّهِ، صِيَامُ يَوْمِ عَرَفَةَ، أَحْتَسِبُ عَلَى اللهِ أَنْ يُكَفِّرَ السَّنَةَ الَّتِي قَبْلَهُ، وَالسَّنَةَ الَّتِي بَعْدَهُ، وَصِيَامُ يَوْمِ عَاشُورَاءَ، أَحْتَسِبُ عَلَى اللهِ أَنْ يُكَفِّرَ السَّنَةَ الَّتِي قَبْلَهُ».",
+   "translation": null,
+   "grade": "Sahih",
+   "attribution": "HR. Muslim"
+  }
+ }
+}

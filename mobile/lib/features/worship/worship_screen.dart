@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/widgets/menu_card.dart';
 import '../dzikir/presentation/dzikir_screen.dart';
+import '../hijri/hijri_calendar_screen.dart';
 import '../prayer/data/models/prayer_time_entry.dart';
 import '../prayer/presentation/providers/prayer_provider.dart';
 import '../prayer/presentation/screens/prayer_schedule_screen.dart';
@@ -50,16 +51,14 @@ class WorshipScreen extends ConsumerWidget {
               MaterialPageRoute(builder: (_) => const DzikirScreen()),
             ),
           ),
-          const SizedBox(height: 10),
-          Text(
-            'Belum tersedia',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 10),
-          const MenuCard(
+          MenuCard(
             icon: AppIcons.calendarDots,
             title: 'Kalender Hijriah',
-            subtitle: 'Tanggal hijriah dan hari penting Islam',
+            subtitle: 'Tanggal hijriah, puasa sunnah, dan hari raya',
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const HijriCalendarScreen()),
+            ),
           ),
         ],
       ),
