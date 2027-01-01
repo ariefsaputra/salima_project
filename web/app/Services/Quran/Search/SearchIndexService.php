@@ -3,6 +3,7 @@
 namespace App\Services\Quran\Search;
 
 use App\Services\Quran\Foundation\QuranFoundationService;
+use App\Services\Quran\TranslationRevisions;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -16,7 +17,8 @@ class SearchIndexService
 
     public function __construct(
         private readonly QuranFoundationService $quran,
-        private readonly SearchTextNormalizer $normalizer
+        private readonly SearchTextNormalizer $normalizer,
+        private readonly TranslationRevisions $revisions
     ) {}
 
     /**
@@ -64,12 +66,19 @@ class SearchIndexService
 
                 foreach ($verse['translations'] ?? [] as $translation) {
                     $text = $this->normalizer->plainText($translation['text']);
+                    $revision = $this->revisions->find(
+                        $translation['resource_id'],
+                        "{$chapter['id']}:{$verse['verse_number']}"
+                    );
 
                     $translationRows[] = [
                         'resource_id' => $translation['resource_id'],
                         'verse_id' => $verse['id'],
                         'text' => $text,
-                        'search_text' => $this->normalizer->index($text),
+                        // Aplikasi lama masih menampilkan teks aslinya.
+                        'search_text' => $this->normalizer->index(
+                            ...array_filter([$revision['text'] ?? null, $text])
+                        ),
                     ];
                 }
             }
@@ -96,14 +105,33 @@ class SearchIndexService
     }
 
     /**
-     * True jika indeks kosong atau daftar terjemahannya berbeda dari konfigurasi.
+     * True jika indeks kosong, atau terjemahan dan penggantinya berbeda dari konfigurasi.
      */
     public function isOutdated(): bool
     {
         $indexed = DB::table('quran_search_translations')->distinct()->pluck('resource_id')->all();
         $configured = config('services.quran_foundation.search_translations');
 
-        return array_diff($configured, $indexed) !== [] || array_diff($indexed, $configured) !== [];
+        return array_diff($configured, $indexed) !== []
+            || array_diff($indexed, $configured) !== []
+            || $this->hasOutdatedRevision();
+    }
+
+    private function hasOutdatedRevision(): bool
+    {
+        $replacements = config('quran_translation.replacements');
+
+        return DB::table('quran_search_translations as t')
+            ->join('quran_search_verses as v', 'v.id', '=', 't.verse_id')
+            ->where('t.resource_id', config('quran_translation.resource_id'))
+            ->whereIn('v.chapter_id', array_map(fn (string $key) => (int) $key, array_keys($replacements)))
+            ->get(['v.chapter_id', 'v.verse_number', 't.search_text'])
+            ->contains(function (object $row) use ($replacements) {
+                $text = $replacements["{$row->chapter_id}:{$row->verse_number}"]['text'] ?? null;
+
+                return $text !== null
+                    && ! str_contains($row->search_text, $this->normalizer->index($text));
+            });
     }
 
     public function status(): array

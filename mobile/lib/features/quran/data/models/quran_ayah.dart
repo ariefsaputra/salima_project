@@ -1,3 +1,5 @@
+import 'translation_revision.dart';
+
 /// Satu ayat beserta terjemahannya, untuk layar detail surah.
 class QuranAyah {
   const QuranAyah({
@@ -6,6 +8,7 @@ class QuranAyah {
     required this.pageNumber,
     required this.words,
     required this.translation,
+    this.remark,
   });
 
   final int surahNumber;
@@ -22,19 +25,25 @@ class QuranAyah {
   /// Kosong jika backend tidak mengirim terjemahan.
   final String translation;
 
+  /// Sumber atau catatan khusus ayat ini, lihat [TranslationRevision].
+  final String? remark;
+
   factory QuranAyah.fromJson(Map<String, dynamic> json) {
     final key = (json['verse_key'] as String).split(':').map(int.parse);
     final words = (json['words'] as List).cast<Map<String, dynamic>>();
-    final translations = json['translations'] as List? ?? const [];
+    final translation =
+        (json['translations'] as List?)?.firstOrNull as Map<String, dynamic>?;
+    final revision = TranslationRevision.of(translation);
 
     return QuranAyah(
       surahNumber: key.first,
       ayahNumber: key.last,
       pageNumber: (words.first['v2_page'] ?? words.first['page_number']) as int,
       words: [for (final word in words) word['text_qpc_hafs'] as String],
-      translation: translations.isEmpty
-          ? ''
-          : _withoutFootnotes((translations.first as Map)['text'] as String),
+      translation:
+          revision?.text ??
+          _withoutFootnotes(translation?['text'] as String? ?? ''),
+      remark: revision?.remark,
     );
   }
 

@@ -85,6 +85,7 @@ flutter:
   assets:
     - assets/images/
     - assets/data/
+    - assets/audio/terjemahan/
     - assets/fonts/quran/qcf_v2/
     - assets/fonts/quran/uthmanic_hafs/
 

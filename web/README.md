@@ -124,6 +124,8 @@ Semuanya `GET` dan tidak memerlukan token.
 
 Ketiga endpoint `verses/by-*` menerima `translations` dan `tafsirs` berisi ID yang dipisahkan koma, misalnya `?translations=134,85&tafsirs=169`. Parameter `tafsirs` di sana tidak memuat tafsir yang membahas beberapa ayat sekaligus (misalnya 2:153 di kitab 169), jadi untuk menampilkan tafsir pakailah `/quran/tafsirs`.
 
+Untuk terjemahan 134, ayat sifat Allah yang ditakwil membawa `revision` di dalam objek terjemahannya, juga di hasil `/quran/search`: `text` (terjemahan pengganti, atau `null`), `adapted` (`true` jika berbeda dari teks sumbernya), `source` (`name`, `publisher`, `url`, `version`), dan `note` (catatan jika belum ada pengganti). `text` dari provider tidak diubah. Daftarnya di `config/quran_translation.php`; setelah mengubahnya jalankan `php artisan quran:search-sync --if-outdated`.
+
 Tafsir berbahasa Indonesia berasal dari [QuranEnc.com](https://quranenc.com/en/home/api), karena Quran Foundation belum memilikinya. Isinya tidak boleh diubah, dan sumber serta versinya harus ditampilkan.
 
 Susunan dan akar kata berasal dari [Quranic Arabic Corpus 0.4](http://corpus.quran.com) (Kais Dukes, GNU GPL), dengan teks Arab dari [Tanzil](http://tanzil.info) (CC BY-ND 3.0). Berkas aslinya ada di `database/data/` dan tidak boleh diubah. Arti per kata berasal dari Quran Foundation. Beberapa artinya memuat takwil sifat Allah, jadi tidak dikirim (`is_meaning_hidden`); daftarnya ada di `config/quran_words.php`.

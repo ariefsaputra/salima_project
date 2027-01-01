@@ -129,6 +129,24 @@ def listen(asr, samples, rate):
     return ' '.join(heard)
 
 
+def record(tts, asr, spoken, steps, speed):
+    samples, rate = speak(tts, spoken, steps, speed)
+    heard = listen(asr, samples, rate)
+    return dict(samples=samples, rate=rate, heard=heard,
+                score=similarity(spoken, heard))
+
+
+def save(take, path):
+    """Menyimpan [path].ogg."""
+    wav, ogg = path.with_suffix('.wav'), path.with_suffix('.ogg')
+    sf.write(wav, take['samples'], take['rate'])
+    subprocess.run(
+        ['ffmpeg', '-loglevel', 'error', '-y', '-i', wav,
+         '-ac', '1', '-c:a', 'libopus', '-b:a', '32k', '-application', 'audio',
+         '-map_metadata', '-1', ogg], check=True)
+    wav.unlink()
+
+
 def main():
     part, parts, out = int(sys.argv[1]), int(sys.argv[2]), Path(sys.argv[3])
     only = set(sys.argv[4:])
@@ -156,25 +174,18 @@ def main():
         spoken = spoken_text(text)
         best = None
         for attempt, (steps, speed) in enumerate(ATTEMPTS):
-            samples, rate = speak(tts, spoken, steps, speed)
-            heard = listen(asr, samples, rate)
-            score = similarity(spoken, heard)
-            if best is None or score > best['score']:
-                best = dict(score=round(score, 4), heard=heard, attempt=attempt,
-                            seconds=round(len(samples) / rate, 2))
-                kept = samples
-            if score >= good:
+            take = record(tts, asr, spoken, steps, speed)
+            if best is None or take['score'] > best['score']:
+                best, kept = take, attempt
+            if take['score'] >= good:
                 break
         surah, ayah = map(int, key.split(':'))
-        name = f'{surah:03}{ayah:03}'
-        sf.write(out / f'{name}.wav', kept, rate)
-        subprocess.run(
-            ['ffmpeg', '-loglevel', 'error', '-y', '-i', out / f'{name}.wav',
-             '-ac', '1', '-c:a', 'libopus', '-b:a', '32k', '-application', 'audio',
-             '-map_metadata', '-1', out / f'{name}.ogg'], check=True)
-        (out / f'{name}.wav').unlink()
-        report.append(dict(key=key, text=text, spoken=spoken, **best))
-        print(key, best['score'], best['attempt'], flush=True)
+        save(best, out / f'{surah:03}{ayah:03}')
+        report.append(dict(
+            key=key, text=text, spoken=spoken, score=round(best['score'], 4),
+            heard=best['heard'], attempt=kept,
+            seconds=round(len(best['samples']) / best['rate'], 2)))
+        print(key, report[-1]['score'], kept, flush=True)
 
     (out / f'laporan-{part}.json').write_text(
         json.dumps(report, ensure_ascii=False), encoding='utf-8')

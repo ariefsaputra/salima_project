@@ -445,7 +445,7 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
   void _setClip(_Clip clip) {
     final audio = state!;
     final translator = clip.part == _Part.translation
-        ? TranslationVoice.translation.label
+        ? TranslationVoice.labelOf(audio.surah.number, clip.ayah)
         : null;
     if (audio.ayahNumber == clip.ayah && audio.translator == translator) return;
 

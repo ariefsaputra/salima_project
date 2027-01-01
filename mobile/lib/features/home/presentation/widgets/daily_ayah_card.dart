@@ -14,6 +14,7 @@ import '../../../quran/presentation/screens/quran_reader_screen.dart';
 import '../../../quran/presentation/widgets/bookmark_button.dart';
 import '../../../quran/presentation/widgets/mushaf_page_view.dart';
 import '../providers/daily_ayah_provider.dart';
+import '../../../quran/presentation/widgets/translation_remark.dart';
 
 class DailyAyahCard extends ConsumerWidget {
   const DailyAyahCard({super.key});
@@ -148,6 +149,7 @@ class _AyahContent extends ConsumerWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(ayah.translation, style: text.bodyMedium),
+                      TranslationRemark(ayah.remark),
                     ],
                   ),
                 ),

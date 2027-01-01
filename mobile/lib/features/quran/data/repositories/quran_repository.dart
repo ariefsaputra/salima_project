@@ -8,6 +8,7 @@ import '../models/reciter.dart';
 import '../models/surah.dart';
 import '../models/surah_recitation.dart';
 import '../models/tafsir.dart';
+import '../models/translation_revision.dart';
 import '../models/verse_search.dart';
 import '../models/word_detail.dart';
 import '../models/word_meaning.dart';
@@ -83,6 +84,16 @@ class QuranRepository {
           QuranAyah.fromJson(verse as Map<String, dynamic>),
       ],
       isEmpty: (items) => items.isEmpty,
+      // Tersimpan sebelum server mengirim pengganti ayat yang ditakwil.
+      isOutdated: (items) =>
+          translation == IndonesianTranslation.kingFahad &&
+          items.any(
+            (ayah) =>
+                ayah.remark == null &&
+                TranslationRevision.verses.contains(
+                  '${ayah.surahNumber}:${ayah.ayahNumber}',
+                ),
+          ),
     );
   }
 

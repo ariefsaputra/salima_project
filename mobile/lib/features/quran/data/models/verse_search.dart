@@ -1,4 +1,5 @@
 import 'indonesian_translation.dart';
+import 'translation_revision.dart';
 
 /// Satu permintaan pencarian ayat.
 typedef VerseSearchRequest = ({
@@ -77,6 +78,7 @@ class FoundVerse {
     required this.pageNumber,
     required this.text,
     required this.translation,
+    this.remark,
   });
 
   final int surahNumber;
@@ -89,11 +91,20 @@ class FoundVerse {
   final String text;
   final String translation;
 
-  factory FoundVerse.fromJson(Map<String, dynamic> json) => FoundVerse(
-    surahNumber: json['chapter_id'] as int,
-    ayahNumber: json['verse_number'] as int,
-    pageNumber: json['page_number'] as int?,
-    text: json['text_qpc_hafs'] as String,
-    translation: (json['translation'] as Map?)?['text'] as String? ?? '',
-  );
+  /// Sumber atau catatan khusus ayat ini, lihat [TranslationRevision].
+  final String? remark;
+
+  factory FoundVerse.fromJson(Map<String, dynamic> json) {
+    final translation = json['translation'] as Map<String, dynamic>?;
+    final revision = TranslationRevision.of(translation);
+
+    return FoundVerse(
+      surahNumber: json['chapter_id'] as int,
+      ayahNumber: json['verse_number'] as int,
+      pageNumber: json['page_number'] as int?,
+      text: json['text_qpc_hafs'] as String,
+      translation: revision?.text ?? translation?['text'] as String? ?? '',
+      remark: revision?.remark,
+    );
+  }
 }
