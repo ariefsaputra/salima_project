@@ -59,6 +59,10 @@ class ApiClient {
   Future<void> postForNothing(String path, {required String token}) =>
       _send<Object?>(path, method: 'POST', token: token);
 
+  /// Untuk penghapusan yang tidak mengembalikan data.
+  Future<void> delete(String path, {required String token}) =>
+      _send<Object?>(path, method: 'DELETE', token: token);
+
   Future<Map<String, dynamic>> _send<T extends Object?>(
     String path, {
     required String method,

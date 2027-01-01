@@ -139,6 +139,31 @@ class AccountRepository {
     await _delete();
   });
 
+  /// Menghapus akun ini beserta datanya di server, lalu [clearData] di HP.
+  /// Jika server gagal menghapus, isi HP tidak diubah.
+  Future<void> deleteAccount(Future<void> Function() clearData) => _inTurn(
+    () async {
+      final account = await _read();
+      if (account == null) return;
+
+      try {
+        await _api.delete('/me', token: account.token);
+      } on ApiException catch (error) {
+        if (error.statusCode != 401) rethrow;
+        // Token tamu hanya hilang bersama akunnya. Akun Google bisa saja masih
+        // ada di server, jadi jangan dilaporkan sudah terhapus.
+        if (account.google != null) {
+          await _delete();
+          throw const ApiException(
+            'Sesi akun Google sudah berakhir. Masuk lagi, lalu hapus akun.',
+          );
+        }
+      }
+      await clearData();
+      await _delete();
+    },
+  );
+
   Future<Account> _save(Map<String, dynamic> json) async {
     final data = json['data'];
     final token = data is Map ? data['token'] : null;

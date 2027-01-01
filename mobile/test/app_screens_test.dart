@@ -496,6 +496,34 @@ void main() {
     expect(find.text('Masuk dengan Google'), findsOneWidget);
   });
 
+  testWidgets('hapus akun dari Profil setelah konfirmasi', (tester) async {
+    await pumpApp(tester, home: const MainShell());
+    await openTab(tester, 'Profil');
+    // Belum ada apa pun di server untuk dihapus.
+    expect(find.text('Hapus data tamu'), findsNothing);
+    expect(find.text('Hapus akun'), findsNothing);
+
+    await tester.tap(find.text('Masuk dengan Google'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Hapus akun'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Akun budi@gmail.com'), findsOneWidget);
+    await tester.tap(find.text('Batal'));
+    await tester.pumpAndSettle();
+    expect(backend.accounts, hasLength(1));
+
+    await tester.tap(find.text('Hapus akun'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ya, hapus'));
+    await tester.pumpAndSettle();
+    expect(find.text('Akun Salima sudah dihapus.'), findsOneWidget);
+    expect(find.text('Tamu'), findsOneWidget);
+    expect(backend.accounts, isEmpty);
+  });
+
   testWidgets('kredit font mushaf terlihat dari Home', (tester) async {
     await pumpApp(tester, home: const MainShell());
     await openTab(tester, 'Profil');

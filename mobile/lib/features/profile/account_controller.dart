@@ -6,7 +6,7 @@ import '../../core/network/api_exception.dart';
 import '../quran/presentation/providers/bookmark_provider.dart';
 import '../quran/presentation/providers/last_read_provider.dart';
 
-/// Bernilai true selama proses masuk atau keluar berjalan.
+/// Bernilai true selama proses masuk, keluar, atau hapus akun berjalan.
 final accountControllerProvider = NotifierProvider<AccountController, bool>(
   AccountController.new,
 );
@@ -48,11 +48,18 @@ class AccountController extends Notifier<bool> {
       );
     }
 
-    await accounts.signOut(() async {
-      await ref.read(bookmarksProvider.notifier).clear();
-      await ref.read(lastReadProvider.notifier).clear();
-    });
+    await accounts.signOut(_clearPhone);
   });
+
+  /// Tidak menunggu sinkronisasi, karena datanya memang akan dihapus.
+  Future<void> deleteAccount() => _busy(
+    () => ref.read(accountRepositoryProvider).deleteAccount(_clearPhone),
+  );
+
+  Future<void> _clearPhone() async {
+    await ref.read(bookmarksProvider.notifier).clear();
+    await ref.read(lastReadProvider.notifier).clear();
+  }
 
   Future<void> _sync() => Future.wait([
     ref.read(bookmarksProvider.notifier).resync(),
