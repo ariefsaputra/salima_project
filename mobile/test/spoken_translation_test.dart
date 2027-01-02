@@ -86,12 +86,19 @@ void main() {
     return heard;
   }
 
-  test('setiap ayat disusul terjemahannya sampai akhir surah', () async {
-    await play(1, 1);
+  test('setiap ayat disusul terjemahannya, juga di surah berikutnya', () async {
+    await play(113, 1);
     expect(await listen(99), [
-      for (var ayah = 1; ayah <= 7; ayah++) ...['$ayah', '$ayah id'],
+      '0',
+      for (var ayah = 1; ayah <= 5; ayah++) ...['$ayah', '$ayah id'],
+      '0',
+      for (var ayah = 1; ayah <= 6; ayah++) ...['$ayah', '$ayah id'],
     ]);
-    expect(voice.fetched, [for (var ayah = 1; ayah <= 7; ayah++) '1:$ayah']);
+    expect(voice.fetched, [
+      for (var ayah = 1; ayah <= 5; ayah++) '113:$ayah',
+      for (var ayah = 1; ayah <= 6; ayah++) '114:$ayah',
+    ]);
+    expect(engine.opened, 1);
     expect(audio(), isNull);
     expect(voice.files, isEmpty);
   });

@@ -805,6 +805,56 @@ void main() {
     expect(find.byTooltip('Tutup murottal'), findsNothing);
   });
 
+  testWidgets('halaman dengan beberapa surah menawarkan pilihan', (
+    tester,
+  ) async {
+    await pumpApp(tester, home: const QuranReaderScreen(initialPage: 604));
+    await tester.tap(find.byTooltip('Putar murottal halaman ini'));
+    await tester.pumpAndSettle();
+    expect(audio.opened, 0);
+    expect(find.text('Putar surah yang mana?'), findsOneWidget);
+    for (final name in ['Al-Ikhlas', 'Al-Falaq', 'An-Nas']) {
+      expect(find.widgetWithText(ListTile, name), findsOneWidget);
+    }
+
+    await tester.tap(find.widgetWithText(ListTile, 'Al-Falaq'));
+    await tester.pumpAndSettle();
+    expect(find.text('Al-Falaq · Basmalah'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('murottal yang lanjut ke surah berikutnya membalik halaman', (
+    tester,
+  ) async {
+    await pumpApp(tester, home: const QuranReaderScreen(initialPage: 1));
+    await tester.tap(find.byTooltip('Putar murottal halaman ini'));
+    await tester.pumpAndSettle();
+    expect(find.text('Putar surah yang mana?'), findsNothing);
+    for (var i = 0; i < 7; i++) {
+      audio.finishAyah();
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Al-Baqarah · Basmalah'), findsOneWidget);
+    expect(find.text('Juz 1 · Halaman 2'), findsOneWidget);
+  });
+
+  testWidgets('detail surah ikut berganti ke surah berikutnya', (tester) async {
+    await pumpApp(tester, home: const MainShell());
+    await openTab(tester, 'Al-Qur\'an');
+    await tester.tap(find.text('Al-Fatihah'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Putar surah'));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 8; i++) {
+      audio.finishAyah();
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Al-Baqarah · Ayat 1'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Al-Baqarah'), findsOneWidget);
+    expect(find.byTooltip('Putar dari ayat 1').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('murottal dari ayat yang diketuk di mushaf', (tester) async {
     await pumpApp(tester, home: const MainShell());
     await openFromHome(tester, 'Mulai Baca dari Awal');

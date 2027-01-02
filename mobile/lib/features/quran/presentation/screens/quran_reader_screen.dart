@@ -230,27 +230,58 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
     );
   }
 
-  /// Mulai dari ayat pertama yang berawal di halaman ini, bukan dari sambungan
-  /// ayat halaman sebelumnya.
-  void _playPage(MushafPage page) => _play(
-    page.words.where((word) => word.position == 1).firstOrNull ??
-        page.words.first,
-  );
+  /// Jika halaman ini memuat beberapa surah, pengguna memilih dulu surahnya.
+  Future<void> _playPage(MushafPage page) async {
+    final starts = _surahStarts(page);
+    if (starts.length == 1) return _play(starts.single);
+
+    final surahs = ref.read(surahListProvider).value ?? const [];
+    final chosen = await showModalBottomSheet<MushafWord>(
+      context: context,
+      backgroundColor: AppColors.warmIvory,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => _SurahSheet(
+        choices: [
+          for (final word in starts)
+            (name: _surahName(surahs, word.surahNumber), start: word),
+        ],
+      ),
+    );
+    if (mounted && chosen != null) _play(chosen);
+  }
+
+  /// Awal bacaan setiap surah di halaman ini: ayat pertama yang berawal di sini,
+  /// bukan sambungan ayat halaman sebelumnya, kecuali tidak ada yang lain.
+  static List<MushafWord> _surahStarts(MushafPage page) {
+    final starts = <int, MushafWord>{};
+    for (final word in page.words) {
+      final start = starts[word.surahNumber];
+      if (start == null || (start.position != 1 && word.position == 1)) {
+        starts[word.surahNumber] = word;
+      }
+    }
+    return starts.values.toList();
+  }
 
   /// Membalik halaman saat bacaan berpindah ke halaman sebelah. Pengguna yang
   /// sedang melihat halaman lain dibiarkan di sana.
   void _followAudio(QuranAudio? previous, QuranAudio? next) {
     if (previous == null || next == null) return;
-    if (previous.verseKey == next.verseKey) return;
-    if (!_hasVerse(_page, previous.verseKey) ||
-        _hasVerse(_page, next.verseKey)) {
-      return;
-    }
+    final from = _verseOnPage(previous);
+    final to = _verseOnPage(next);
+    if (from == to || !_hasVerse(_page, from) || _hasVerse(_page, to)) return;
 
     for (final step in [1, -1]) {
-      if (_hasVerse(_page + step, next.verseKey)) return _turnPage(step);
+      if (_hasVerse(_page + step, to)) return _turnPage(step);
     }
   }
+
+  /// Basmalah pembuka tidak ada di data halaman, jadi diikuti lewat ayat 1.
+  static String _verseOnPage(QuranAudio audio) =>
+      audio.ayahNumber == QuranAudio.basmalah
+      ? '${audio.surah.number}:1'
+      : audio.verseKey;
 
   bool _hasVerse(int page, String verseKey) =>
       page >= 1 &&
@@ -458,6 +489,42 @@ class _ReaderBar extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Pilihan surah untuk diputar di halaman yang memuat beberapa surah.
+class _SurahSheet extends StatelessWidget {
+  const _SurahSheet({required this.choices});
+
+  final List<({String name, MushafWord start})> choices;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Putar surah yang mana?',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            for (final (:name, :start) in choices)
+              ListTile(
+                leading: const Icon(
+                  AppIcons.play,
+                  color: AppColors.forestGreen,
+                ),
+                title: Text(name),
+                subtitle: Text('Mulai dari ayat ${start.ayahNumber}'),
+                onTap: () => Navigator.pop(context, start),
+              ),
+            const SizedBox(height: 12),
+          ],
         ),
       ),
     );
