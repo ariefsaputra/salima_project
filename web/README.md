@@ -138,6 +138,7 @@ Saat tamu masuk ke akun Google yang sudah punya data, bookmark keduanya digabung
 
 | Metode | Alamat | Fungsi |
 | --- | --- | --- |
+| DELETE | `/me` | Menghapus akun tamu atau akun Google beserta seluruh datanya |
 | GET | `/me/quran/bookmarks` | Daftar bookmark |
 | PUT | `/me/quran/bookmarks/{verseKey}` | Menyimpan bookmark |
 | DELETE | `/me/quran/bookmarks/{verseKey}` | Menghapus bookmark |
