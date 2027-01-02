@@ -2,7 +2,7 @@
 
 **Teman Baik dalam Kehidupan Muslim.** Aplikasi Android untuk membaca Al-Qur'an dan menemani ibadah harian, dengan backend API sendiri.
 
-Versi terbaru: **1.0.0-beta.15**. APK-nya ada di [halaman rilis](https://github.com/ariefsaputra/salima_project/releases).
+Versi terbaru: **1.0.0-beta.16**. APK-nya ada di [halaman rilis](https://github.com/ariefsaputra/salima_project/releases).
 
 ## Fitur terbaru
 
