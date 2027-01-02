@@ -63,7 +63,7 @@ Login Google mengikuti pengaturan di server, jadi aplikasi tidak perlu dibangun 
 | --- | --- |
 | `lib/core/` | Tema, ikon, jaringan, penyimpanan, akun, dan widget bersama |
 | `lib/features/` | Satu folder per fitur: `quran`, `prayer`, `qibla`, `dzikir`, `home`, dan lainnya |
-| `assets/data/` | Data dzikir dan batas wilayah, dibuat oleh skrip di `tool/` |
+| `assets/data/` | Data dzikir, kalender hijriah, dan batas wilayah, dibuat oleh skrip di `tool/` |
 | `test/` | Tes unit dan tes layar |
 
 State dikelola dengan Riverpod dan permintaan jaringan dengan Dio.
@@ -71,6 +71,7 @@ State dikelola dengan Riverpod dan permintaan jaringan dengan Dio.
 ## Aturan data
 
 - **Dzikir dan doa** hanya dari hadis sahih riwayat Bukhari atau Muslim. Jangan mengubah `assets/data/dzikir.json` dengan tangan. Ubah `tool/build_dzikir.py`, lalu jalankan `python3 tool/build_dzikir.py`.
+- **Kalender hijriah** dibuat oleh `tool/build_hijri_calendar.py`. Jika sidang isbat menetapkan tanggal lain, isi `DECIDED` di skrip itu, jalankan lagi, lalu rilis pembaruan. Jangan mengubah `assets/data/hijri_calendar.json` dengan tangan.
 - **Batas wilayah** dibuat oleh `tool/build_prayer_regions.py`, yang memerlukan `pip install 'shapely>=2.1'`.
 - **Ikon aplikasi** dibuat dari `assets/images/salima_symbol.png` oleh `tool/build_launcher_icons.py`.
 - **Font mushaf** berbeda untuk setiap halaman. Aplikasi mengunduhnya sekali per halaman, lalu menyimpannya di HP.
