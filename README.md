@@ -2,7 +2,7 @@
 
 **Teman Baik dalam Kehidupan Muslim.** Aplikasi Android untuk membaca Al-Qur'an dan menemani ibadah harian, dengan backend API sendiri.
 
-Versi terbaru: **1.0.0-beta.15**. APK-nya ada di [halaman rilis](https://github.com/ariefsaputra/salima_project/releases).
+Versi terbaru: **1.0.0-beta.16**. APK-nya ada di [halaman rilis](https://github.com/ariefsaputra/salima_project/releases).
 
 ## Fitur terbaru
 
@@ -27,7 +27,7 @@ Dari kiri ke kanan:
 - Mushaf Madinah 604 halaman dengan font QCF V2, 15 baris per halaman.
 - Daftar surah dan juz, dengan pencarian nama atau nomor surah.
 - Detail surah dengan terjemahan King Fahad Quran Complex, atau Kementerian Agama RI lewat Pengaturan. Bisa juga ditampilkan per kata, dengan arti di bawah setiap kata Arab.
-- Murottal per ayat dengan pilihan qari: putar berurutan, ulangi ayat, dan sorotan pada ayat yang dibaca.
+- Murottal per ayat dengan pilihan qari: putar berurutan sampai surah-surah berikutnya, pilih surah di halaman mushaf yang memuat beberapa surah, ulangi ayat, dan sorotan pada ayat yang dibaca.
 - Unduhan murottal per surah dan per qari untuk didengar offline, dengan pilihan hanya lewat Wi-Fi.
 - Terjemahan King Fahad yang dibacakan setelah setiap ayat, dengan suara buatan mesin.
 - Ketuk kata di mushaf untuk melihat arti, susunan, dan akar katanya.

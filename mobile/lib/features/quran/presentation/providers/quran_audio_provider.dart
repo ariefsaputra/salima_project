@@ -79,6 +79,7 @@ class QuranAudio {
   String get verseKey => '${surah.number}:$ayahNumber';
 
   QuranAudio copyWith({
+    Surah? surah,
     int? ayahNumber,
     String? reciter,
     QuranAudioPhase? phase,
@@ -87,7 +88,7 @@ class QuranAudio {
     String? Function()? translator,
     String? error,
   }) => QuranAudio(
-    surah: surah,
+    surah: surah ?? this.surah,
     ayahNumber: ayahNumber ?? this.ayahNumber,
     reciter: reciter ?? this.reciter,
     phase: phase ?? this.phase,
@@ -101,9 +102,16 @@ class QuranAudio {
 
 enum _Part { recitation, translation, silence }
 
-typedef _Clip = ({int ayah, _Part part});
+/// Satu ayat, atau basmalah pembuka, di dalam bacaan.
+typedef _Track = ({Surah surah, int ayah, String url});
 
-/// Memutar ayat demi ayat sampai akhir surah.
+/// [track] adalah letak ayatnya di daftar bacaan.
+typedef _Clip = ({int track, _Part part});
+
+/// Memutar ayat demi ayat, lalu lanjut ke surah berikutnya sampai An-Nas.
+///
+/// Surah berikutnya disambung sebelum surah ini habis (lihat [_extend]), supaya
+/// bacaan tidak terputus, juga saat layar HP mati.
 ///
 /// Jika terjemahan ikut dibacakan, setiap ayat disusul suara terjemahannya dan
 /// jeda singkat. Suaranya diunduh sambil jalan, sehingga daftar di pemutar
@@ -114,13 +122,28 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
   /// Isi setiap audio di pemutar. Kosong jika belum siap diputar.
   var _queue = const <_Clip>[];
 
-  /// Murottal seluruh surah yang dibuka, berurutan.
-  var _ayahs = const <AyahAudio>[];
+  /// Surah berikutnya disiapkan saat ayat yang tersisa tinggal sebanyak ini.
+  static const _extendAt = 3;
+
+  static const _lastSurah = 114;
+
+  /// Murottal surah yang dibuka beserta surah sambungannya, berurutan.
+  var _tracks = const <_Track>[];
+
+  /// Letak yang sedang terdengar di [_tracks].
+  var _track = 0;
+
+  /// Permintaan yang sedang menyiapkan surah berikutnya.
+  int? _extending;
+
+  /// Alasan surah berikutnya belum dapat disambung. Dicoba lagi di setiap ayat,
+  /// dan baru ditampilkan setelah surah ini selesai.
+  ({Surah? surah, String message})? _extendError;
 
   /// True jika terjemahan ikut dibacakan.
   var _withTranslation = false;
 
-  /// Berkas suara terjemahan per ayat yang belum dihapus.
+  /// Berkas suara terjemahan yang belum dihapus, per letak di [_tracks].
   final _spoken = <int, String>{};
 
   /// Permintaan yang sedang menyiapkan terjemahan.
@@ -198,8 +221,11 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
     final current = state;
 
     // Dengan terjemahan, daftar di pemutar hanya memuat beberapa ayat.
-    if (!_withTranslation && current?.surah.number == surah.number) {
-      final index = _indexOf(start);
+    if (!_withTranslation && current != null) {
+      final index = _queue.indexWhere((clip) {
+        final track = _tracks[clip.track];
+        return track.surah.number == surah.number && track.ayah == start;
+      });
       if (index >= 0) {
         _setClip(_queue[index]);
         await _engine.seekTo(index);
@@ -222,48 +248,117 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
       await _clearSpoken();
       final reciter = await ref.read(selectedReciterProvider.future);
       final withTranslation = await ref.read(spokenTranslationProvider.future);
-      final audios =
-          await downloadedRecitation(ref, reciter, surah.number) ??
-          await _streamed(reciter, surah, hasBasmalah: _hasBasmalah(surah));
+      final tracks = await _load(reciter, surah);
       if (request != _request) return;
 
-      final index = audios.indexWhere((audio) => audio.ayahNumber == start);
+      final index = tracks.indexWhere((track) => track.ayah == start);
       if (index < 0) throw const ApiException('Audio ayat ini belum tersedia.');
 
       // Ayatnya diputar lebih dulu, sambil terjemahannya disiapkan.
-      final opening = !withTranslation
-          ? audios
-          : audios
-                .skip(index)
-                .take(start == QuranAudio.basmalah ? 2 : 1)
-                .toList();
+      final first = withTranslation ? index : 0;
+      final end = !withTranslation
+          ? tracks.length
+          : index + (start == QuranAudio.basmalah ? 2 : 1);
+      final opening = tracks.take(end).skip(first);
       await _engine.open([
-        for (final audio in opening) audio.url,
-      ], index: withTranslation ? 0 : index);
+        for (final track in opening) track.url,
+      ], index: index - first);
       if (request != _request) return;
 
-      _ayahs = audios;
+      _tracks = tracks;
+      _track = index;
       _withTranslation = withTranslation;
       _fillError = null;
+      _extendError = null;
       _ranOut = false;
       _queue = [
-        for (final audio in opening)
-          (ayah: audio.ayahNumber, part: _Part.recitation),
+        for (var track = first; track < first + opening.length; track++)
+          (track: track, part: _Part.recitation),
       ];
       state = state!.copyWith(reciter: reciter.label);
       _applyRepeat();
       await _engine.play();
+      unawaited(_extend());
       unawaited(_fill());
     } catch (error) {
       if (request != _request || !ref.mounted) return;
       debugPrint('Murottal gagal dimuat: $error');
 
-      _fail(
-        error is ApiException
-            ? error.message
-            : 'Audio gagal dimuat. Periksa koneksi internet.',
+      _fail(_loadError(error));
+    }
+  }
+
+  static String _loadError(Object error) => error is ApiException
+      ? error.message
+      : 'Audio gagal dimuat. Periksa koneksi internet.';
+
+  /// Menyambung surah berikutnya di akhir daftar.
+  Future<void> _extend() async {
+    final request = _request;
+    if (_queue.isEmpty || _extending == request) return;
+    if (_track < _tracks.length - _extendAt) return;
+    final number = _tracks.last.surah.number + 1;
+    if (number > _lastSurah) return;
+    _extending = request;
+    _extendError = null;
+
+    Surah? surah;
+    try {
+      surah = await _surah(number);
+      final reciter = await ref.read(selectedReciterProvider.future);
+      final tracks = await _load(reciter, surah);
+      if (request != _request || !ref.mounted || _queue.isEmpty) return;
+      if (tracks.isEmpty) {
+        throw const ApiException('Audio surah ini belum tersedia.');
+      }
+
+      final first = _tracks.length;
+      _tracks = [..._tracks, ...tracks];
+      // Dengan terjemahan, ayatnya ditambahkan satu per satu.
+      if (_withTranslation) return unawaited(_fill());
+
+      _queue = [
+        ..._queue,
+        for (var track = first; track < _tracks.length; track++)
+          (track: track, part: _Part.recitation),
+      ];
+      _ranOut = false;
+      await _engine.append([for (final track in tracks) track.url]);
+    } catch (error) {
+      if (request != _request || !ref.mounted || _queue.isEmpty) return;
+      debugPrint('Surah berikutnya gagal dimuat: $error');
+
+      _extendError = (surah: surah, message: _loadError(error));
+      if (_ranOut && _isQueueComplete) _failExtending();
+    } finally {
+      if (_extending == request) _extending = null;
+    }
+  }
+
+  Future<Surah> _surah(int number) async {
+    final surahs = await ref.read(surahListProvider.future);
+    return surahs.firstWhere(
+      (surah) => surah.number == number,
+      orElse: () => throw const ApiException('Surah ini belum tersedia.'),
+    );
+  }
+
+  /// True jika semua [_tracks], beserta terjemahannya, sudah ada di pemutar.
+  bool get _isQueueComplete =>
+      _queue.last.track == _tracks.length - 1 &&
+      (!_withTranslation || _queue.last.part == _Part.silence);
+
+  /// Surah ini selesai, tetapi sambungannya gagal. Yang dicoba lagi adalah
+  /// surah berikutnya.
+  void _failExtending() {
+    final (:surah, :message) = _extendError!;
+    if (surah != null) {
+      state = state!.copyWith(
+        surah: surah,
+        ayahNumber: _hasBasmalah(surah) ? QuranAudio.basmalah : 1,
       );
     }
+    _fail(message);
   }
 
   /// Menyiapkan terjemahan ayat terakhir di daftar beserta ayat sesudahnya,
@@ -276,26 +371,38 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
     try {
       while (_queue.isNotEmpty && _fillError == null) {
         final last = _queue.last;
-        if (last.part == _Part.silence) return;
-        final index = _ayahIndex(last.ayah);
-        if (index > _ayahIndex(state!.ayahNumber) + 1) return;
+        if (last.track > _track + 1) return;
+        final track = _tracks[last.track];
+        final next = _tracks.elementAtOrNull(last.track + 1);
 
-        final spoken = await _voice.fetch(state!.surah.number, last.ayah);
-        // Berkasnya dibiarkan: permintaan baru bisa sedang memakai nama yang
-        // sama, dan folder ini dikosongkan setiap kali murottal dibuka.
-        if (request != _request || !ref.mounted) return;
+        // Basmalah pembuka tidak diterjemahkan.
+        final isDone =
+            last.part == _Part.silence || track.ayah == QuranAudio.basmalah;
+        if (isDone && next == null) return;
 
-        _spoken[last.ayah] = spoken;
-        final next = _ayahs.elementAtOrNull(index + 1);
+        String? spoken;
+        if (!isDone) {
+          spoken = await _voice.fetch(track.surah.number, track.ayah);
+          // Berkasnya dibiarkan: permintaan baru bisa sedang memakai nama yang
+          // sama, dan folder ini dikosongkan setiap kali murottal dibuka.
+          if (request != _request || !ref.mounted) return;
+          _spoken[last.track] = spoken;
+        }
+
         // Diisi sebelum pemutar, supaya kabar pertamanya sudah dikenali.
         _queue = [
           ..._queue,
-          (ayah: last.ayah, part: _Part.translation),
-          (ayah: last.ayah, part: _Part.silence),
-          if (next != null) (ayah: next.ayahNumber, part: _Part.recitation),
+          if (spoken != null) ...[
+            (track: last.track, part: _Part.translation),
+            (track: last.track, part: _Part.silence),
+          ],
+          if (next != null) (track: last.track + 1, part: _Part.recitation),
         ];
         _ranOut = false;
-        await _engine.append([spoken, QuranAudioEngine.silence, ?next?.url]);
+        await _engine.append([
+          if (spoken != null) ...[spoken, QuranAudioEngine.silence],
+          ?next?.url,
+        ]);
         if (request != _request) return;
       }
     } catch (error) {
@@ -318,6 +425,17 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
     _withTranslation = false;
     _spoken.clear();
     await _voice.clear();
+  }
+
+  /// Murottal satu surah, dari unduhan di HP jika ada.
+  Future<List<_Track>> _load(Reciter reciter, Surah surah) async {
+    final audios =
+        await downloadedRecitation(ref, reciter, surah.number) ??
+        await _streamed(reciter, surah, hasBasmalah: _hasBasmalah(surah));
+    return [
+      for (final audio in audios)
+        (surah: surah, ayah: audio.ayahNumber, url: audio.url),
+    ];
   }
 
   Future<List<AyahAudio>> _streamed(
@@ -357,13 +475,26 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
     }
   }
 
-  bool get hasPrevious => _neighbour(-1) != null;
+  bool get hasPrevious => _queue.isNotEmpty && _track > 0;
 
-  bool get hasNext => _neighbour(1) != null;
+  bool get hasNext =>
+      _queue.isNotEmpty &&
+      (_track < _tracks.length - 1 || _tracks.last.surah.number < _lastSurah);
 
   Future<void> previous() => _skip(-1);
 
-  Future<void> next() => _skip(1);
+  Future<void> next() async {
+    if (!hasNext || _track < _tracks.length - 1) return _skip(1);
+
+    // Surah berikutnya belum sempat disambung.
+    final request = _request;
+    try {
+      final surah = await _surah(_tracks.last.surah.number + 1);
+      if (request == _request) await playFrom(surah, 1);
+    } catch (error) {
+      if (request == _request && ref.mounted) _fail(_loadError(error));
+    }
+  }
 
   void toggleRepeat() {
     final audio = state;
@@ -380,29 +511,21 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
     await _clearSpoken();
   }
 
-  int _indexOf(int ayah) => _queue.indexWhere((clip) => clip.ayah == ayah);
-
-  int _ayahIndex(int ayah) =>
-      _ayahs.indexWhere((audio) => audio.ayahNumber == ayah);
-
-  int? _neighbour(int step) {
-    final audio = state;
-    if (audio == null || _queue.isEmpty) return null;
-    final index = _ayahIndex(audio.ayahNumber);
-    return index < 0 || index + step < 0
-        ? null
-        : _ayahs.elementAtOrNull(index + step)?.ayahNumber;
-  }
-
   Future<void> _skip(int step) async {
-    final target = _neighbour(step);
-    if (target == null) return;
-    if (_withTranslation) return _start(state!.surah, target);
+    final target = _track + step;
+    if (_queue.isEmpty || target < 0 || target >= _tracks.length) return;
+    if (_withTranslation) {
+      final track = _tracks[target];
+      return _start(track.surah, track.ayah);
+    }
 
     final index = _indexOf(target);
     _setClip(_queue[index]);
     await _engine.seekTo(index);
   }
+
+  /// Letak pertama satu ayat di pemutar.
+  int _indexOf(int track) => _queue.indexWhere((clip) => clip.track == track);
 
   void _onSnapshot(AudioSnapshot snapshot) {
     final audio = state;
@@ -413,13 +536,14 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
       return _fail('Audio terputus. Periksa koneksi internet.');
     }
     if (snapshot.completed) {
-      if (!_withTranslation || _queue.last.part == _Part.silence) {
-        // Kabar lama bisa tiba setelah lanjutannya ditambahkan.
-        if (snapshot.index >= _queue.length - 1) unawaited(close());
-        return;
-      }
+      // Kabar lama bisa tiba setelah lanjutannya ditambahkan.
       if (snapshot.index < _queue.length - 1) return;
-      if (_fillError case final error?) return _fail(error);
+      if (_isQueueComplete) {
+        if (_tracks.last.surah.number == _lastSurah) return unawaited(close());
+        if (_extendError != null) return _failExtending();
+      } else if (_fillError case final error?) {
+        return _fail(error);
+      }
       _ranOut = true;
       state = audio.copyWith(isBuffering: true);
       return;
@@ -430,7 +554,7 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
       // Ayat dan terjemahannya diulang bersama, tanpa sempat terdengar ayat
       // berikutnya.
       if (clip.part == _Part.silence && audio.repeatsAyah) {
-        final index = _indexOf(clip.ayah);
+        final index = _indexOf(clip.track);
         _setClip(_queue[index]);
         // Pemutar masih mengirim kabar ini, jadi lompatannya menyusul.
         scheduleMicrotask(() => _engine.seekTo(index));
@@ -451,18 +575,26 @@ class QuranAudioNotifier extends Notifier<QuranAudio?> {
     final translator = clip.part == _Part.translation
         ? TranslationVoice.translation.label
         : null;
-    if (audio.ayahNumber == clip.ayah && audio.translator == translator) return;
+    final isSameTrack = clip.track == _track;
+    if (isSameTrack && audio.translator == translator) return;
 
-    state = audio.copyWith(ayahNumber: clip.ayah, translator: () => translator);
-    if (audio.ayahNumber == clip.ayah) return;
+    final track = _tracks[clip.track];
+    _track = clip.track;
+    state = audio.copyWith(
+      surah: track.surah,
+      ayahNumber: track.ayah,
+      translator: () => translator,
+    );
+    if (isSameTrack) return;
     _applyRepeat();
-    _discardBefore(clip.ayah);
+    _discardBefore(clip.track);
+    unawaited(_extend());
     unawaited(_fill());
   }
 
   /// Suara yang sudah lewat tidak dipakai lagi.
-  void _discardBefore(int ayah) {
-    for (final key in _spoken.keys.where((key) => key < ayah).toList()) {
+  void _discardBefore(int track) {
+    for (final key in _spoken.keys.where((key) => key < track).toList()) {
       unawaited(_voice.discard(_spoken.remove(key)!));
     }
   }

@@ -23,13 +23,21 @@ import '../widgets/surah_heading.dart';
 import '../widgets/word_by_word_ayah.dart';
 import 'quran_reader_screen.dart';
 
-class SurahDetailScreen extends ConsumerWidget {
+class SurahDetailScreen extends ConsumerStatefulWidget {
   const SurahDetailScreen({super.key, required this.surah});
 
   final Surah surah;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SurahDetailScreen> createState() => _SurahDetailScreenState();
+}
+
+class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
+  /// Berganti saat murottal yang diikuti lanjut ke surah berikutnya.
+  late Surah surah = widget.surah;
+
+  @override
+  Widget build(BuildContext context) {
     final firstChunk = surahChunkProvider((surah.number, 1));
 
     void openMushaf({required int page, required int ayah}) {
@@ -78,6 +86,8 @@ class SurahDetailScreen extends ConsumerWidget {
                     'Teks surah ini belum ada di server Salima.',
                   )
                 : ListView.separated(
+                    // Surah berikutnya dimulai dari atas.
+                    key: ValueKey(surah.number),
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
                     itemCount: surah.numberOfAyahs + 1,
                     separatorBuilder: (_, index) =>
@@ -87,6 +97,7 @@ class SurahDetailScreen extends ConsumerWidget {
                         : _AyahItem(
                             surah: surah,
                             ayahNumber: index,
+                            onContinued: (next) => setState(() => surah = next),
                             onOpenMushaf: (ayah) => openMushaf(
                               page: ayah.pageNumber,
                               ayah: ayah.ayahNumber,
@@ -133,11 +144,15 @@ class _AyahItem extends ConsumerStatefulWidget {
   const _AyahItem({
     required this.surah,
     required this.ayahNumber,
+    required this.onContinued,
     required this.onOpenMushaf,
   });
 
   final Surah surah;
   final int ayahNumber;
+
+  /// Dipanggil saat murottal lanjut dari ayat terakhir ke surah berikutnya.
+  final ValueChanged<Surah> onContinued;
   final ValueChanged<QuranAyah> onOpenMushaf;
 
   @override
@@ -169,6 +184,15 @@ class _AyahItemState extends ConsumerState<_AyahItem> {
     ref.listen(isCurrent, (_, current) {
       if (current) _scrollHere();
     });
+    // Sama seperti gulir di atas: yang sedang membaca bagian lain dibiarkan.
+    if (ayahNumber == widget.surah.numberOfAyahs) {
+      ref.listen(quranAudioProvider, (previous, next) {
+        if (previous?.verseKey == '$surahNumber:$ayahNumber' &&
+            next?.surah.number == surahNumber + 1) {
+          widget.onContinued(next!.surah);
+        }
+      });
+    }
 
     final isPlaying = ref.watch(isCurrent);
 

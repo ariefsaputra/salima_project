@@ -596,6 +596,8 @@ Map<String, dynamic> recitationJson(int surah, {int reciter = 7, int? count}) {
   count ??= switch (surah) {
     1 => 7,
     112 => 4,
+    113 => 5,
+    114 => 6,
     _ => 12,
   };
 

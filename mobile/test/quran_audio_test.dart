@@ -43,7 +43,7 @@ void main() {
   QuranAudio? audio() => container.read(quranAudioProvider);
   Surah surah(int number) => surahs[number - 1];
 
-  test('surah diawali basmalah, diputar berurutan, lalu selesai', () async {
+  test('surah diawali basmalah, lalu lanjut sampai akhir An-Nas', () async {
     await player().playFrom(surah(112), 1);
     expect(engine.current, '001001');
     expect(audio()!.ayahNumber, QuranAudio.basmalah);
@@ -56,10 +56,115 @@ void main() {
       expect(engine.current, '11200$ayah');
       expect(audio()!.ayahNumber, ayah);
     }
+    await pumpEventQueue();
+    for (final (number, ayahs) in [(113, 5), (114, 6)]) {
+      engine.finishAyah();
+      expect(audio()!.verseKey, '$number:${QuranAudio.basmalah}');
+      for (var ayah = 1; ayah <= ayahs; ayah++) {
+        engine.finishAyah();
+        expect(engine.current, '$number${'$ayah'.padLeft(3, '0')}');
+        expect(audio()!.verseKey, '$number:$ayah');
+        await pumpEventQueue();
+      }
+    }
+    // Disambung selagi berputar, bukan dibuka ulang.
+    expect(engine.opened, 1);
     expect(player().hasNext, isFalse);
 
     engine.finishAyah();
     expect(audio(), isNull);
+  });
+
+  group('lanjut ke surah berikutnya', () {
+    const nextPath = '/quran/recitations/7/chapters/113/verses';
+
+    test('baru dimuat menjelang akhir surah', () async {
+      await player().playFrom(surah(1), 1);
+      await pumpEventQueue();
+      expect(engine.urls, hasLength(7));
+      for (var i = 0; i < 4; i++) {
+        engine.finishAyah();
+      }
+      await pumpEventQueue();
+      expect(audio()!.ayahNumber, 5);
+      expect(engine.urls.length, greaterThan(7));
+      expect(engine.opened, 1);
+    });
+
+    test('tombol lompat melewati batas surah', () async {
+      await player().playFrom(surah(112), 4);
+      expect(player().hasNext, isTrue);
+      // Belum sempat disambung.
+      await player().next();
+      expect(audio()!.verseKey, '113:0');
+      await player().playFrom(surah(112), 4);
+      await pumpEventQueue();
+      await player().next();
+      expect(audio()!.verseKey, '113:0');
+      await player().previous();
+      expect(audio()!.verseKey, '112:4');
+      expect(engine.current, '112004');
+    });
+
+    test('ulang ayat tetap di ayat terakhir', () async {
+      await player().playFrom(surah(112), 4);
+      player().toggleRepeat();
+      await pumpEventQueue();
+      engine.finishAyah();
+      expect(audio()!.verseKey, '112:4');
+    });
+
+    test('ditutup selagi sambungan dimuat tidak berbunyi lagi', () async {
+      await player().playFrom(surah(112), 4);
+      await player().close();
+      await pumpEventQueue();
+      expect(audio(), isNull);
+      expect(engine.playing, isFalse);
+    });
+
+    test('menunggu jika surah habis sebelum sambungannya siap', () async {
+      await player().playFrom(surah(112), 4);
+      engine.finishAyah();
+      expect(audio()!.verseKey, '112:4');
+      expect(audio()!.isBuffering, isTrue);
+      await pumpEventQueue();
+      expect(audio()!.verseKey, '113:0');
+      expect(audio()!.isBuffering, isFalse);
+    });
+
+    test('yang gagal tidak memotong ayat, dan bisa dicoba lagi', () async {
+      backend.failing[nextPath] = (
+        404,
+        {'success': false, 'message': 'Audio belum tersedia.'},
+      );
+      await player().playFrom(surah(112), 4);
+      await pumpEventQueue();
+      expect(audio()!.phase, QuranAudioPhase.playing);
+
+      engine.finishAyah();
+      expect(audio()!.phase, QuranAudioPhase.failed);
+      expect(audio()!.error, 'Audio belum tersedia.');
+      expect(audio()!.surah.number, 113);
+
+      backend.failing.clear();
+      await player().toggle();
+      expect(audio()!.verseKey, '113:0');
+      expect(audio()!.phase, QuranAudioPhase.playing);
+    });
+
+    test('yang gagal dicoba lagi di ayat berikutnya', () async {
+      backend.failing[nextPath] = (500, {'success': false});
+      await player().playFrom(surah(112), 2);
+      await pumpEventQueue();
+      backend.failing.clear();
+      engine.finishAyah();
+      await pumpEventQueue();
+      engine
+        ..finishAyah()
+        ..finishAyah();
+      expect(audio()!.verseKey, '113:0');
+      expect(engine.opened, 1);
+    });
   });
 
   test('Al-Fatihah dan At-Taubah tidak diberi basmalah tambahan', () async {
