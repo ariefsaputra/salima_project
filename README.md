@@ -30,7 +30,7 @@ Dari kiri ke kanan:
 - Murottal per ayat dengan pilihan qari: putar berurutan sampai surah-surah berikutnya, pilih surah di halaman mushaf yang memuat beberapa surah, ulangi ayat, dan sorotan pada ayat yang dibaca.
 - Unduhan murottal per surah dan per qari untuk didengar offline, dengan pilihan hanya lewat Wi-Fi.
 - Terjemahan King Fahad yang dibacakan setelah setiap ayat, dengan suara buatan mesin.
-- Ketuk kata di mushaf untuk melihat arti, susunan, dan akar katanya.
+- Ketuk kata di mushaf atau di bacaan per kata untuk melihat arti, susunan, dan akar katanya, lalu daftar surah dan ayat yang memuat kata seakar.
 - Tafsir per ayat dari enam kitab: Al-Mukhtashar (Indonesia), Ibnu Katsir (Inggris dan Arab), As-Sa'di, Al-Qurthubi, dan Ath-Thabari (Arab).
 - Pencarian ayat menurut kata dalam terjemahan, teks Arab, atau nomor ayat, serta pencarian surah.
 - Bookmark dan terakhir dibaca. Keduanya tersimpan di HP, lalu disinkronkan ke server tanpa perlu login.

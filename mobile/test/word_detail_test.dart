@@ -37,6 +37,21 @@ Map<String, dynamic> _word(
   'root': root == null ? null : {'letters': root.$1, 'words_count': root.$2},
 };
 
+Map<String, dynamic> _related(
+  int surah,
+  int ayah,
+  String text,
+  String? meaning, {
+  int? page = 1,
+}) => {
+  'chapter_id': surah,
+  'verse_number': ayah,
+  'page_number': page,
+  'text': text,
+  'meaning': meaning,
+  'is_meaning_hidden': meaning == null,
+};
+
 void main() {
   late FakeBackend backend;
 
@@ -133,6 +148,79 @@ void main() {
 
     expect(find.text('Susunan kata belum dapat dimuat.'), findsOneWidget);
     expect(find.text('Simpan bookmark'), findsOneWidget);
+  });
+
+  /// 1:1 kata pertama: 60 kata seakar, supaya daftarnya lebih dari satu bagian.
+  void sendRelated() {
+    final same = _related(1, 1, 'بِسۡمِ', 'dengan nama');
+    backend.relatedWords['1:1:1'] = {
+      'root': [
+        same,
+        _related(2, 19, 'ٱلسَّمَآءِ', null, page: null),
+        for (var ayah = 1; ayah <= 58; ayah++)
+          _related(3, ayah, 'ٱسۡمُ', 'nama ke-$ayah'),
+      ],
+      'form': [same],
+    };
+  }
+
+  testWidgets('kata yang diketuk membuka daftar kata seakar', (tester) async {
+    sendRelated();
+    await tapWord(tester, 1);
+    await tester.tap(find.text('Lihat surah dan ayat kata seakar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kata yang seakar (60)'), findsOneWidget);
+    expect(find.text('Kata yang sama (1)'), findsOneWidget);
+    expect(find.text('1. Al-Fatihah ayat 1'), findsOneWidget);
+    expect(find.text('2. Al-Baqarah ayat 19'), findsOneWidget);
+    expect(find.text('Arti tidak ditampilkan'), findsOneWidget);
+    expect(find.text('Lihat surah dan ayat kata seakar'), findsNothing);
+
+    await tester.tap(find.text('2. Al-Baqarah ayat 19'));
+    await tester.pumpAndSettle();
+    expect(find.text('Halaman ayat ini belum diketahui.'), findsOneWidget);
+
+    // Kata terakhir ada di bagian kedua.
+    await tester.scrollUntilVisible(
+      find.text('nama ke-58'),
+      600,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('daftar kata yang sama, dan ayatnya dibuka di mushaf', (
+    tester,
+  ) async {
+    sendRelated();
+    await tapWord(tester, 1);
+    await tester.tap(find.text('Lihat surah dan ayat kata seakar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kata yang sama (1)'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('2. Al-Baqarah ayat 19'), findsNothing);
+    await tester.tap(find.text('1. Al-Fatihah ayat 1'));
+    await tester.pumpAndSettle();
+    final reader = tester.widget<QuranReaderScreen>(
+      find.byType(QuranReaderScreen),
+    );
+    expect(reader.isLookup, isTrue);
+    expect(reader.start, (1, 1));
+  });
+
+  testWidgets('server lama tanpa daftar kata seakar', (tester) async {
+    backend.failing['/quran/verses/1:1/words/1/related'] = (
+      404,
+      {'success': false},
+    );
+    await tapWord(tester, 1);
+    await tester.tap(find.text('Lihat surah dan ayat kata seakar'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('belum tersedia di server'), findsOneWidget);
+    expect(find.text('dengan nama'), findsOneWidget);
   });
 
   test('server lama tanpa data kata, dan cache untuk offline', () async {

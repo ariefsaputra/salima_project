@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Quran;
 
 use App\Http\Controllers\Controller;
 use App\Services\Quran\VerseKey;
+use App\Services\Quran\Words\RelatedWordService;
 use App\Services\Quran\Words\WordService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -68,6 +69,41 @@ class WordController extends Controller
         }
 
         return response()->json(['success' => true, 'data' => $data]);
+    }
+
+    /**
+     * GET /quran/verses/{verseKey}/words/{position}/related
+     */
+    public function related(
+        Request $request,
+        string $verseKey,
+        int $position,
+        RelatedWordService $words
+    ): JsonResponse {
+        $verse = VerseKey::tryParse($verseKey);
+
+        if ($verse === null) {
+            return $this->error('Ayat tidak valid. Contoh: 2:255.', 422);
+        }
+
+        $validated = $request->validate([
+            // root: kata seakar. form: kata yang bentuknya juga sama.
+            'match' => ['sometimes', 'in:root,form'],
+            'page' => ['sometimes', 'integer', 'min:1', 'max:10000'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:50'],
+        ]);
+
+        $data = $words->find(
+            $verse,
+            $position,
+            $validated['match'] ?? 'root',
+            (int) ($validated['page'] ?? 1),
+            (int) ($validated['per_page'] ?? 50)
+        );
+
+        return $data === null
+            ? $this->error('Kata ini tidak punya akar kata.', 404)
+            : response()->json(['success' => true, 'data' => $data]);
     }
 
     private function error(string $message, int $status): JsonResponse

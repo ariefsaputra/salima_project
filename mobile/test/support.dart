@@ -376,7 +376,33 @@ class FakeBackend implements HttpClientAdapter {
   /// Kata per ayat, dalam bentuk jawaban backend.
   final verseWords = <String, List<Map<String, dynamic>>>{};
 
+  static final _relatedPath = RegExp(
+    r'^/quran/verses/(.+)/words/(\d+)/related$',
+  );
+
+  /// Kata seakar per `surah:ayat:kata` (`root`) dan yang sebentuk (`form`).
+  final relatedWords = <String, Map<String, List<Map<String, dynamic>>>>{};
+
+  Map<String, dynamic> _related(String key, Map<String, dynamic> params) {
+    final lists = relatedWords[key]!;
+    final skipped = (params['page'] as int) - 1;
+    final perPage = params['per_page'] as int;
+
+    return {
+      'counts': {
+        for (final MapEntry(:key, :value) in lists.entries) key: value.length,
+      },
+      'words': lists[params['match']]!
+          .skip(skipped * perPage)
+          .take(perPage)
+          .toList(),
+    };
+  }
+
   Object? _data(RequestOptions options) {
+    if (_relatedPath.firstMatch(options.path) case final match?) {
+      return _related('${match[1]}:${match[2]}', options.queryParameters);
+    }
     if (_chapterWordsPath.firstMatch(options.path) case final match?) {
       return _chapterWords(match[1]!);
     }

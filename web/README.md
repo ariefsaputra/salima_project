@@ -45,11 +45,12 @@ DB_PASSWORD=
 php artisan quran:mushaf-sync
 php artisan quran:search-sync
 php artisan quran:words-import
+php artisan quran:word-texts-sync
 ```
 
-Yang pertama mengisi `/quran/mushafs`, yang kedua membuat indeks untuk `/quran/search`, dan yang ketiga mengisi susunan kata untuk `/quran/verses/{verseKey}/words`. Endpoint lain berjalan tanpa ketiganya.
+Yang pertama mengisi `/quran/mushafs`, yang kedua membuat indeks untuk `/quran/search`, yang ketiga mengisi susunan kata untuk `/quran/verses/{verseKey}/words`, dan yang keempat menyimpan teks dan arti kata untuk daftar kata seakar. Endpoint lain berjalan tanpa keempatnya.
 
-**PRELIVE hanya memuat surah 1 dan 2.** Data lengkap 114 surah memerlukan `QF_ENV=production`. Setiap kali `QF_ENV` berubah, mulai ulang server lalu jalankan lagi kedua perintah di atas, karena isi database tidak dipisah per environment.
+**PRELIVE hanya memuat surah 1 dan 2.** Data lengkap 114 surah memerlukan `QF_ENV=production`. Setiap kali `QF_ENV` berubah, mulai ulang server lalu jalankan lagi `quran:mushaf-sync`, `quran:search-sync`, dan `quran:word-texts-sync`, karena isi database tidak dipisah per environment.
 
 ### Login Google
 
@@ -117,6 +118,7 @@ Semuanya `GET` dan tidak memerlukan token.
 | `/quran/tafsirs/{id}/verses/{verseKey}` | Tafsir satu ayat. `covers` memuat rentang ayat yang dibahas bersama |
 | `/quran/verses/by-chapter/{chapter}/words` | Arti setiap kata untuk bacaan surah per kata. `page`, `per_page` (maks. 50) |
 | `/quran/verses/{verseKey}/words` | Arti, susunan, bentuk dasar, dan akar setiap kata |
+| `/quran/verses/{verseKey}/words/{position}/related` | Surah dan ayat semua kata yang seakar (`match=root`, bawaan) atau sebentuk (`match=form`). `page`, `per_page` (maks. 50) |
 | `/quran/recitations/{id}/verses/{verseKey}` | Audio satu ayat |
 | `/quran/recitations/{id}/chapters/{chapter}/verses` | Audio semua ayat dalam satu surah, berurutan |
 | `/quran/recitations/{id}/chapters/{chapter}/downloads` | Berkas audio per ayat yang boleh disimpan di HP. Daftar kosong berarti unduhannya harus dihapus |

@@ -9,6 +9,7 @@ import 'package:salima/features/quran/data/models/surah.dart';
 import 'package:salima/features/quran/presentation/providers/quran_audio_provider.dart';
 import 'package:salima/features/quran/presentation/providers/recitation_download_provider.dart';
 import 'package:salima/features/quran/presentation/screens/surah_detail_screen.dart';
+import 'package:salima/features/quran/presentation/screens/word_screen.dart';
 import 'package:salima/features/quran/presentation/screens/verse_search_screen.dart';
 import 'package:salima/features/settings/settings_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -122,6 +123,11 @@ void main() {
     // Terjemahan ayat tetap di bawahnya, seperti pada tampilan per ayat.
     expect(find.textContaining('Dengan menyebut'), findsOneWidget);
     expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('dengan nama'));
+    await tester.pumpAndSettle();
+    final screen = tester.widget<WordScreen>(find.byType(WordScreen));
+    expect((screen.verse, screen.position), ((1, 1), 1));
   });
 
   testWidgets('ayat dengan arti yang disembunyikan memuat terjemahannya', (
