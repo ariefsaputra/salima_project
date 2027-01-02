@@ -167,6 +167,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::get('/{verseKey}/words', [WordController::class, 'index'])
                 ->where('verseKey', '[0-9]+:[0-9]+')
                 ->name('words');
+
+            Route::get('/{verseKey}/words/{position}/related', [WordController::class, 'related'])
+                ->where(['verseKey' => '[0-9]+:[0-9]+', 'position' => '[0-9]{1,9}'])
+                ->name('related-words');
         });
 
         Route::prefix('navigation')->name('navigation.')->group(function () {

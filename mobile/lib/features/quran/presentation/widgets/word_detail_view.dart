@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../data/models/word_detail.dart';
 import '../providers/quran_provider.dart';
+import '../screens/word_screen.dart';
 import 'mushaf_page_view.dart';
 
 /// Arti, susunan, dan akar kata yang diketuk di mushaf.
@@ -13,10 +14,14 @@ class WordDetailView extends ConsumerWidget {
     super.key,
     required this.verse,
     required this.position,
+    this.showsRelated = true,
   });
 
   final (int, int) verse;
   final int position;
+
+  /// Tombol ke daftar kata seakar. Tidak perlu di layar daftarnya sendiri.
+  final bool showsRelated;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -24,7 +29,19 @@ class WordDetailView extends ConsumerWidget {
     final word = words.value
         ?.where((word) => word.position == position)
         .firstOrNull;
-    if (word != null) return _Details(word: word);
+    if (word != null) {
+      return _Details(
+        word: word,
+        onShowRelated: showsRelated
+            ? () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => WordScreen(verse: verse, position: position),
+                ),
+              )
+            : null,
+      );
+    }
 
     return switch (words) {
       AsyncValue(isLoading: true) => const Padding(
@@ -45,9 +62,10 @@ class WordDetailView extends ConsumerWidget {
 }
 
 class _Details extends StatelessWidget {
-  const _Details({required this.word});
+  const _Details({required this.word, required this.onShowRelated});
 
   final WordDetail word;
+  final VoidCallback? onShowRelated;
 
   @override
   Widget build(BuildContext context) {
@@ -104,6 +122,14 @@ class _Details extends StatelessWidget {
               arabic: root,
               label: 'Akar (${word.rootWordsCount} kata seakar)',
             ),
+            if (onShowRelated case final onPressed?)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: FilledButton(
+                  onPressed: onPressed,
+                  child: const Text('Lihat surah dan ayat kata seakar'),
+                ),
+              ),
           ],
           if (word.segments.isNotEmpty)
             Padding(

@@ -4,6 +4,7 @@ import '../../../../core/network/api_client.dart';
 import '../../../../core/storage/json_cache.dart';
 import '../../data/models/quran_ayah.dart';
 import '../../data/models/quran_page.dart';
+import '../../data/models/related_words.dart';
 import '../../data/models/surah.dart';
 import '../../data/models/word_detail.dart';
 import '../../data/models/word_meaning.dart';
@@ -99,5 +100,20 @@ final verseWordsProvider = FutureProvider.autoDispose
     .family<List<WordDetail>, (int, int)>(
       (ref, key) =>
           ref.watch(quranRepositoryProvider).getVerseWords(key.$1, key.$2),
+      retry: (_, _) => null,
+    );
+
+typedef RelatedWordsKey = ({
+  (int, int) verse,
+  int position,
+  WordMatch match,
+  int page,
+});
+
+final relatedWordsProvider = FutureProvider.autoDispose
+    .family<RelatedWords, RelatedWordsKey>(
+      (ref, key) => ref
+          .watch(quranRepositoryProvider)
+          .getRelatedWords(key.verse, key.position, key.match, key.page),
       retry: (_, _) => null,
     );

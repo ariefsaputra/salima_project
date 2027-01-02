@@ -275,4 +275,116 @@ class QuranWordsTest extends TestCase
 
         $this->assertSame(8, DB::table('quran_words')->count());
     }
+
+    private const RELATED_URL = '/api/v1/quran/verses/%s/words/%d/related';
+
+    public function test_related_words_share_the_root_or_the_form(): void
+    {
+        // Bentuk kedua hanya berbeda tanda baca, jadi termasuk kata yang sama.
+        $this->write(self::CORPUS . "\n(11:41:1:1)\tbi\tP\tPREFIX|bi+"
+            . "\n(11:41:1:2)\tsomi.^\tN\tSTEM|POS:N|LEM:{som|ROOT:smw|M|GEN");
+        app(WordImporter::class)->import(expected: 9);
+        DB::table('quran_word_texts')->insert([
+            'chapter_id' => 1, 'verse_number' => 1, 'position' => 1,
+            'page_number' => 1, 'text' => 'بِسۡمِ', 'meaning' => 'dengan nama',
+        ]);
+
+        $this->getJson(sprintf(self::RELATED_URL, '1:1', 1))
+            ->assertOk()
+            ->assertJsonPath('data.root.letters', 'س م و')
+            // "Smw" di 112:4:2 akar lain.
+            ->assertJsonPath('data.counts', ['root' => 3, 'form' => 2])
+            ->assertJsonPath('data.words.*.verse_key', ['1:1', '11:41', '112:4'])
+            ->assertJsonPath('data.words.0', [
+                'verse_key' => '1:1',
+                'chapter_id' => 1,
+                'verse_number' => 1,
+                'position' => 1,
+                'page_number' => 1,
+                'text' => 'بِسۡمِ',
+                'meaning' => 'dengan nama',
+                'is_meaning_hidden' => false,
+            ])
+            ->assertJsonPath('data.words.1.text', null)
+            ->assertJsonPath('data.sources.composition.url', 'http://corpus.quran.com');
+
+        $this->getJson(sprintf(self::RELATED_URL, '1:1', 1) . '?match=form')
+            ->assertJsonPath('data.words.*.verse_key', ['1:1', '11:41'])
+            ->assertJsonPath('data.pagination.total_records', 2);
+
+        $this->getJson(sprintf(self::RELATED_URL, '1:1', 1) . '?per_page=2&page=2')
+            ->assertJsonPath('data.words.*.verse_key', ['112:4'])
+            ->assertJsonPath('data.pagination.next_page', null);
+    }
+
+    public function test_related_words_hide_takwil(): void
+    {
+        $this->import();
+        DB::table('quran_word_texts')->insert([
+            'chapter_id' => 92, 'verse_number' => 20, 'position' => 3,
+            'page_number' => 596, 'text' => 'وَجۡهِ', 'meaning' => 'keridhaan',
+        ]);
+
+        $response = $this->getJson(sprintf(self::RELATED_URL, '92:20', 3))
+            ->assertJsonPath('data.words.0.meaning', null)
+            ->assertJsonPath('data.words.0.is_meaning_hidden', true);
+
+        $this->assertStringNotContainsString('keridhaan', $response->getContent());
+    }
+
+    public function test_related_words_of_invalid_words(): void
+    {
+        $this->import();
+
+        $this->getJson(sprintf(self::RELATED_URL, '1:8', 1))->assertStatus(422);
+        $this->getJson(sprintf(self::RELATED_URL, '1:1', 1) . '?match=lain')->assertStatus(422);
+        // Tanpa akar, dan kata yang tidak ada.
+        $this->getJson(sprintf(self::RELATED_URL, '92:20', 1))->assertStatus(404);
+        $this->getJson(sprintf(self::RELATED_URL, '1:1', 9))->assertStatus(404);
+    }
+
+    private function fakeTexts(array $words): void
+    {
+        Http::preventStrayRequests();
+        Http::fake([
+            'auth.test/*' => Http::response(['access_token' => 'secret-token', 'expires_in' => 3600]),
+            'api.test/*/chapters*' => Http::response(['chapters' => [['id' => 1]]]),
+            'api.test/*' => Http::response([
+                'verses' => [['verse_key' => '1:1', 'words' => $words]],
+                'pagination' => ['next_page' => null],
+            ]),
+        ]);
+    }
+
+    public function test_word_texts_are_synced_without_the_verse_number(): void
+    {
+        $this->import();
+        $this->fakeTexts([
+            ['v2_page' => 1] + $this->word(1, 'بِسۡمِ', 'dengan nama'),
+            ['v2_page' => 1] + $this->word(2, 'ٱللَّهِ', 'Allah (en)', 'english'),
+            ['char_type_name' => 'end'] + $this->word(3, '١', '(1)'),
+        ]);
+
+        $this->artisan('quran:word-texts-sync')
+            ->expectsOutputToContain('PARSIAL: 2 dari 77429')
+            ->assertSuccessful();
+
+        $rows = DB::table('quran_word_texts')->orderBy('position')->get();
+        $this->assertSame(['بِسۡمِ', 'ٱللَّهِ'], $rows->pluck('text')->all());
+        $this->assertSame(['dengan nama', null], $rows->pluck('meaning')->all());
+        $this->assertEquals([1, 1], $rows->pluck('page_number')->all());
+    }
+
+    public function test_misaligned_word_texts_keep_the_previous_ones(): void
+    {
+        $this->import();
+        DB::table('quran_word_texts')->insert([
+            'chapter_id' => 1, 'verse_number' => 1, 'position' => 1, 'text' => 'lama',
+        ]);
+        $this->fakeTexts([$this->word(1, 'بِسۡمِ', 'dengan nama')]);
+
+        $this->artisan('quran:word-texts-sync')->assertFailed();
+
+        $this->assertSame(['lama'], DB::table('quran_word_texts')->pluck('text')->all());
+    }
 }

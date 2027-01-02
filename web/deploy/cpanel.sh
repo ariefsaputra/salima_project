@@ -61,6 +61,11 @@ grep -qs 'RewriteRule ^ index.php' "$DOCROOT/.htaccess" \
 # Susunan kata berasal dari berkas di repo, jadi tidak memerlukan jaringan.
 "$PHP" artisan quran:words-import --if-missing
 
+# Teks dan arti untuk daftar kata seakar. Tanpa data ini daftarnya tetap tampil
+# dengan surah dan ayatnya saja, jadi kegagalannya tidak menghentikan pemasangan.
+"$PHP" artisan quran:word-texts-sync --if-missing \
+    || echo "PERHATIAN: arti kata seakar belum lengkap. Jalankan deploy lagi."
+
 # Data ini jarang berubah. Hapus penandanya untuk mengambil ulang.
 if [ ! -f storage/app/quran-synced ]; then
     "$PHP" artisan quran:mushaf-sync

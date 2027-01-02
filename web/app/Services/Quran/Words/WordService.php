@@ -21,8 +21,6 @@ class WordService
         'word_fields' => 'text_qpc_hafs',
     ];
 
-    private const MEANING_SOURCE = ['name' => 'Quran Foundation', 'url' => 'https://quran.foundation'];
-
     public function __construct(
         private readonly QuranFoundationService $quran
     ) {}
@@ -49,17 +47,17 @@ class WordService
                 $row = $corpus->get($word['position']);
 
                 return [
-                    ...$this->withoutTakwil($key, $word),
+                    ...ProviderWords::withoutTakwil($key, $word),
                     'segments' => $row === null ? [] : $this->segments($row->segments),
                     'base_form' => $row === null ? null : $this->baseForm($row->segments),
                     'root' => $row?->root === null ? null : [
-                        'letters' => implode(' ', mb_str_split(Buckwalter::toArabic($row->root))),
+                        'letters' => Buckwalter::rootLetters($row->root),
                         'words_count' => $counts[$row->root],
                     ],
                 ];
             }, $words),
             'sources' => [
-                'meaning' => self::MEANING_SOURCE,
+                'meaning' => ProviderWords::SOURCE,
                 'composition' => config('quran_words.source'),
                 'composition_text' => config('quran_words.text_source'),
             ],
@@ -84,7 +82,7 @@ class WordService
             $data = [
                 'verses' => array_map(fn (array $verse) => [
                     'verse_key' => $verse['verse_key'],
-                    'words' => $this->normalize($verse['words'] ?? []),
+                    'words' => ProviderWords::normalize($verse['words'] ?? []),
                 ], $response['verses'] ?? []),
                 'pagination' => $response['pagination'] ?? null,
             ];
@@ -101,23 +99,12 @@ class WordService
             'verses' => array_map(fn (array $verse) => [
                 ...$verse,
                 'words' => array_map(
-                    fn (array $word) => $this->withoutTakwil($verse['verse_key'], $word),
+                    fn (array $word) => ProviderWords::withoutTakwil($verse['verse_key'], $word),
                     $verse['words']
                 ),
             ], $data['verses']),
             'pagination' => $data['pagination'],
-            'sources' => ['meaning' => self::MEANING_SOURCE],
-        ];
-    }
-
-    private function withoutTakwil(string $verseKey, array $word): array
-    {
-        $isHidden = in_array("{$verseKey}:{$word['position']}", config('quran_words.hidden_meanings'), true);
-
-        return [
-            ...$word,
-            'meaning' => $isHidden ? null : $word['meaning'],
-            'is_meaning_hidden' => $isHidden,
+            'sources' => ['meaning' => ProviderWords::SOURCE],
         ];
     }
 
@@ -127,7 +114,7 @@ class WordService
             $this->quran->cacheKey("quran:words:v1:{$key}"),
             now()->addDays(30),
             function () use ($key) {
-                $words = $this->normalize(
+                $words = ProviderWords::normalize(
                     $this->quran->get("verses/by_key/{$key}", self::WORD_PARAMS)['verse']['words'] ?? []
                 );
 
@@ -138,22 +125,6 @@ class WordService
                 return $words;
             }
         );
-    }
-
-    /** Kata provider tanpa nomor ayat, dalam bentuk yang dikirim ke aplikasi. */
-    private function normalize(array $words): array
-    {
-        $words = array_filter($words, fn (array $word) => $word['char_type_name'] === 'word');
-
-        return array_values(array_map(fn (array $word) => [
-            'position' => $word['position'],
-            'text' => $word['text_qpc_hafs'],
-            'transliteration' => $word['transliteration']['text'] ?? null,
-            // Provider beralih ke bahasa Inggris jika artinya tidak ada.
-            'meaning' => ($word['translation']['language_name'] ?? null) === 'indonesian'
-                ? $word['translation']['text']
-                : null,
-        ], $words));
     }
 
     private function segments(string $json): array

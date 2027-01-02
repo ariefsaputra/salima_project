@@ -38,4 +38,10 @@ final class Buckwalter
 
         return $arabic;
     }
+
+    /** Huruf akar yang dipisah spasi, misalnya "س م و" untuk "smw". */
+    public static function rootLetters(string $root): string
+    {
+        return implode(' ', mb_str_split(self::toArabic($root)));
+    }
 }

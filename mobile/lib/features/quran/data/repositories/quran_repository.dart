@@ -5,6 +5,7 @@ import '../models/indonesian_translation.dart';
 import '../models/quran_ayah.dart';
 import '../models/quran_page.dart';
 import '../models/reciter.dart';
+import '../models/related_words.dart';
 import '../models/surah.dart';
 import '../models/surah_recitation.dart';
 import '../models/tafsir.dart';
@@ -177,6 +178,33 @@ class QuranRepository {
       if (error.statusCode == 404) return const [];
       rethrow;
     }
+  }
+
+  /// Kata di seluruh Al-Qur'an yang seakar atau sebentuk dengan satu kata.
+  Future<RelatedWords> getRelatedWords(
+    (int, int) verse,
+    int position,
+    WordMatch match,
+    int page,
+  ) {
+    final (surah, ayah) = verse;
+
+    return _load(
+      key: 'related_words_${surah}_${ayah}_${position}_${match.name}_$page',
+      path: '/quran/verses/$surah:$ayah/words/$position/related',
+      query: {
+        'match': match.name,
+        'page': page,
+        'per_page': RelatedWords.perPage,
+      },
+      // Sama seperti arti per kata: arti yang kemudian disembunyikan server
+      // tidak boleh lama bertahan di HP.
+      maxAge: _surahsMaxAge,
+      parse: (json) => RelatedWords.fromJson(_data(json)),
+      isEmpty: (related) => related.words.isEmpty,
+      // Tersimpan sebelum teks kata disinkronkan di server.
+      isOutdated: (related) => related.words.any((word) => word.text == null),
+    );
   }
 
   /// Arti setiap kata per nomor ayat, untuk bagian yang sama dengan [getAyahs].

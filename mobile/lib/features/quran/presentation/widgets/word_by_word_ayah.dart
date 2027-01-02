@@ -7,6 +7,7 @@ import '../../data/models/word_meaning.dart';
 import '../../data/repositories/quran_repository.dart';
 import '../providers/quran_provider.dart';
 import '../providers/translation_provider.dart';
+import '../screens/word_screen.dart';
 import 'ayah_with_translation.dart';
 import 'uthmani_text.dart';
 
@@ -74,6 +75,15 @@ class WordByWordAyah extends ConsumerWidget {
                 // Penanda nomor ayat tidak boleh terpisah ke baris sendiri.
                 ayahNumber: index == wordsCount - 1 ? ayah.words.last : null,
                 meaning: meanings?[index],
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => WordScreen(
+                      verse: (ayah.surahNumber, ayah.ayahNumber),
+                      position: index + 1,
+                    ),
+                  ),
+                ),
               ),
           ],
         ),
@@ -102,6 +112,7 @@ class _Word extends StatelessWidget {
     required this.text,
     required this.ayahNumber,
     required this.meaning,
+    required this.onTap,
   });
 
   final String text;
@@ -109,26 +120,35 @@ class _Word extends StatelessWidget {
 
   /// Null selama dimuat.
   final WordMeaning? meaning;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return MergeSemantics(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          UthmaniText(text, ayahNumber: ayahNumber, height: 1.8),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 120),
-            child: Text(
-              switch (meaning) {
-                (text: _, isHidden: true) => '*',
-                final meaning => meaning?.text ?? '',
-              },
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+      // Riak sentuhan tidak tertutup latar kartu ayat.
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              UthmaniText(text, ayahNumber: ayahNumber, height: 1.8),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 120),
+                child: Text(
+                  switch (meaning) {
+                    (text: _, isHidden: true) => '*',
+                    final meaning => meaning?.text ?? '',
+                  },
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
